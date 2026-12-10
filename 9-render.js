@@ -1,6 +1,6 @@
 // MedLens — result rendering
-import { el, esc, copyText, download, normEn } from './core.js';
-import { matchDrug, icdSuggest } from './search.js';
+import { el, esc, copyText, download, normEn } from './6-core.js';
+import { matchDrug, icdSuggest } from './10-search.js';
 
 const confBadge = c => {
   const v = String(c || '').toLowerCase();
