@@ -1,9 +1,9 @@
 // MedLens — app shell
-import { $, $$, el, esc, toast, store, copyText, fileToImage, fmtDate } from './core.js';
-import { key, model, testKey, listModels, vision, DEFAULT_MODEL } from './gemini.js';
-import { PROMPTS } from './prompts.js';
-import { loadICD, loadDrugs, searchICD, searchDrugs, icdCount, drugCount } from './search.js';
-import { renderRx, renderLabs, renderImg } from './render.js';
+import { $, $$, el, esc, toast, store, copyText, fileToImage, fmtDate } from './6-core.js';
+import { key, model, testKey, listModels, vision, DEFAULT_MODEL } from './7-gemini.js';
+import { PROMPTS } from './8-prompts.js';
+import { loadICD, loadDrugs, searchICD, searchDrugs, icdCount, drugCount } from './10-search.js';
+import { renderRx, renderLabs, renderImg } from './9-render.js';
 
 const OCR = {
   rx:   { title: 'روشتة', icon: '📝', hint: 'صوّر الروشتة كاملة وبإضاءة كويسة', render: renderRx, placeholder: 'مثال: Augmentin 1g — قرص كل ١٢ ساعة' },
