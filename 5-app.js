@@ -416,7 +416,7 @@ async function refineLabNumbers(worker, imgEl, data, parsed, onStep) {
 
 /* أي تفاصيل تقنية بالإنجليزي بتتحفظ ورا سطر «تفاصيل» مقفول، والكارت بيفضل عربي */
 function addTechDetails(card, e) {
-  const why = String((e && e.message) || e || '').trim();
+  const why = String((e && (e.detail || e.message)) || e || '').trim();
   if (!why) return;
   card.append(el('details', { style: 'margin-top:10px;font-size:12px;opacity:.85' },
     el('summary', { style: 'cursor:pointer;font-weight:600', text: 'تفاصيل' }),
@@ -746,4 +746,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 if (!store.get('seen_intro')) {
   store.set('seen_intro', true);
   if (!key.get()) setTimeout(() => toast('ابدأ بمفتاح Gemini من الإعدادات'), 900);
-    }
+}
