@@ -28,15 +28,15 @@ function providerMessage(body) {
 
 /* الكارت بيفضل عربي. التفاصيل الخام (الحالة والموديل ورسالة جوجل) بتروح لسطر «تفاصيل» */
 function friendly(status, detail) {
-  if (status === 400 && /API key not valid/i.test(detail)) return 'المفتاح غلط أو مش مفعّل. راجع المفتاح من AI Studio.';
-  if (status === 400 && /API key expired/i.test(detail)) return 'المفتاح انتهت صلاحيته. اعمل مفتاح جديد من AI Studio.';
-  if (status === 400 && /(too large|exceeds|payload size)/i.test(detail)) return 'الصورة كبيرة على الرفع. جرب صورة أصغر.';
-  if (status === 403 && /(SERVICE_DISABLED|has not been used|is disabled|not enabled)/i.test(detail)) return 'خدمة Gemini مش مفعّلة على المشروع اللي المفتاح بتاعه.';
-  if (status === 403) return 'المفتاح مش مسموح له بالخدمة دي.';
-  if (status === 429) return 'تعدّيت حد الاستخدام المجاني دلوقتي. استنى دقيقة وجرب تاني.';
-  if (status === 404) return 'الموديل مش متاح على المفتاح ده — غالبًا اتقفل. اضغط «احفظ واختبر» في الإعدادات وهو هيختار موديل شغال.';
-  if (status >= 500) return 'سيرفر جوجل مشغول. جرب تاني بعد شوية.';
-  return 'مقدرتش أقرا الصورة. جرب تاني.';
+  if (status === 400 && /API key not valid/i.test(detail)) return 'The key is wrong or not enabled. Check it in AI Studio.';
+  if (status === 400 && /API key expired/i.test(detail)) return 'The key has expired. Create a new one in AI Studio.';
+  if (status === 400 && /(too large|exceeds|payload size)/i.test(detail)) return 'The image is too large to upload. Try a smaller one.';
+  if (status === 403 && /(SERVICE_DISABLED|has not been used|is disabled|not enabled)/i.test(detail)) return 'The Gemini API is not enabled on the key\u2019s project.';
+  if (status === 403) return 'This key is not allowed to use the service.';
+  if (status === 429) return 'Free-tier limit reached. Wait a minute and try again.';
+  if (status === 404) return 'This model is not available on the key \u2014 likely retired. Tap "Save and test" in Settings and it will pick a working one.';
+  if (status >= 500) return 'The model server is busy. Try again in a moment.';
+  return 'Could not read the image. Try again.';
 }
 
 function apiError(status, body, modelId) {
@@ -45,12 +45,12 @@ function apiError(status, body, modelId) {
   e.status = status;
   e.route = 'direct';
   e.model = modelId || '';
-  e.detail = ['HTTP ' + status, modelId ? 'الموديل: ' + modelId : '', detail].filter(Boolean).join(' · ');
+  e.detail = ['HTTP ' + status, modelId ? 'model: ' + modelId : '', detail].filter(Boolean).join(' · ');
   return e;
 }
 
 export async function listModels(apiKey = key.get()) {
-  if (!apiKey) throw new Error('مفيش مفتاح');
+  if (!apiKey) throw new Error('No key');
   const r = await fetch(`${BASE}/models?pageSize=200`, { headers: { 'x-goog-api-key': apiKey } });
   const body = await r.text();
   if (!r.ok) throw apiError(r.status, body);
@@ -71,7 +71,7 @@ export function extractJson(text) {
   t = t.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
   const start = t.indexOf('{');
   const end = t.lastIndexOf('}');
-  if (start === -1 || end === -1) throw new Error('الرد مش JSON');
+  if (start === -1 || end === -1) throw new Error('The reply is not JSON');
   const slice = t.slice(start, end + 1);
   try { return JSON.parse(slice); } catch {}
   // common repairs
@@ -83,7 +83,7 @@ export function extractJson(text) {
 }
 
 export function routeName(route) {
-  return route === 'worker' ? 'سيرفر التطبيق المشترك (بدون مفتاح)' : 'مفتاحك الشخصي على الجهاز';
+  return route === 'worker' ? 'App server' : 'Your own key on this device';
 }
 
 /* من غير مفتاح على الجهاز: الصورة بتروح لسيرفر التطبيق، والسيرفر هو اللي بيكلم جوجل */
@@ -91,7 +91,7 @@ async function visionViaWorker({ imageBase64, mimeType = 'image/jpeg', prompt, m
   let r, body;
   /* سقف ١٢٠ ثانية: الخط بالإيد والقراية على السيرفر ممكن توصل دقيقة، فمش بنقطع قبل كده */
   const ctrl = new AbortController();
-  const guard = setTimeout(() => ctrl.abort(), 120000);
+  const guard = setTimeout(() => ctrl.abort(), 180000);
   try {
     r = await fetch(`${WORKER_URL}/ocr`, {
       method: 'POST',
@@ -104,10 +104,10 @@ async function visionViaWorker({ imageBase64, mimeType = 'image/jpeg', prompt, m
     clearTimeout(guard);
     const aborted = !!(err && (err.name === 'AbortError' || /abort/i.test(String(err.message || err))));
     const e = new Error(aborted
-      ? 'السيرفر خد وقت أطول من دقيقتين. جرب تاني، ولو اتكرر جرّب صورة أوضح.'
-      : 'مش قادر أوصل لسيرفر التطبيق. اتأكد من النت وجرب تاني.');
+      ? 'The server took longer than three minutes. Try again, and if it repeats use a sharper image.'
+      : 'Could not reach the app server. Check your connection and try again.');
     e.route = 'worker';
-    e.detail = (aborted ? 'client timeout 120s · ' : 'worker unreachable · ') + String((err && err.message) || err);
+    e.detail = (aborted ? 'client timeout 180s · ' : 'worker unreachable · ') + String((err && err.message) || err);
     throw e;
   }
   clearTimeout(guard);
@@ -115,9 +115,9 @@ async function visionViaWorker({ imageBase64, mimeType = 'image/jpeg', prompt, m
   try { data = JSON.parse(body); } catch {}
   if (!r.ok) {
     const e = new Error(
-      data.error === 'no_key' ? 'سيرفر التطبيق لسه مش متظبط. استعمل «قراءة بدون مفتاح» دلوقتي، أو جرب تاني بعد شوية.'
-        : data.error === 'unauthorized' ? 'توكن التطبيق على السيرفر مش مظبوط.'
-          : (data.message_ar || 'سيرفر التطبيق مردّش. جرب تاني بعد شوية.')
+      data.error === 'no_key' ? 'The app server is not set up yet. Use "Local read \u2014 printed text" now, or try again in a moment.'
+        : data.error === 'unauthorized' ? 'The app token on the server is not configured.'
+          : (data.message_ar || 'The app server did not answer. Try again in a moment.')
     );
     e.route = 'worker';
     e.status = data.status || r.status;
@@ -126,9 +126,9 @@ async function visionViaWorker({ imageBase64, mimeType = 'image/jpeg', prompt, m
     throw e;
   }
   if (!data || !data.json) {
-    const e = new Error('رد السيرفر مش مفهوم. جرب تاني.');
+    const e = new Error('The server reply was not understandable. Try again.');
     e.route = 'worker';
-    e.detail = 'worker 200 بلا json · ' + String(body || '').slice(0, 300);
+    e.detail = 'worker 200 without json · ' + String(body || '').slice(0, 300);
     throw e;
   }
   return { json: data.json, raw: data.raw || '', model: data.model || modelId, usage: data.usage || null, route: 'worker' };
@@ -138,7 +138,7 @@ export async function vision({ imageBase64, mimeType = 'image/jpeg', prompt, api
   /* مفيش مفتاح شخصي؟ بنقرا عن طريق سيرفر التطبيق */
   if (!apiKey) return visionViaWorker({ imageBase64, mimeType, prompt, modelId });
   const ctrl = new AbortController();
-  const guard = setTimeout(() => ctrl.abort(), 120000);
+  const guard = setTimeout(() => ctrl.abort(), 180000);
   const r = await fetch(`${BASE}/models/${encodeURIComponent(modelId)}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
@@ -165,11 +165,11 @@ export async function vision({ imageBase64, mimeType = 'image/jpeg', prompt, api
   }).catch(err => {
     const aborted = !!(err && (err.name === 'AbortError' || /abort/i.test(String(err.message || err))));
     const e = new Error(aborted
-      ? 'جوجل خد وقت أطول من دقيقتين. جرب تاني.'
-      : 'مش قادر توصل لجوجل. اتأكد من النت وجرب تاني.');
+      ? 'The model took longer than three minutes. Try again.'
+      : 'Could not reach the model. Check your connection and try again.');
     e.route = 'direct';
     e.model = modelId;
-    e.detail = (aborted ? 'client timeout 120s · ' : '') + String((err && err.message) || err);
+    e.detail = (aborted ? 'client timeout 180s · ' : '') + String((err && err.message) || err);
     throw e;
   });
   clearTimeout(guard);
@@ -177,35 +177,35 @@ export async function vision({ imageBase64, mimeType = 'image/jpeg', prompt, api
   if (!r.ok) throw apiError(r.status, body, modelId);
   const data = JSON.parse(body);
   const cand = data.candidates?.[0];
-  if (!cand) throw new Error('مفيش رد من الموديل');
+  if (!cand) throw new Error('No reply from the model');
   if (cand.finishReason === 'SAFETY') {
-    const e = new Error('الموديل رفض يقرا الصورة (فلتر أمان). جرب صورة أوضح.');
-    e.detail = 'finishReason=SAFETY · الموديل: ' + modelId;
+    const e = new Error('The model refused to read the image (safety filter). Try a clearer image.');
+    e.detail = 'finishReason=SAFETY · model: ' + modelId;
     throw e;
   }
   const text = (cand.content?.parts || []).map(p => p.text || '').join('\n').trim();
   if (!text) {
-    const e = new Error(cand.finishReason === 'MAX_TOKENS' ? 'الرد اتقطع قبل ما يخلص. جرب تاني.' : 'الرد فاضي — الموديل مرجّعش نص.');
-    e.detail = 'finishReason=' + (cand.finishReason || 'none') + ' · الموديل: ' + modelId;
+    const e = new Error(cand.finishReason === 'MAX_TOKENS' ? 'The reply was cut off before it finished. Try again.' : 'Empty reply \u2014 the model returned no text.');
+    e.detail = 'finishReason=' + (cand.finishReason || 'none') + ' · model: ' + modelId;
     throw e;
   }
   let json;
   try { json = extractJson(text); } catch (err) {
-    const e = new Error('الرد رجع مش منظّم. جرب تاني، ولو اتكرر غيّر الموديل من الإعدادات.');
-    e.detail = 'الموديل: ' + modelId + ' · JSON فشل · أول الرد: ' + text.slice(0, 300);
+    const e = new Error('The reply came back unformatted. Try again; if it repeats, change the model in Settings.');
+    e.detail = 'model: ' + modelId + ' · JSON failed · first of reply: ' + text.slice(0, 300);
     throw e;
   }
   return { json, raw: text, model: modelId, usage: data.usageMetadata || null, route: 'direct' };
 }
 
 export async function testKey(apiKey = key.get()) {
-  if (!apiKey) return { ok: false, message: 'مفيش مفتاح محفوظ' };
+  if (!apiKey) return { ok: false, message: 'No key saved' };
   try {
     const models = await listModels(apiKey);
-    if (!models.length) return { ok: false, message: 'المفتاح شغال بس مفيش موديلات متاحة' };
+    if (!models.length) return { ok: false, message: 'The key works but no models are available' };
     const pick = models.find(m => m.id === model.get()) ? model.get() : models[0].id;
     model.set(pick);
-    return { ok: true, message: `المفتاح شغال — ${models.length} موديل متاح`, models, pick };
+    return { ok: true, message: `Key works \u2014 ${models.length} models available`, models, pick };
   } catch (e) {
     return { ok: false, message: e.message };
   }
