@@ -13,7 +13,6 @@ const OCR = {
 const state = { rx: {}, labs: {}, img: {} };
 /* الموبايل: «من المعرض» هي الأساس. اللصق بيظهر بس لو المتصفح بيسمح بيه */
 const TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-const CAN_PASTE = !!(navigator.clipboard && navigator.clipboard.read);
 const ICONS = {
   rx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
   labs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5l4 9a3 3 0 0 1-2.7 4.3H7.7A3 3 0 0 1 5 17l4-9V3Z"/><path d="M6.5 15h11"/></svg>',
@@ -42,6 +41,7 @@ function buildOcr(kind) {
   const host = $('#view-' + kind);
   const cfg = OCR[kind];
   host.innerHTML = '';
+  host.append(el('div', { class: 'callout bad', role: 'note', id: 'safety-' + kind, style: 'margin:0 0 12px', text: 'Real patient documents must not be uploaded. Use synthetic or redacted documents only.' }));
   const card = el('div', { class: 'card' });
   card.append(el('div', { class: 'card-title' },
     el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS[kind]}</span> ${esc(cfg.title)}` }),
@@ -54,21 +54,18 @@ function buildOcr(kind) {
   const up = el('div', { class: 'uploader', id: 'up-' + kind },
     el('div', { class: 'big', html: ICONS.cam }),
     el('strong', { text: 'Take or choose an image' }),
-    el('span', { text: 'JPG or PNG — the read goes to the app server and comes back here. "Local read — printed text" runs on your device and nothing leaves it. ' + (TOUCH ? 'Pick straight from your gallery.' : 'You can also paste a screenshot with Ctrl+V or drop an image on the page.') }));
+    el('span', { text: 'JPG or PNG — the read goes to the app server and comes back here. "Local read — printed text" runs on your device and nothing leaves it. ' + (TOUCH ? 'Pick straight from your gallery.' : 'Choose a file from your computer.') }));
 
   const camInput = el('input', { type: 'file', accept: 'image/*', capture: 'environment' });
   const galInput = el('input', { type: 'file', accept: 'image/*' });
   const btnCam = el('button', { class: 'btn ' + (TOUCH ? 'btn-ghost' : 'btn-primary'), type: 'button' }, 'Open camera');
   const btnGal = el('button', { class: 'btn ' + (TOUCH ? 'btn-primary' : 'btn-ghost'), type: 'button' }, 'From gallery');
-  const btnPaste = el('button', { class: 'btn btn-ghost', type: 'button' }, 'Paste image');
-  if (!CAN_PASTE) { btnPaste.hidden = true; btnPaste.style.display = 'none'; }
-  btnPaste.addEventListener('click', () => pasteFromClipboard(kind));
   camInput.addEventListener('change', () => pick(kind, camInput.files?.[0]));
   galInput.addEventListener('change', () => pick(kind, galInput.files?.[0]));
   btnCam.addEventListener('click', () => camInput.click());
   btnGal.addEventListener('click', () => galInput.click());
   up.append(camInput, galInput);
-  const btnOrder = TOUCH ? [btnGal, btnCam, btnPaste] : [btnCam, btnGal, btnPaste];
+  const btnOrder = TOUCH ? [btnGal, btnCam] : [btnCam, btnGal];
   card.append(up, el('div', { class: 'btn-row' }, ...btnOrder));
   host.append(card);
 
@@ -126,78 +123,6 @@ function activeOcrKind() {
   const id = v ? String(v.id || '').replace('view-', '') : '';
   return OCR_KINDS.includes(id) ? id : null;
 }
-
-function imageFromClipboard(cd) {
-  if (!cd) return null;
-  for (const item of (cd.items || [])) {
-    if (item.kind === 'file' && /^image\//.test(item.type)) {
-      const f = item.getAsFile();
-      if (f) return f;
-    }
-  }
-  return null;
-}
-
-function firstImage(files) {
-  for (const f of (files || [])) if (f && /^image\//.test(f.type || '')) return f;
-  return null;
-}
-
-function fileFromBlob(blob, base) {
-  const ext = (String(blob.type || 'image/png').split('/')[1] || 'png').replace('jpeg', 'jpg');
-  return new File([blob], base + '.' + ext, { type: blob.type || 'image/png' });
-}
-
-async function pasteFromClipboard(kind) {
-  if (!navigator.clipboard || !navigator.clipboard.read) {
-    toast(TOUCH ? 'This browser blocks the paste button — use "From gallery"' : 'This browser blocks the paste button — press Ctrl+V on the page');
-    return;
-  }
-  try {
-    const items = await navigator.clipboard.read();
-    for (const it of items) {
-      const type = (it.types || []).find(t => /^image\//.test(t));
-      if (type) return pick(kind, fileFromBlob(await it.getType(type), 'paste'), { auto: true });
-    }
-    toast('No image in the clipboard — take a screenshot first');
-  } catch (e) {
-    toast(TOUCH ? 'Could not read the clipboard — use "From gallery"' : 'Could not read the clipboard — press Ctrl+V on the page');
-  }
-}
-
-function handleIncoming(kind, file) {
-  if (!file) return;
-  if (!activeOcrKind()) {
-    setView(kind);
-    toast('Image moved to the ' + OCR[kind].title + ' tab — switch to it below if you need to');
-  }
-  pick(kind, file, { auto: true });
-}
-
-document.addEventListener('paste', e => {
-  const t = e.target;
-  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-  const f = imageFromClipboard(e.clipboardData);
-  if (!f) return;
-  e.preventDefault();
-  handleIncoming(activeOcrKind() || 'labs', f);
-});
-
-const dropHint = el('div', { id: 'drop-hint', style: 'position:fixed;inset:12px;border:3px dashed #0e7490;border-radius:20px;background:rgba(244,247,249,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:9999;pointer-events:none;color:#0e7490;font-weight:700;font-size:18px' },
-  el('span', { text: 'Drop the image here' }), el('span', { style: 'font-weight:400;font-size:14px', text: 'it will be read right away' }));
-document.body.append(dropHint);
-let dragDepth = 0;
-const hasFiles = e => Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes('Files');
-document.addEventListener('dragenter', e => { if (hasFiles(e)) { e.preventDefault(); dragDepth++; dropHint.style.display = 'flex'; } });
-document.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
-document.addEventListener('dragleave', e => { if (dragDepth > 0) dragDepth--; if (!dragDepth) dropHint.style.display = 'none'; });
-document.addEventListener('drop', e => {
-  const f = firstImage(e.dataTransfer && e.dataTransfer.files);
-  dragDepth = 0; dropHint.style.display = 'none';
-  if (!f) return;
-  e.preventDefault();
-  handleIncoming(activeOcrKind() || 'labs', f);
-});
 
 /* مشاركة من تطبيق تاني (Share Target): الـ service worker بيحفظ الصورة وبيرجّع هنا */
 async function takeSharedImage() {
@@ -809,4 +734,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 if (!store.get('seen_intro')) {
   store.set('seen_intro', true);
   if (!key.get()) setTimeout(() => toast('Ready — nothing to set up'), 900);
-      }
+}
