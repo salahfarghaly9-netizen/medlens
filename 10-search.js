@@ -1,5 +1,5 @@
 // MedLens — ICD-10 and Egyptian drug search (fully offline, bundled data)
-import { normAr, normEn } from './core.js';
+import { normAr, normEn } from './6-core.js';
 
 let icdList = null, icdAr = null, icdReady = null;
 let drugs = null, drugsReady = null;
@@ -9,8 +9,8 @@ export function loadICD() {
   if (icdReady) return icdReady;
   icdReady = (async () => {
     const [en, ar] = await Promise.all([
-      fetch('icd10_en.json').then(r => r.json()),
-      fetch('icd10_ar.json').then(r => r.json()).catch(() => ({ titles: {}, alias: {} })),
+      fetch('12-icd10_en.json').then(r => r.json()),
+      fetch('11-icd10_ar.json').then(r => r.json()).catch(() => ({ titles: {}, alias: {} })),
     ]);
     icdList = en.map(([code, title]) => ({ code, title }));
     icdAr = { titles: ar.titles || {}, alias: ar.alias || {} };
@@ -23,7 +23,7 @@ export function loadICD() {
 export function loadDrugs() {
   if (drugsReady) return drugsReady;
   drugsReady = (async () => {
-    const raw = await fetch('drugs.json').then(r => r.json());
+    const raw = await fetch('13-drugs.json').then(r => r.json());
     drugs = raw.map(([en, ar, ing, cls, route, mf, price]) => ({ en, ar, ing, cls, route, mf, price }));
     drugIdx = drugs.map(d => ({
       en: normEn(d.en), ar: normAr(d.ar), ing: normEn(d.ing),
