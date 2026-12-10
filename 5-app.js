@@ -6,9 +6,9 @@ import { loadICD, loadDrugs, searchICD, searchDrugs, icdCount, drugCount } from 
 import { renderRx, renderLabs, renderImg } from './9-render.js';
 
 const OCR = {
-  rx:   { title: 'روشتة', icon: '📝', hint: 'صوّر الروشتة كاملة وبإضاءة كويسة', render: renderRx, placeholder: 'مثال: Augmentin 1g — قرص كل ١٢ ساعة' },
-  labs: { title: 'تحاليل', icon: '🧪', hint: 'صوّر صفحة النتائج بالكامل', render: renderLabs, placeholder: '' },
-  img:  { title: 'أشعة', icon: '🩻', hint: 'صوّر التقرير المطبوع', render: renderImg, placeholder: '' },
+  rx:   { title: 'Prescription', icon: '📝', hint: 'Photograph the whole prescription in good light', render: renderRx, placeholder: 'e.g. Augmentin 1g — one tablet every 12 hours' },
+  labs: { title: 'Labs', icon: '🧪', hint: 'Photograph the full results page', render: renderLabs, placeholder: '' },
+  img:  { title: 'Imaging', icon: '🩻', hint: 'Photograph the printed report', render: renderImg, placeholder: '' },
 };
 const state = { rx: {}, labs: {}, img: {} };
 /* الموبايل: «من المعرض» هي الأساس. اللصق بيظهر بس لو المتصفح بيسمح بيه */
@@ -47,20 +47,20 @@ function buildOcr(kind) {
     el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS[kind]}</span> ${esc(cfg.title)}` }),
     el('span', { class: 'hint', text: cfg.hint })));
 
-  const noKey = el('div', { class: 'callout info', id: 'nokey-' + kind, html: 'مفيش مفتاح على الجهاز — القراية هتتم عن طريق سيرفر التطبيق، ومفتاح جوجل مش موجود هنا. لو عايز تستعمل مفتاحك الشخصي: <a href="#" data-go="settings">افتح الإعدادات</a>.' });
+  const noKey = el('div', { class: 'callout info', id: 'nokey-' + kind, html: 'Reads run on the app server — nothing to set up. Pick an image or take a photo.' });
   if (!key.get()) card.append(noKey);
   noKey.querySelector('[data-go]')?.addEventListener('click', e => { e.preventDefault(); setView('settings'); });
 
   const up = el('div', { class: 'uploader', id: 'up-' + kind },
     el('div', { class: 'big', html: ICONS.cam }),
-    el('strong', { text: 'صوّر أو اختار صورة' }),
-    el('span', { text: 'JPG أو PNG — القراية بتبعت الصورة لسيرفر التطبيق اللي بيكلم جوجل، ومفتاح جوجل مش موجود على جهازك. «قراءة بدون مفتاح — نص مطبوع» بتحصل على جهازك ومفيش حاجة بتطلع منه. ' + (TOUCH ? 'اختار الصورة من المعرض على طول.' : 'تقدر كمان تلصق سكرين شوت بـ Ctrl+V أو تسحب الصورة على الصفحة.') }));
+    el('strong', { text: 'Take or choose an image' }),
+    el('span', { text: 'JPG or PNG — the read goes to the app server and comes back here. "Local read — printed text" runs on your device and nothing leaves it. ' + (TOUCH ? 'Pick straight from your gallery.' : 'You can also paste a screenshot with Ctrl+V or drop an image on the page.') }));
 
   const camInput = el('input', { type: 'file', accept: 'image/*', capture: 'environment' });
   const galInput = el('input', { type: 'file', accept: 'image/*' });
-  const btnCam = el('button', { class: 'btn ' + (TOUCH ? 'btn-ghost' : 'btn-primary'), type: 'button' }, 'افتح الكاميرا');
-  const btnGal = el('button', { class: 'btn ' + (TOUCH ? 'btn-primary' : 'btn-ghost'), type: 'button' }, 'من المعرض');
-  const btnPaste = el('button', { class: 'btn btn-ghost', type: 'button' }, 'الصق الصورة');
+  const btnCam = el('button', { class: 'btn ' + (TOUCH ? 'btn-ghost' : 'btn-primary'), type: 'button' }, 'Open camera');
+  const btnGal = el('button', { class: 'btn ' + (TOUCH ? 'btn-primary' : 'btn-ghost'), type: 'button' }, 'From gallery');
+  const btnPaste = el('button', { class: 'btn btn-ghost', type: 'button' }, 'Paste image');
   if (!CAN_PASTE) { btnPaste.hidden = true; btnPaste.style.display = 'none'; }
   btnPaste.addEventListener('click', () => pasteFromClipboard(kind));
   camInput.addEventListener('change', () => pick(kind, camInput.files?.[0]));
@@ -86,7 +86,7 @@ async function pick(kind, file, opts = {}) {
   out.innerHTML = '';
   let img;
   try {
-    out.append(el('div', { class: 'loading' }, el('span', { class: 'spinner' }), 'بجهّز الصورة…'));
+    out.append(el('div', { class: 'loading' }, el('span', { class: 'spinner' }), 'Preparing the image…'));
     img = await fileToImage(file);
   } catch (e) { out.innerHTML = ''; out.append(el('div', { class: 'callout bad', text: e.message })); return; }
   state[kind].image = img;
@@ -94,20 +94,20 @@ async function pick(kind, file, opts = {}) {
 
   const pv = el('div', { class: 'card tight' });
   const box = el('div', { class: 'preview' });
-  box.append(el('img', { src: img.dataUrl, alt: 'الصورة' }));
-  const x = el('button', { class: 'x', type: 'button', 'aria-label': 'امسح', text: '✕' });
+  box.append(el('img', { src: img.dataUrl, alt: 'Preview' }));
+  const x = el('button', { class: 'x', type: 'button', 'aria-label': 'Remove', text: '✕' });
   x.addEventListener('click', () => { state[kind].image = null; pick(kind, null); out.innerHTML = ''; });
   box.append(x);
   pv.append(box);
-  const go = el('button', { class: 'btn btn-primary btn-block', type: 'button', style: 'margin-top:12px' }, 'اقرأ ' + OCR[kind].title);
+  const go = el('button', { class: 'btn btn-primary btn-block', type: 'button', style: 'margin-top:12px' }, 'Read ' + OCR[kind].title);
   go.addEventListener('click', () => run(kind, go));
   pv.append(go);
   let local = null;
   if (kind !== 'rx') {
-    local = el('button', { class: 'btn btn-ghost btn-block', type: 'button', style: 'margin-top:8px' }, 'قراءة بدون مفتاح — نص مطبوع');
+    local = el('button', { class: 'btn btn-ghost btn-block', type: 'button', style: 'margin-top:8px' }, 'Local read — printed text');
     local.addEventListener('click', () => runLocal(kind, local));
     pv.append(local);
-    pv.append(el('div', { class: 'tiny', style: 'margin-top:6px;text-align:center', text: 'قراية محلية على الجهاز للنص المطبوع بس — من غير نت ومن غير ما تطلع الصورة من الجهاز.' }));
+    pv.append(el('div', { class: 'tiny', style: 'margin-top:6px;text-align:center', text: 'Runs on this device for printed text only — no network, nothing leaves the device.' }));
   }
   out.append(pv);
   /* الصورة جت من برّه (لصق أو سحب أو مشاركة): نبدأ القراية على طول */
@@ -150,7 +150,7 @@ function fileFromBlob(blob, base) {
 
 async function pasteFromClipboard(kind) {
   if (!navigator.clipboard || !navigator.clipboard.read) {
-    toast(TOUCH ? 'المتصفح ده مش بيسمح باللصق — استخدم «من المعرض»' : 'المتصفح ده مش بيسمح باللصق من الزرار — دوس Ctrl+V');
+    toast(TOUCH ? 'This browser blocks the paste button — use "From gallery"' : 'This browser blocks the paste button — press Ctrl+V on the page');
     return;
   }
   try {
@@ -159,9 +159,9 @@ async function pasteFromClipboard(kind) {
       const type = (it.types || []).find(t => /^image\//.test(t));
       if (type) return pick(kind, fileFromBlob(await it.getType(type), 'paste'), { auto: true });
     }
-    toast('مفيش صورة في الكليبورد — خد سكرين شوت الأول');
+    toast('No image in the clipboard — take a screenshot first');
   } catch (e) {
-    toast(TOUCH ? 'مش قادر أقرا الكليبورد — استخدم «من المعرض»' : 'مش قادر أقرا الكليبورد — دوس Ctrl+V جوه الصفحة');
+    toast(TOUCH ? 'Could not read the clipboard — use "From gallery"' : 'Could not read the clipboard — press Ctrl+V on the page');
   }
 }
 
@@ -169,7 +169,7 @@ function handleIncoming(kind, file) {
   if (!file) return;
   if (!activeOcrKind()) {
     setView(kind);
-    toast('الصورة راحت تبويب ' + OCR[kind].title + ' — غيّره من تحت لو محتاج');
+    toast('Image moved to the ' + OCR[kind].title + ' tab — switch to it below if you need to');
   }
   pick(kind, file, { auto: true });
 }
@@ -184,7 +184,7 @@ document.addEventListener('paste', e => {
 });
 
 const dropHint = el('div', { id: 'drop-hint', style: 'position:fixed;inset:12px;border:3px dashed #0e7490;border-radius:20px;background:rgba(244,247,249,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:9999;pointer-events:none;color:#0e7490;font-weight:700;font-size:18px' },
-  el('span', { text: 'سيب الصورة هنا' }), el('span', { style: 'font-weight:400;font-size:14px', text: 'هتتقري على طول' }));
+  el('span', { text: 'Drop the image here' }), el('span', { style: 'font-weight:400;font-size:14px', text: 'it will be read right away' }));
 document.body.append(dropHint);
 let dragDepth = 0;
 const hasFiles = e => Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes('Files');
@@ -220,12 +220,12 @@ async function run(kind, btn) {
   if (!img) return;
   btn.disabled = true;
   /* عدّاد وقت حقيقي: القراية بالخط بالإيد ممكن توصل دقيقة، فالزرار مايبقاش شكله واقف */
-  const secEl = el('span', { style: 'margin-inline-start:8px;font-variant-numeric:tabular-nums;opacity:.85' }, '٠ ثانية');
-  const loader = el('div', { class: 'loading' }, el('span', { class: 'spinner' }), 'بيقرأ الصورة…', secEl);
+  const secEl = el('span', { style: 'margin-inline-start:8px;font-variant-numeric:tabular-nums;opacity:.85' }, '0s');
+  const loader = el('div', { class: 'loading' }, el('span', { class: 'spinner' }), 'Reading the image…', secEl);
   let secs = 0;
   const tick = setInterval(() => {
     secs += 1;
-    secEl.textContent = secs + ' ثانية' + (secs >= 20 ? ' — الصور بالخط بالإيد بتاخد وقت أطول، استنى شوية' : '');
+    secEl.textContent = secs + 's' + (secs >= 20 ? ' — handwriting takes longer, hang on' : '');
   }, 1000);
   out.querySelector('.preview')?.append(loader);
   try {
@@ -236,25 +236,25 @@ async function run(kind, btn) {
     store.set('last_' + kind, { data: res.json, at: Date.now() });
     const known = ['items', 'results', 'findings', 'impression', 'raw_text'].some(k => k in res.json);
     if (!known) {
-      out.append(el('div', { class: 'callout warn', text: 'الرد رجع بشكل مش متوقع — دي القراءة الخام:' }));
+      out.append(el('div', { class: 'callout warn', text: 'The reply came back in an unexpected shape — raw read:' }));
       out.append(el('pre', { class: 'raw', style: 'white-space:pre-wrap;font-size:12.5px;background:#f8fafc;padding:10px;border-radius:10px', text: res.raw }));
     } else {
       OCR[kind].render(out, res.json);
     }
     addRouteDetails(out, res);
-    toast('خلصت القراءة');
+    toast('Read complete');
   } catch (e) {
     clearInterval(tick);
     loader.remove();
     const viaServer = e.route === 'worker';
     const hint = viaServer
-      ? 'جرّب تاني بعد شوية، أو استعمل «قراءة بدون مفتاح — نص مطبوع».'
-      : 'جرّب تاني، ولو المشكلة فضلت راجع مفتاح Gemini من الإعدادات.';
-    const title = viaServer ? 'مقدرتش أقرا الصورة من سيرفر التطبيق.' : 'مقدرتش أقرا الصورة.';
+      ? 'Try again in a moment, or use "Local read — printed text".'
+      : 'Try again; if it keeps failing, open Settings.';
+    const title = viaServer ? 'Could not read the image from the app server.' : 'Could not read the image.';
     const failCard = el('div', { class: 'callout bad', html: '<b>' + title + '</b><br>' + hint });
     addTechDetails(failCard, e);
     out.append(failCard);
-    out.append(el('div', { class: 'btn-row' }, el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => run(kind, btn) }, 'جرب تاني')));
+    out.append(el('div', { class: 'btn-row' }, el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => run(kind, btn) }, 'Try again')));
   } finally { clearInterval(tick); btn.disabled = false; }
 }
 
@@ -308,7 +308,7 @@ function loadImage(src) {
   return new Promise((resolve, reject) => {
     const im = new Image();
     im.onload = () => resolve(im);
-    im.onerror = () => reject(new Error('الصورة مش عايزة تتحمل'));
+    im.onerror = () => reject(new Error('The image would not load'));
     im.src = src;
   });
 }
@@ -427,7 +427,7 @@ async function refineLabNumbers(worker, imgEl, data, parsed, onStep) {
 /* أي تفاصيل تقنية بالإنجليزي بتتحفظ ورا سطر «تفاصيل» مقفول، والكارت بيفضل عربي */
 function techDetailsBlock(rows) {
   const box = el('details', { style: 'margin-top:10px;font-size:12px;opacity:.85' },
-    el('summary', { style: 'cursor:pointer;font-weight:600', text: 'تفاصيل' }));
+    el('summary', { style: 'cursor:pointer;font-weight:600', text: 'Details' }));
   rows.filter(Boolean).forEach(r => box.append(r));
   return box;
 }
@@ -435,7 +435,7 @@ function techDetailsBlock(rows) {
 /* سطر «تفاصيل» على نتيجة ناجحة: بيقول القراية راحت على أنهي مسار وبأي موديل */
 function addRouteDetails(host, res) {
   host.append(techDetailsBlock([
-    el('div', { style: 'margin-top:6px' }, 'المسار: ' + routeName(res.route)),
+    el('div', { style: 'margin-top:6px' }, 'Route: ' + routeName(res.route)),
     el('div', { dir: 'ltr', style: 'margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;text-align:left;opacity:.9' }, res.model || ''),
   ]));
 }
@@ -443,7 +443,7 @@ function addRouteDetails(host, res) {
 function addTechDetails(card, e) {
   const why = String((e && (e.detail || e.message)) || e || '').trim();
   if (!why) return;
-  const route = e && e.route ? el('div', { style: 'margin-top:6px' }, 'المسار: ' + routeName(e.route)) : null;
+  const route = e && e.route ? el('div', { style: 'margin-top:6px' }, 'Route: ' + routeName(e.route)) : null;
   card.append(techDetailsBlock([
     route,
     el('div', {
@@ -461,7 +461,7 @@ function withTimeout(p, ms, msg) {
 async function loadTessModule() {
   const mod = await import(TESS_URL);
   const T = (mod && mod.createWorker) ? mod : (mod.default || {});
-  if (!T || !T.createWorker) throw new Error('ملف محرك القراءة ناقص');
+  if (!T || !T.createWorker) throw new Error('The reader engine file is missing');
   return T;
 }
 
@@ -470,39 +470,39 @@ async function runLocal(kind, btn) {
   const img = state[kind].image;
   if (!img) return;
   btn.disabled = true;
-  const loader = el('div', { class: 'loading' }, el('span', { class: 'spinner' }), 'بجهّز محرك القراءة…');
+  const loader = el('div', { class: 'loading' }, el('span', { class: 'spinner' }), 'Preparing the reader…');
   out.querySelector('.preview')?.append(loader);
   try {
     if (!tessWorker) {
-      loader.lastChild.textContent = 'بجهّز محرك القراءة…';
-      const T = await withTimeout(loadTessModule(), TESS_TIMEOUT, 'محرك القراءة مش راضي يتحمّل');
+      loader.lastChild.textContent = 'Preparing the reader…';
+      const T = await withTimeout(loadTessModule(), TESS_TIMEOUT, 'The reader engine would not load');
       tessWorker = await withTimeout(T.createWorker(TESS_LANGS, 1, {
         workerPath: TESS_WORKER,
         corePath: TESS_CORE,
         langPath: TESS_LANG_PATH,
         gzip: true,
         logger: m => {
-          if (m.status === 'recognizing text') loader.lastChild.textContent = 'بيقرا… ' + Math.round((m.progress || 0) * 100) + '%';
-          else if (m.status) loader.lastChild.textContent = 'بجهّز… ' + m.status;
+          if (m.status === 'recognizing text') loader.lastChild.textContent = 'Reading… ' + Math.round((m.progress || 0) * 100) + '%';
+          else if (m.status) loader.lastChild.textContent = 'Preparing… ' + m.status;
         },
-      }), TESS_TIMEOUT, 'محرك القراءة بياخد وقت أطول من المعتاد');
+      }), TESS_TIMEOUT, 'The reader is taking longer than usual');
     }
-    loader.lastChild.textContent = 'بكبّر الصورة وبقرا…';
+    loader.lastChild.textContent = 'Upscaling the image and reading…';
     const up = await upscaleForOcr(img);
     const res = await tessWorker.recognize(up.dataUrl);
     const text = ((res && res.data && res.data.text) || '').trim();
     if (!text) {
       loader.remove();
-      out.append(el('div', { class: 'callout warn', text: 'مفيش نص واضح في الصورة. جرب صورة أوضح، أو استخدم Gemini لو مكتوبة بخط اليد.' }));
+      out.append(el('div', { class: 'callout warn', text: 'No clear text in the image. Try a sharper photo — for handwriting use the server read.' }));
       return;
     }
     let parsed;
     if (kind === 'labs') {
       parsed = parseLabText(text);
       try {
-        loader.lastChild.textContent = 'بدقق الأرقام…';
+        loader.lastChild.textContent = 'Double-checking numbers…';
         parsed = await refineLabNumbers(tessWorker, up.el, res.data, parsed, (i, n) => {
-          loader.lastChild.textContent = 'بدقق الأرقام… ' + (i + 1) + '/' + n;
+          loader.lastChild.textContent = 'Double-checking numbers… ' + (i + 1) + '/' + n;
         });
       } catch (e) { /* لو التدقيق وقع، بنكمّل بأرقام القراية الأولى */ }
       for (const r of parsed.results) {
@@ -519,12 +519,12 @@ async function runLocal(kind, btn) {
     state[kind].data = parsed;
     store.set('last_' + kind, { data: parsed, at: Date.now() });
     OCR[kind].render(out, parsed);
-    out.insertBefore(el('div', { class: 'callout info', text: 'اتقرأت بمحرك الطباعة (Tesseract) بدون مفتاح — للنص المطبوع بس. الأرقام والمدى اتعملهم قراية تانية مخصوصة للأرقام، ولو المدى مقراش كرقمين بترتيبهم بيتشال. الحالة (عالي/منخفض) مش محسوبة هنا، راجعها من التقرير الأصلي.' }), out.firstChild);
-    toast('خلصت القراءة بدون مفتاح');
+    out.insertBefore(el('div', { class: 'callout info', text: 'Read with the Tesseract engine locally on this device — printed text only. Numbers and ranges got a second pass tuned for digits, and a range that did not read as two ascending numbers is dropped. High/low flags are not computed here; check the original report.' }), out.firstChild);
+    toast('Local read complete');
   } catch (e) {
     loader.remove();
     tessWorker = null;
-    const card = el('div', { class: 'callout bad', html: '<b>محرك القراءة ماشتغلش.</b><br>المحرك جوه التطبيق ومش محتاج نت بعد أول مرة. جرّب زرار «قراءة بدون مفتاح» تاني، ولو المشكلة فضلت اقفل الصفحة وافتحها من جديد.' });
+    const card = el('div', { class: 'callout bad', html: '<b>The reader engine did not start.</b><br>The engine is bundled in the app and needs no network after the first run. Try "Local read" again; if it keeps failing, close the page and open it again.' });
     addTechDetails(card, e);
     out.append(card);
   } finally { btn.disabled = false; }
@@ -538,9 +538,9 @@ async function initIcd() {
   const host = $('#view-icd');
   host.innerHTML = '';
   const card = el('div', { class: 'card' });
-  card.append(el('div', { class: 'card-title' }, el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.icd}</span> بحث ICD-10` }), el('span', { class: 'hint', id: 'icd-count', text: 'بيحمّل…' })));
+  card.append(el('div', { class: 'card-title' }, el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.icd}</span> ICD-10 search` }), el('span', { class: 'hint', id: 'icd-count', text: 'Loading…' })));
   const bar = el('div', { class: 'searchbar' });
-  const input = el('input', { type: 'search', id: 'icd-q', placeholder: 'اكتب بالعربي أو العامية أو English أو كود', autocomplete: 'off' });
+  const input = el('input', { type: 'search', id: 'icd-q', placeholder: 'Type Arabic, Egyptian Arabic, English, or a code', autocomplete: 'off' });
   bar.append(el('span', { class: 'si', text: '🔍' }), input);
   card.append(bar);
   const chips = el('div', { class: 'chips' });
@@ -551,13 +551,13 @@ async function initIcd() {
   host.append(card);
   const out = el('div', { id: 'icd-out' });
   host.append(out);
-  host.append(el('div', { class: 'callout info tiny', text: 'ICD-10 طبعة ٢٠١٩: الفئات الرسمية والكودات الفرعية. الكودات في تطبيقات التأمين ممكن تختلف — راجع الكود قبل استخدامه.' }));
+  host.append(el('div', { class: 'callout info tiny', text: 'ICD-10 2019 edition: official categories and subcodes. Insurer systems may use different codes — check the code before you use it.' }));
 
   try {
     const n = await loadICD();
-    $('#icd-count').textContent = n.toLocaleString('en-US') + ' كود';
+    $('#icd-count').textContent = n.toLocaleString('en-US') + ' codes';
   } catch (e) {
-    $('#icd-count').textContent = 'خطأ في التحميل';
+    $('#icd-count').textContent = 'Failed to load';
   }
   let t;
   input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => doIcd(input.value), 160); });
@@ -571,7 +571,7 @@ function doIcd(q) {
   const rows = searchICD(q, 40);
   out.innerHTML = '';
   const card = el('div', { class: 'card' });
-  if (!rows.length) card.append(el('div', { class: 'empty', text: 'مفيش نتائج — جرب كلمة تانية' }));
+  if (!rows.length) card.append(el('div', { class: 'empty', text: 'No results — try another word' }));
   for (const r of rows) {
     const item = el('div', { class: 'row-item' });
     item.append(el('span', { class: 'code', text: r.code }));
@@ -579,7 +579,7 @@ function doIcd(q) {
     main.append(el('div', { class: 't', text: r.ar || r.title }));
     if (r.ar) main.append(el('div', { class: 's en', text: r.title }));
     item.append(main);
-    item.append(el('button', { class: 'copy', type: 'button', text: 'نسخ', onclick: () => copyText(r.code) }));
+    item.append(el('button', { class: 'copy', type: 'button', text: 'Copy', onclick: () => copyText(r.code) }));
     card.append(item);
   }
   out.append(card);
@@ -593,18 +593,18 @@ async function initDrugs() {
   const host = $('#view-drugs');
   host.innerHTML = '';
   const card = el('div', { class: 'card' });
-  card.append(el('div', { class: 'card-title' }, el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.drugs}</span> دليل الأدوية المصري` }), el('span', { class: 'hint', id: 'drug-count', text: 'بيحمّل…' })));
+  card.append(el('div', { class: 'card-title' }, el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.drugs}</span> Egyptian drug guide` }), el('span', { class: 'hint', id: 'drug-count', text: 'Loading…' })));
   const bar = el('div', { class: 'searchbar' });
-  const input = el('input', { type: 'search', id: 'drug-q', placeholder: 'اسم الدواء أو المادة الفعالة', autocomplete: 'off' });
+  const input = el('input', { type: 'search', id: 'drug-q', placeholder: 'Drug name or active ingredient', autocomplete: 'off' });
   bar.append(el('span', { class: 'si', text: '🔍' }), input);
   card.append(bar);
   host.append(card);
   const out = el('div', { id: 'drug-out' });
   host.append(out);
-  host.append(el('div', { class: 'callout info tiny', text: 'البيانات من قاعدة أدوية السوق المصري (مايو ٢٠٢٦) — ٢٥ ألف مستحضر. السعر بيتغير، راجعه قبل ما تقوله لمريض.' }));
+  host.append(el('div', { class: 'callout info tiny', text: 'Data from the Egyptian market drug database (May 2026) — 25,000 products. Prices change; check before quoting one to a patient.' }));
 
-  try { const n = await loadDrugs(); $('#drug-count').textContent = n.toLocaleString('en-US') + ' مستحضر'; }
-  catch { $('#drug-count').textContent = 'خطأ في التحميل'; }
+  try { const n = await loadDrugs(); $('#drug-count').textContent = n.toLocaleString('en-US') + ' products'; }
+  catch { $('#drug-count').textContent = 'Failed to load'; }
   let t;
   input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => doDrugs(input.value), 140); });
 }
@@ -616,7 +616,7 @@ function doDrugs(q) {
   const rows = searchDrugs(q, 40);
   out.innerHTML = '';
   const card = el('div', { class: 'card' });
-  if (!rows.length) card.append(el('div', { class: 'empty', text: 'مفيش نتائج' }));
+  if (!rows.length) card.append(el('div', { class: 'empty', text: 'No results' }));
   for (const r of rows) {
     const item = el('div', { class: 'row-item' });
     const main = el('div', { class: 'row-main' });
@@ -624,7 +624,7 @@ function doDrugs(q) {
     main.append(el('div', { class: 's', text: [r.ar, r.ing].filter(Boolean).join(' · ') }));
     main.append(el('div', { class: 'tiny', text: [(r.cls || '').replace(/\./g, ' › '), r.mf].filter(Boolean).join(' · ') }));
     item.append(main);
-    if (r.price != null) item.append(el('span', { class: 'badge soft', text: r.price + ' ج.م' }));
+    if (r.price != null) item.append(el('span', { class: 'badge soft', text: 'EGP ' + r.price }));
     card.append(item);
   }
   out.append(card);
@@ -637,29 +637,29 @@ const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mod
 
 function installCard() {
   const card = el('div', { class: 'card', id: 'install-card' });
-  card.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:15px', text: 'التطبيق على الموبايل' })));
+  card.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:15px', text: 'Mobile app' })));
   if (isStandalone()) {
-    card.append(el('div', { class: 'callout info', text: 'مثبّت عندك كتطبيق — بيفتح لوحده من غير شريط المتصفح، وبيشتغل من غير نت.' }));
+    card.append(el('div', { class: 'callout info', text: 'Installed — it opens on its own without the browser bar and works offline.' }));
     return card;
   }
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
   if (installEvent) {
-    const b = el('button', { class: 'btn btn-primary btn-block', type: 'button' }, 'ثبّت التطبيق');
+    const b = el('button', { class: 'btn btn-primary btn-block', type: 'button' }, 'Install the app');
     b.addEventListener('click', async () => {
       try {
         installEvent.prompt();
         const res = await installEvent.userChoice;
-        if (res && res.outcome === 'accepted') toast('تمام — التطبيق بيتثبت');
+        if (res && res.outcome === 'accepted') toast('Installing the app');
       } catch (e) {}
       installEvent = null;
       renderSettings();
     });
     card.append(b);
-    card.append(el('div', { class: 'tiny', style: 'margin-top:6px;text-align:center', text: 'أيقونة على الشاشة الرئيسية، من غير شريط المتصفح، وشغال أوفلاين.' }));
+    card.append(el('div', { class: 'tiny', style: 'margin-top:6px;text-align:center', text: 'An icon on your home screen, no browser bar, works offline.' }));
   } else if (isIos) {
-    card.append(el('div', { class: 'callout info', text: 'على الآيفون: افتح الصفحة من سفاري، دوس زر المشاركة (المربع اللي فيه سهم) → «إضافة إلى الشاشة الرئيسية».' }));
+    card.append(el('div', { class: 'callout info', text: 'On iPhone: open the page in Safari, tap Share (the square with an arrow) → "Add to Home Screen".' }));
   } else {
-    card.append(el('div', { class: 'callout info', text: 'افتح التطبيق من كروم على الموبايل، وبعد شوية هيظهر هنا زرار «ثبّت التطبيق». أو من قائمة كروم ⋮ → «إضافة إلى الشاشة الرئيسية».' }));
+    card.append(el('div', { class: 'callout info', text: 'Open the app in Chrome on your phone; after a moment an "Install the app" button appears here. Or use Chrome\u2019s ⋮ menu → "Add to Home Screen".' }));
   }
   return card;
 }
@@ -671,7 +671,7 @@ window.addEventListener('beforeinstallprompt', e => {
 });
 window.addEventListener('appinstalled', () => {
   installEvent = null;
-  toast('اتثبت على الشاشة الرئيسية');
+  toast('Added to the home screen');
   if (document.querySelector('#view-settings')) renderSettings();
 });
 
@@ -680,66 +680,60 @@ function renderSettings() {
   host.innerHTML = '';
   host.append(installCard());
   const card = el('div', { class: 'card' });
-  card.append(el('div', { class: 'card-title' }, el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.gear}</span> الإعدادات` })));
+  card.append(el('div', { class: 'card-title' }, el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.gear}</span> Settings` })));
 
   const f1 = el('div', { class: 'field' });
-  f1.append(el('label', { text: 'مفتاح Gemini API — اختياري (من Google AI Studio)' }));
+  f1.append(el('label', { text: 'Gemini API key (optional)' }));
   const input = el('input', { type: 'password', id: 'key-in', placeholder: 'AIza…', value: key.get(), autocomplete: 'off', spellcheck: 'false' });
   f1.append(input);
-  f1.append(el('div', { class: 'tiny', style: 'margin-top:6px', html: 'اختياري: من غير مفتاح القراية بتتم عن طريق سيرفر التطبيق. لو حطيت مفتاحك هنا بيتحفظ على جهازك بس (localStorage) والصورة بتروح لجوجل على طول.' }));
+  f1.append(el('div', { class: 'tiny', style: 'margin-top:6px', html: 'Optional: your own key instead of the app server. Stored on this device only.' }));
   card.append(f1);
 
   const row = el('div', { class: 'btn-row' });
-  const save = el('button', { class: 'btn btn-primary', type: 'button' }, 'احفظ واختبر');
-  const clear = el('button', { class: 'btn btn-ghost', type: 'button' }, 'امسح المفتاح');
+  const save = el('button', { class: 'btn btn-primary', type: 'button' }, 'Save and test');
+  const clear = el('button', { class: 'btn btn-ghost', type: 'button' }, 'Clear key');
   const status = el('div', { id: 'key-status', class: 'tiny', style: 'margin-top:8px' });
   save.addEventListener('click', async () => {
     key.set(input.value);
-    status.textContent = 'بختبر…';
+    status.textContent = 'Testing…';
     const r = await testKey();
     status.innerHTML = r.ok ? `✅ ${esc(r.message)}` : `❌ ${esc(r.message)}`;
-    if (r.ok) { await fillModels(); toast('المفتاح شغال'); }
+    if (r.ok) { await fillModels(); toast('Key works'); }
   });
-  clear.addEventListener('click', () => { key.clear(); input.value = ''; status.textContent = 'اتمسح'; });
+  clear.addEventListener('click', () => { key.clear(); input.value = ''; status.textContent = 'Cleared'; });
   row.append(save, clear);
   card.append(row, status);
 
   const f2 = el('div', { class: 'field', style: 'margin-top:16px' });
-  f2.append(el('label', { text: 'الموديل' }));
+  f2.append(el('label', { text: 'Model' }));
   const sel = el('select', { id: 'model-sel' });
   sel.append(el('option', { value: model.get(), text: model.get() }));
   f2.append(sel);
-  f2.append(el('div', { class: 'tiny', style: 'margin-top:6px', text: 'اضغط "احفظ واختبر" عشان تجيب قائمة الموديلات المتاحة على مفتاحك.' }));
-  sel.addEventListener('change', () => { model.set(sel.value); toast('الموديل اتغير'); });
+  f2.append(el('div', { class: 'tiny', style: 'margin-top:6px', text: 'Tap "Save and test" to load the models your key can use.' }));
+  sel.addEventListener('change', () => { model.set(sel.value); toast('Model changed'); });
   card.append(f2);
 
-  card.append(el('div', { class: 'card-title', style: 'margin-top:8px' }, el('h2', { style: 'font-size:15px', text: 'إزاي تجيب مفتاح مجاني' })));
-  card.append(el('ol', { class: 'steps', html:
-    '<li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> وسجّل دخول بحساب جوجل.</li>' +
-    '<li>اضغط <b>Create API key</b> واختار مشروع (أو Create project).</li>' +
-    '<li>انسخ المفتاح اللي هيظهر (بيبدأ بـ AIza) والصقه فوق.</li>' +
-    '<li>الخطة المجانية كفاية للاستخدام الشخصي — من غير كارت.</li>' }));
   host.append(card);
 
   const about = el('div', { class: 'card' });
-  about.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:15px', text: 'المصادر والحدود' })));
-  about.append(el('div', { class: 'kv' }, el('span', { class: 'k', text: 'ICD-10' }), el('span', { class: 'v', text: 'WHO ICD-10 2019 — ' + (icdCount() || 14368).toLocaleString('en-US') + ' كود' })));
-  about.append(el('div', { class: 'kv' }, el('span', { class: 'k', text: 'الأدوية' }), el('span', { class: 'v', text: 'دليل الأدوية المصرية — ' + (drugCount() || 25064).toLocaleString('en-US') + ' مستحضر' })));
-  about.append(el('div', { class: 'kv' }, el('span', { class: 'k', text: 'القراءة' }), el('span', { class: 'v', text: 'Gemini · ' + model.get() })));
-  about.append(el('div', { class: 'callout warn', style: 'margin-top:12px', text: 'أداة مساعدة للقراءة والبحث. مش بديل عن مراجعة الأصل ولا عن قرار سريري. راجع كل رقم وكل اسم قبل ما تعتمد عليه.' }));
+  about.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:15px', text: 'Sources and limits' })));
+  about.append(el('div', { class: 'kv' }, el('span', { class: 'k', text: 'ICD-10' }), el('span', { class: 'v', text: 'WHO ICD-10 2019 — ' + (icdCount() || 14368).toLocaleString('en-US') + ' codes' })));
+  about.append(el('div', { class: 'kv' }, el('span', { class: 'k', text: 'Drugs' }), el('span', { class: 'v', text: 'Egyptian drug guide — ' + (drugCount() || 25064).toLocaleString('en-US') + ' products' })));
+  about.append(el('div', { class: 'kv' }, el('span', { class: 'k', text: 'Engine' }), el('span', { class: 'v', text: 'Gemini · ' + model.get() })));
+  about.append(el('div', { class: 'callout warn', style: 'margin-top:12px', text: 'A helper for reading and searching. Not a substitute for the original document or a clinical decision. Check every number and every name before you rely on it.' }));
   about.append(el('div', { class: 'tiny', style: 'margin-top:10px', text: 'MedLens · v1.0 · ' + fmtDate() }));
   host.append(about);
 
   /* حول التطبيق — حقوق الملكية */
   const own = el('div', { class: 'card', id: 'about-app' });
-  own.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:15px', text: 'حول التطبيق' })));
+  own.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:15px', text: 'About' })));
   own.append(el('div', { style: 'font-size:18px;font-weight:800;color:#0e7490;margin-bottom:6px', html: '<span dir="ltr" style="unicode-bidi:isolate">MedLens<span style="font-size:.5em;vertical-align:super;font-weight:600">™</span></span>' }));
-  own.append(el('div', { class: 'tiny', text: 'قارئ الروشتات والتحاليل وتقارير الأشعة، مع بحث ICD-10 ودليل الأدوية المصرية.' }));
+  own.append(el('div', { class: 'tiny', text: 'Reads prescriptions, lab results and imaging reports, with ICD-10 search and the Egyptian drug guide.' }));
   const dev = el('div', { dir: 'ltr', style: 'margin-top:12px;padding-top:10px;border-top:1px solid #e3eaee;color:#41535c;font-size:12.5px;line-height:1.8;text-align:right' });
   dev.append(el('div', { text: 'Developed by Salah Farghaly' }));
   dev.append(el('div', { text: '2026 · All rights reserved' }));
   own.append(dev);
-  own.append(el('div', { class: 'tiny', style: 'margin-top:8px', text: 'الإصدار 1.0' }));
+  own.append(el('div', { class: 'tiny', style: 'margin-top:8px', text: 'Version 1.0' }));
   host.append(own);
 }
 
@@ -772,7 +766,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   if (!new URLSearchParams(location.search).has('shared')) return;
   const f = await takeSharedImage();
   history.replaceState(null, '', location.pathname);
-  if (!f) { toast('الصورة اللي اتشاركت مش واضحة — جرب تاني'); return; }
+  if (!f) { toast('The shared image is not clear — try again'); return; }
   const last = store.get('last_ocr');
   const kind = OCR_KINDS.includes(last) ? last : 'labs';
   setView(kind);
@@ -780,5 +774,5 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 })();
 if (!store.get('seen_intro')) {
   store.set('seen_intro', true);
-  if (!key.get()) setTimeout(() => toast('جاهز — القراية شغالة من غير مفتاح عن طريق سيرفر التطبيق'), 900);
+  if (!key.get()) setTimeout(() => toast('Ready — nothing to set up'), 900);
 }
