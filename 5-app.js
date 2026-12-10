@@ -214,6 +214,38 @@ async function takeSharedImage() {
   } catch (e) { return null; }
 }
 
+/* صورة الموبايل بتبقى ضخمة بلا فايدة: بنصغّرها لـ1600px وJPEG 0.85 قبل الرفع */
+const UPLOAD_MAX_SIDE = 1600;
+const UPLOAD_QUALITY = 0.85;
+const kbOf = b64 => Math.round((String(b64 || '').length * 3 / 4) / 1024);
+
+function shrinkForUpload(img) {
+  return new Promise(resolve => {
+    const fallback = () => resolve({ imageBase64: img.base64, mimeType: img.mimeType, note: kbOf(img.base64) + ' KB' });
+    if (!img || !img.dataUrl) return fallback();
+    const im = new Image();
+    im.onload = () => {
+      const w = im.naturalWidth || 0, h = im.naturalHeight || 0;
+      if (!w || !h) return fallback();
+      const scale = Math.min(1, UPLOAD_MAX_SIDE / Math.max(w, h));
+      if (scale >= 1) return fallback();
+      const cw = Math.round(w * scale), ch = Math.round(h * scale);
+      try {
+        const c = document.createElement('canvas');
+        c.width = cw; c.height = ch;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(im, 0, 0, cw, ch);
+        const b64 = c.toDataURL('image/jpeg', UPLOAD_QUALITY).replace(/^data:[^,]+,/, '');
+        resolve({ imageBase64: b64, mimeType: 'image/jpeg', note: cw + '\u00d7' + ch + ' JPEG \u00b7 ' + kbOf(b64) + ' KB (from ' + w + '\u00d7' + h + ')' });
+      } catch (e) { fallback(); }
+    };
+    im.onerror = () => fallback();
+    im.src = img.dataUrl;
+  });
+}
+
 async function run(kind, btn) {
   const out = $('#out-' + kind);
   const img = state[kind].image;
@@ -229,7 +261,9 @@ async function run(kind, btn) {
   }, 1000);
   out.querySelector('.preview')?.append(loader);
   try {
-    const res = await vision({ imageBase64: img.base64, mimeType: img.mimeType, prompt: PROMPTS[kind] });
+    const payload = await shrinkForUpload(img);
+    const res = await vision({ imageBase64: payload.imageBase64, mimeType: payload.mimeType, prompt: PROMPTS[kind] });
+    res.sent = payload;
     clearInterval(tick);
     loader.remove();
     state[kind].data = res.json;
@@ -436,7 +470,7 @@ function techDetailsBlock(rows) {
 function addRouteDetails(host, res) {
   host.append(techDetailsBlock([
     el('div', { style: 'margin-top:6px' }, 'Route: ' + routeName(res.route)),
-    el('div', { dir: 'ltr', style: 'margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;text-align:left;opacity:.9' }, res.model || ''),
+    el('div', { dir: 'ltr', style: 'margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;text-align:left;opacity:.9' }, [res.model || '', res.sent && res.sent.note ? 'upload: ' + res.sent.note : ''].filter(Boolean).join(' \u00b7 ')),
   ]));
 }
 
@@ -775,4 +809,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 if (!store.get('seen_intro')) {
   store.set('seen_intro', true);
   if (!key.get()) setTimeout(() => toast('Ready — nothing to set up'), 900);
-}
+      }
