@@ -1,6 +1,5 @@
 /* MedLens service worker — التطبيق والبيانات محفوظين للعمل من غير نت، وكمان استقبال الصور المشاركة */
-const VERSION = 'medlens-v14';
-const SHARE_CACHE = 'medlens-share';
+const VERSION = 'medlens-v15';
 
 const SHELL = [
   './',
@@ -38,7 +37,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== VERSION && k !== SHARE_CACHE).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -46,28 +45,6 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   const url = new URL(req.url);
-
-  /* مشاركة صورة من تطبيق تاني */
-  if (req.method === 'POST' && url.pathname.endsWith('/share-target')) {
-    event.respondWith((async () => {
-      const back = new URL('./?shared=1', self.registration.scope).href;
-      try {
-        const form = await req.formData();
-        const file = form.get('image');
-        if (file && file.size) {
-          const cache = await caches.open(SHARE_CACHE);
-          await cache.put(
-            new URL('./shared-image', self.registration.scope).href,
-            new Response(file, { headers: { 'content-type': file.type || 'image/png' } })
-          );
-        }
-        return Response.redirect(back, 303);
-      } catch (e) {
-        return Response.redirect(back, 303);
-      }
-    })());
-    return;
-  }
 
   if (req.method !== 'GET') return;
   if (url.origin !== location.origin) return;   /* خطوط جوجل ومحرك Tesseract بيفضلوا نت */
