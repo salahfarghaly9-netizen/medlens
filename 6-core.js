@@ -86,7 +86,7 @@ export async function copyText(text) {
   }
 }
 
-export function fileToImage(file, maxDim = 1600, quality = 0.86) {
+export function fileToImage(file, maxDim = 1800, quality = 0.95) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -101,7 +101,7 @@ export function fileToImage(file, maxDim = 1600, quality = 0.86) {
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
       ctx.drawImage(img, 0, 0, w, h);
       const dataUrl = c.toDataURL('image/jpeg', quality);
-      resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg', width: w, height: h });
+      resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg', width: w, height: h, el: img });
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('مش قادر أفتح الصورة')); };
     img.src = url;
