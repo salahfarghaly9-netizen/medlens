@@ -423,22 +423,22 @@ function techDetailsBlock(rows) {
 
 /* سطر «تفاصيل» على نتيجة ناجحة: بيقول القراية راحت على أنهي مسار وبأي موديل */
 function addRouteDetails(host, res) {
-  const line = ['المسار: ' + routeName(res.route), res.model ? 'الموديل: ' + res.model : ''].filter(Boolean).join(' · ');
-  host.append(techDetailsBlock([el('div', { style: 'margin-top:6px' }, line)]));
+  host.append(techDetailsBlock([
+    el('div', { style: 'margin-top:6px' }, 'المسار: ' + routeName(res.route)),
+    el('div', { dir: 'ltr', style: 'margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;text-align:left;opacity:.9' }, res.model || ''),
+  ]));
 }
 
 function addTechDetails(card, e) {
   const why = String((e && (e.detail || e.message)) || e || '').trim();
   if (!why) return;
-  const route = e && e.route
-    ? el('div', { style: 'margin-top:6px' }, ['المسار: ' + routeName(e.route), e.model ? 'الموديل: ' + e.model : ''].filter(Boolean).join(' · '))
-    : null;
+  const route = e && e.route ? el('div', { style: 'margin-top:6px' }, 'المسار: ' + routeName(e.route)) : null;
   card.append(techDetailsBlock([
     route,
     el('div', {
       dir: 'ltr',
       style: 'margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;text-align:left;word-break:break-word;opacity:.9',
-      text: why,
+      text: [e && e.model ? e.model : '', why].filter(Boolean).join(' · '),
     }),
   ]));
 }
