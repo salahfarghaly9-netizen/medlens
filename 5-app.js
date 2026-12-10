@@ -560,9 +560,54 @@ function doDrugs(q) {
 }
 
 /* ---------- Settings ---------- */
+/* ---------- التثبيت كتطبيق ---------- */
+let installEvent = null;
+const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
+function installCard() {
+  const card = el('div', { class: 'card', id: 'install-card' });
+  card.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:15px', text: 'التطبيق على الموبايل' })));
+  if (isStandalone()) {
+    card.append(el('div', { class: 'callout info', text: 'مثبّت عندك كتطبيق — بيفتح لوحده من غير شريط المتصفح، وبيشتغل من غير نت.' }));
+    return card;
+  }
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (installEvent) {
+    const b = el('button', { class: 'btn btn-primary btn-block', type: 'button' }, 'ثبّت التطبيق');
+    b.addEventListener('click', async () => {
+      try {
+        installEvent.prompt();
+        const res = await installEvent.userChoice;
+        if (res && res.outcome === 'accepted') toast('تمام — التطبيق بيتثبت');
+      } catch (e) {}
+      installEvent = null;
+      renderSettings();
+    });
+    card.append(b);
+    card.append(el('div', { class: 'tiny', style: 'margin-top:6px;text-align:center', text: 'أيقونة على الشاشة الرئيسية، من غير شريط المتصفح، وشغال أوفلاين.' }));
+  } else if (isIos) {
+    card.append(el('div', { class: 'callout info', text: 'على الآيفون: افتح الصفحة من سفاري، دوس زر المشاركة (المربع اللي فيه سهم) → «إضافة إلى الشاشة الرئيسية».' }));
+  } else {
+    card.append(el('div', { class: 'callout info', text: 'افتح التطبيق من كروم على الموبايل، وبعد شوية هيظهر هنا زرار «ثبّت التطبيق». أو من قائمة كروم ⋮ → «إضافة إلى الشاشة الرئيسية».' }));
+  }
+  return card;
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installEvent = e;
+  if (document.querySelector('#view-settings')) renderSettings();
+});
+window.addEventListener('appinstalled', () => {
+  installEvent = null;
+  toast('اتثبت على الشاشة الرئيسية');
+  if (document.querySelector('#view-settings')) renderSettings();
+});
+
 function renderSettings() {
   const host = $('#view-settings');
   host.innerHTML = '';
+  host.append(installCard());
   const card = el('div', { class: 'card' });
   card.append(el('div', { class: 'card-title' }, el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.gear}</span> الإعدادات` })));
 
