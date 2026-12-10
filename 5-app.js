@@ -53,7 +53,7 @@ function buildOcr(kind) {
   const up = el('div', { class: 'uploader', id: 'up-' + kind },
     el('div', { class: 'big', html: ICONS.cam }),
     el('strong', { text: 'صوّر أو اختار صورة' }),
-    el('span', { text: 'JPG أو PNG — الصورة بتتقري على جهازك وبتروح لجوجل للتحليل بس' }));
+    el('span', { text: 'JPG أو PNG — القراية بدون مفتاح بتحصل على جهازك ومفيش حاجة بتطلع منه. لو استخدمت مفتاح Gemini بس هي اللي بتبعت الصورة لجوجل للتحليل.' }));
 
   const camInput = el('input', { type: 'file', accept: 'image/*', capture: 'environment' });
   const galInput = el('input', { type: 'file', accept: 'image/*' });
@@ -137,10 +137,90 @@ async function run(kind, btn) {
 
 /* ---------- no-key path: Tesseract.js, printed text only ---------- */
 const TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js';
+const OCR_MAX_SIDE = 3600;   /* نكبّر الصورة قبل القراية — الأرقام الصغيرة بتتقري أحسن بكتير */
 let tessWorker = null;
 
 const RANGE_RE = /(<|>|up to|حتى)?\s*(\d+(?:[.,]\d+)?)\s*(?:[-–—]|to|إلى)\s*(\d+(?:[.,]\d+)?)/i;
 const UNIT_RE = /^(%|mg\/dl|g\/dl|g\/l|mg\/l|mmol\/l|umol\/l|µmol\/l|miu\/l|miu\/ml|iu\/l|u\/l|ng\/ml|pg\/ml|meq\/l|mmol\/mol|fl|pg|x10\^?\d+\/?[a-z]*|10\^?\d+\/?[a-z]*|cells?\/[a-z]+|mm\/hr|c\/mm3|mm3|sec|seconds|ratio|index)$/i;
+
+function digitsOf(s) { return String(s == null ? '' : s).replace(/[^\d]/g, ''); }
+
+/* المدى لازم يتقرا كرقمين بالترتيب. مفيش قلب ومفيش تصليح: لو مش رقمين بترتيبهم بيتشال. */
+function parseRange(s) {
+  const m = String(s || '').match(/(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)/);
+  if (!m) return null;
+  const lo = parseFloat(m[1]), hi = parseFloat(m[2]);
+  if (!isFinite(lo) || !isFinite(hi) || lo > hi) return null;
+  return { lo, hi, text: m[1] + '-' + m[2] };
+}
+
+/* بناخد قراية الخلية لو أرقامها هي هي أرقام القراية الأولى (يعني بتصلّح الفاصلة العشرية بس) */
+function cleanValue(first, cell) {
+  const f = String(first || '').trim();
+  const c = String(cell || '').replace(/[^\d.,]/g, '');
+  const fClean = /^\d+(?:[.,]\d+)?$/.test(f);
+  const norm = t => String(t).replace(',', '.');
+  const dots = t => (String(t).match(/\./g) || []).length;
+  if (!c) return fClean ? norm(f) : f;
+  if (digitsOf(c) === digitsOf(f)) {
+    /* نفس الأرقام: بناخد اللي فيه الفاصلة العشرية، لأن ضياعها هو الغلط الشائع */
+    if (dots(norm(c)) > dots(norm(f))) return norm(c);
+    return fClean ? norm(f) : norm(c);
+  }
+  return fClean ? norm(f) : norm(c);
+}
+
+function fixUnit(u) {
+  return String(u || '').replace(/^x10\s*[\^"'7]\s*(\d+)/i, 'x10^$1');
+}
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => reject(new Error('الصورة مش عايزة تتحمل'));
+    im.src = src;
+  });
+}
+
+async function upscaleForOcr(img) {
+  const im = img.el || await loadImage(img.dataUrl);   /* بنقرا من بكسلات الأصل مش من نسخة JPEG */
+  const long = Math.max(im.width, im.height) || 1;
+  /* ×٢ بالظبط هو اللي بيطلع الأرقام صح — أي نسبة تانية بتلخبط الفاصلة العشرية */
+  const scale = long * 2 > OCR_MAX_SIDE ? Math.max(1, OCR_MAX_SIDE / long) : 2;
+  const c = document.createElement('canvas');
+  c.width = Math.round(im.width * scale);
+  c.height = Math.round(im.height * scale);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(im, 0, 0, c.width, c.height);
+  const dataUrl = c.toDataURL('image/png');
+  return { dataUrl, el: await loadImage(dataUrl) };
+}
+
+/* قراية تانية لخلية واحدة، على الأرقام والنقطة والشرطة بس */
+async function ocrCell(worker, imgEl, box, scale) {
+  const W = Math.max(4, box.x1 - box.x0), H = Math.max(4, box.y1 - box.y0);
+  const c = document.createElement('canvas');
+  c.width = Math.round(W * scale);
+  c.height = Math.round(H * scale);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(imgEl, box.x0, box.y0, W, H, 0, 0, c.width, c.height);
+  await worker.setParameters({ tessedit_char_whitelist: '0123456789.-', tessedit_pageseg_mode: '7' });
+  try {
+    const r = await worker.recognize(c.toDataURL('image/png'));
+    return String((r && r.data && r.data.text) || '').replace(/\s+/g, '').trim();
+  } finally {
+    await worker.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' });
+  }
+}
 
 function parseLabText(text) {
   const rows = [];
@@ -168,6 +248,52 @@ function parseLabText(text) {
   return { document_type: 'lab_report', lab_name: '', patient: {}, date: '', results: rows, notes: '', raw_text: text };
 }
 
+/* قراية تانية للأرقام: كل خلية (النتيجة والمدى) بتتقري لوحدها مكبّرة، على الأرقام بس */
+async function refineLabNumbers(worker, imgEl, data, parsed, onStep) {
+  const rows = parsed.results || [];
+  const lines = [];
+  for (const blk of (data.blocks || []))
+    for (const para of (blk.paragraphs || []))
+      for (const ln of (para.lines || []))
+        lines.push({ text: ln.text.replace(/\s+/g, ' ').trim(), bbox: ln.bbox, words: (ln.words || []).map(w => ({ t: w.text, b: w.bbox })) });
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]/g, '');
+  const used = new Set();
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const key = norm(row.test).slice(0, 6);
+    if (!key) continue;
+    const li = lines.findIndex((l, idx) => !used.has(idx) && /\d/.test(l.text) && norm(l.text).startsWith(key));
+    if (li < 0) continue;
+    used.add(li);
+    const ln = lines[li];
+    const nums = ln.words.filter(w => /\d/.test(w.t));
+    if (!nums.length) continue;
+    if (onStep) onStep(i, rows.length);
+    const vw = nums[0];
+    const cellVal = await ocrCell(worker, imgEl, { x0: vw.b.x0 - 6, y0: ln.bbox.y0 - 4, x1: vw.b.x1 + 6, y1: ln.bbox.y1 + 4 }, 4);
+    row.value = cleanValue(row.value, cellVal);
+    const rest = nums.slice(1).filter(w => !/[a-z\u0600-\u06FF%µ]/i.test(w.t));
+    let cellRange = '';
+    if (rest.length) {
+      cellRange = await ocrCell(worker, imgEl, {
+        x0: Math.min(...rest.map(w => w.b.x0)) - 6,
+        y0: ln.bbox.y0 - 4,
+        x1: Math.max(...rest.map(w => w.b.x1)) + 6,
+        y1: ln.bbox.y1 + 4,
+      }, 4);
+    }
+    /* بناخد قراية الخلية بس لو القراية الأولى مش سليمة، أو لو الخلية فيها فاصلة عشرية أكتر
+       (ده بالظبط اللي بيحصل لما النقطة العشرية بتضيع في القراية الأولى) */
+    const first = parseRange(row.ref_range);
+    const cell = parseRange(cellRange);
+    const dots = t => (String(t).match(/\./g) || []).length;
+    let best = first;
+    if (cell && (!first || dots(cell.text) > dots(first.text))) best = cell;
+    row.ref_range = best ? best.text : '';
+  }
+  return parsed;
+}
+
 async function runLocal(kind, btn) {
   const out = $('#out-' + kind);
   const img = state[kind].image;
@@ -186,20 +312,39 @@ async function runLocal(kind, btn) {
         },
       });
     }
-    loader.lastChild.textContent = 'بيقرا الصورة…';
-    const res = await tessWorker.recognize(img.dataUrl);
+    loader.lastChild.textContent = 'بكبّر الصورة وبقرا…';
+    const up = await upscaleForOcr(img);
+    const res = await tessWorker.recognize(up.dataUrl);
     const text = ((res && res.data && res.data.text) || '').trim();
-    loader.remove();
     if (!text) {
+      loader.remove();
       out.append(el('div', { class: 'callout warn', text: 'مفيش نص واضح في الصورة. جرب صورة أوضح، أو استخدم Gemini لو مكتوبة بخط اليد.' }));
       return;
     }
-    const parsed = kind === 'labs' ? parseLabText(text) : { document_type: 'imaging_report', modality: '', body_part: '', patient: {}, date: '', center: '', technique: '', findings: text, impression: '', recommendation: '', raw_text: text };
+    let parsed;
+    if (kind === 'labs') {
+      parsed = parseLabText(text);
+      try {
+        loader.lastChild.textContent = 'بدقق الأرقام…';
+        parsed = await refineLabNumbers(tessWorker, up.el, res.data, parsed, (i, n) => {
+          loader.lastChild.textContent = 'بدقق الأرقام… ' + (i + 1) + '/' + n;
+        });
+      } catch (e) { /* لو التدقيق وقع، بنكمّل بأرقام القراية الأولى */ }
+      for (const r of parsed.results) {
+        const b = parseRange(r.ref_range);
+        r.ref_range = b ? b.text : '';
+        r.unit = fixUnit(r.unit);
+        r.value = String(r.value || '').replace(',', '.');
+      }
+    } else {
+      parsed = { document_type: 'imaging_report', modality: '', body_part: '', patient: {}, date: '', center: '', technique: '', findings: text, impression: '', recommendation: '', raw_text: text };
+    }
+    loader.remove();
     parsed._engine = 'tesseract';
     state[kind].data = parsed;
     store.set('last_' + kind, { data: parsed, at: Date.now() });
     OCR[kind].render(out, parsed);
-    out.insertBefore(el('div', { class: 'callout info', text: 'اتقرأت بمحرك الطباعة (Tesseract) بدون مفتاح — للنص المطبوع بس. الجدول نقل الأرقام والمدى المطبوع زي ما هو؛ الحالة (عالي/منخفض) مش محسوبة هنا، راجعها من التقرير الأصلي.' }), out.firstChild);
+    out.insertBefore(el('div', { class: 'callout info', text: 'اتقرأت بمحرك الطباعة (Tesseract) بدون مفتاح — للنص المطبوع بس. الأرقام والمدى اتعملهم قراية تانية مخصوصة للأرقام، ولو المدى مقراش كرقمين بترتيبهم بيتشال. الحالة (عالي/منخفض) مش محسوبة هنا، راجعها من التقرير الأصلي.' }), out.firstChild);
     toast('خلصت القراءة بدون مفتاح');
   } catch (e) {
     loader.remove();
@@ -380,4 +525,4 @@ setView('rx');
 if (!store.get('seen_intro')) {
   store.set('seen_intro', true);
   if (!key.get()) setTimeout(() => toast('ابدأ بمفتاح Gemini من الإعدادات'), 900);
-    }
+}
