@@ -11,6 +11,9 @@ const OCR = {
   img:  { title: 'أشعة', icon: '🩻', hint: 'صوّر التقرير المطبوع', render: renderImg, placeholder: '' },
 };
 const state = { rx: {}, labs: {}, img: {} };
+/* الموبايل: «من المعرض» هي الأساس. اللصق بيظهر بس لو المتصفح بيسمح بيه */
+const TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+const CAN_PASTE = !!(navigator.clipboard && navigator.clipboard.read);
 const ICONS = {
   rx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
   labs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5l4 9a3 3 0 0 1-2.7 4.3H7.7A3 3 0 0 1 5 17l4-9V3Z"/><path d="M6.5 15h11"/></svg>',
@@ -53,20 +56,22 @@ function buildOcr(kind) {
   const up = el('div', { class: 'uploader', id: 'up-' + kind },
     el('div', { class: 'big', html: ICONS.cam }),
     el('strong', { text: 'صوّر أو اختار صورة' }),
-    el('span', { text: 'JPG أو PNG — القراية بدون مفتاح بتحصل على جهازك ومفيش حاجة بتطلع منه. لو استخدمت مفتاح Gemini بس هي اللي بتبعت الصورة لجوجل للتحليل. تقدر كمان تلصق سكرين شوت بـ Ctrl+V أو تسحب الصورة على الصفحة.' }));
+    el('span', { text: 'JPG أو PNG — القراية بدون مفتاح بتحصل على جهازك ومفيش حاجة بتطلع منه. لو استخدمت مفتاح Gemini بس هي اللي بتبعت الصورة لجوجل للتحليل. ' + (TOUCH ? 'اختار الصورة من المعرض على طول.' : 'تقدر كمان تلصق سكرين شوت بـ Ctrl+V أو تسحب الصورة على الصفحة.') }));
 
   const camInput = el('input', { type: 'file', accept: 'image/*', capture: 'environment' });
   const galInput = el('input', { type: 'file', accept: 'image/*' });
-  const btnCam = el('button', { class: 'btn btn-primary', type: 'button' }, 'افتح الكاميرا');
-  const btnGal = el('button', { class: 'btn btn-ghost', type: 'button' }, 'من المعرض');
+  const btnCam = el('button', { class: 'btn ' + (TOUCH ? 'btn-ghost' : 'btn-primary'), type: 'button' }, 'افتح الكاميرا');
+  const btnGal = el('button', { class: 'btn ' + (TOUCH ? 'btn-primary' : 'btn-ghost'), type: 'button' }, 'من المعرض');
   const btnPaste = el('button', { class: 'btn btn-ghost', type: 'button' }, 'الصق الصورة');
+  if (!CAN_PASTE) { btnPaste.hidden = true; btnPaste.style.display = 'none'; }
   btnPaste.addEventListener('click', () => pasteFromClipboard(kind));
   camInput.addEventListener('change', () => pick(kind, camInput.files?.[0]));
   galInput.addEventListener('change', () => pick(kind, galInput.files?.[0]));
   btnCam.addEventListener('click', () => camInput.click());
   btnGal.addEventListener('click', () => galInput.click());
   up.append(camInput, galInput);
-  card.append(up, el('div', { class: 'btn-row' }, btnCam, btnGal, btnPaste));
+  const btnOrder = TOUCH ? [btnGal, btnCam, btnPaste] : [btnCam, btnGal, btnPaste];
+  card.append(up, el('div', { class: 'btn-row' }, ...btnOrder));
   host.append(card);
 
   const out = el('div', { id: 'out-' + kind });
@@ -149,7 +154,7 @@ function fileFromBlob(blob, base) {
 
 async function pasteFromClipboard(kind) {
   if (!navigator.clipboard || !navigator.clipboard.read) {
-    toast('المتصفح ده مش بيسمح باللصق من الزرار — دوس Ctrl+V');
+    toast(TOUCH ? 'المتصفح ده مش بيسمح باللصق — استخدم «من المعرض»' : 'المتصفح ده مش بيسمح باللصق من الزرار — دوس Ctrl+V');
     return;
   }
   try {
@@ -160,7 +165,7 @@ async function pasteFromClipboard(kind) {
     }
     toast('مفيش صورة في الكليبورد — خد سكرين شوت الأول');
   } catch (e) {
-    toast('مش قادر أقرا الكليبورد — دوس Ctrl+V جوه الصفحة');
+    toast(TOUCH ? 'مش قادر أقرا الكليبورد — استخدم «من المعرض»' : 'مش قادر أقرا الكليبورد — دوس Ctrl+V جوه الصفحة');
   }
 }
 
@@ -243,7 +248,13 @@ async function run(kind, btn) {
 
 
 /* ---------- no-key path: Tesseract.js, printed text only ---------- */
-const TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js';
+/* محرك القراية وملفاته بقوا جوه التطبيق — مفيش اعتماد على CDN خارجي */
+const TESS_URL = new URL('1-tess.js', location.href).href;
+const TESS_WORKER = new URL('2-tess-worker.js', location.href).href;
+const TESS_CORE = new URL('3-tess-core.wasm.js', location.href).href;
+const TESS_LANG_PATH = new URL('.', location.href).href;
+const TESS_LANGS = '4-ara+5-eng';
+const TESS_TIMEOUT = 120000;
 const OCR_MAX_SIDE = 3600;   /* نكبّر الصورة قبل القراية — الأرقام الصغيرة بتتقري أحسن بكتير */
 let tessWorker = null;
 
@@ -401,23 +412,38 @@ async function refineLabNumbers(worker, imgEl, data, parsed, onStep) {
   return parsed;
 }
 
+function withTimeout(p, ms, msg) {
+  return Promise.race([p, new Promise((_, rej) => { setTimeout(() => rej(new Error(msg)), ms); })]);
+}
+
+async function loadTessModule() {
+  const mod = await import(TESS_URL);
+  const T = (mod && mod.createWorker) ? mod : (mod.default || {});
+  if (!T || !T.createWorker) throw new Error('ملف محرك القراءة ناقص');
+  return T;
+}
+
 async function runLocal(kind, btn) {
   const out = $('#out-' + kind);
   const img = state[kind].image;
   if (!img) return;
   btn.disabled = true;
-  const loader = el('div', { class: 'loading' }, el('span', { class: 'spinner' }), 'بجهّز محرك القراءة (أول مرة بيحمّل ~٥ ميجا)…');
+  const loader = el('div', { class: 'loading' }, el('span', { class: 'spinner' }), 'بجهّز محرك القراءة…');
   out.querySelector('.preview')?.append(loader);
   try {
-    const mod = await import(TESS_URL);
-    const T = (mod && mod.createWorker) ? mod : (mod.default || {});
     if (!tessWorker) {
-      tessWorker = await T.createWorker('ara+eng', 1, {
+      loader.lastChild.textContent = 'بجهّز محرك القراءة…';
+      const T = await withTimeout(loadTessModule(), TESS_TIMEOUT, 'محرك القراءة مش راضي يتحمّل');
+      tessWorker = await withTimeout(T.createWorker(TESS_LANGS, 1, {
+        workerPath: TESS_WORKER,
+        corePath: TESS_CORE,
+        langPath: TESS_LANG_PATH,
+        gzip: true,
         logger: m => {
           if (m.status === 'recognizing text') loader.lastChild.textContent = 'بيقرا… ' + Math.round((m.progress || 0) * 100) + '%';
           else if (m.status) loader.lastChild.textContent = 'بجهّز… ' + m.status;
         },
-      });
+      }), TESS_TIMEOUT, 'محرك القراءة بياخد وقت أطول من المعتاد');
     }
     loader.lastChild.textContent = 'بكبّر الصورة وبقرا…';
     const up = await upscaleForOcr(img);
@@ -455,7 +481,9 @@ async function runLocal(kind, btn) {
     toast('خلصت القراءة بدون مفتاح');
   } catch (e) {
     loader.remove();
-    out.append(el('div', { class: 'callout bad', html: `<b>محرك الطباعة مشتغلش.</b><br>${esc(e.message || e)}` }));
+    tessWorker = null;
+    const why = String((e && e.message) || e || '');
+    out.append(el('div', { class: 'callout bad', html: `<b>محرك القراءة ماشتغلش.</b><br>${esc(why)}<br><br>المحرك جوه التطبيق ومش محتاج نت بعد أول مرة. جرّب زرار «قراءة بدون مفتاح» تاني، ولو المشكلة فضلت اقفل الصفحة وافتحها من جديد.` }));
   } finally { btn.disabled = false; }
 }
 
@@ -702,4 +730,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 if (!store.get('seen_intro')) {
   store.set('seen_intro', true);
   if (!key.get()) setTimeout(() => toast('ابدأ بمفتاح Gemini من الإعدادات'), 900);
-}
+      }
