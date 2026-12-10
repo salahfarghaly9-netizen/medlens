@@ -1,0 +1,183 @@
+// MedLens — ICD-10 and Egyptian drug search (fully offline, bundled data)
+import { normAr, normEn } from './core.js';
+
+let icdList = null, icdAr = null, icdReady = null;
+let drugs = null, drugsReady = null;
+let icdLower = null, drugIdx = null;
+
+export function loadICD() {
+  if (icdReady) return icdReady;
+  icdReady = (async () => {
+    const [en, ar] = await Promise.all([
+      fetch('icd10_en.json').then(r => r.json()),
+      fetch('icd10_ar.json').then(r => r.json()).catch(() => ({ titles: {}, alias: {} })),
+    ]);
+    icdList = en.map(([code, title]) => ({ code, title }));
+    icdAr = { titles: ar.titles || {}, alias: ar.alias || {} };
+    icdLower = icdList.map(x => x.title.toLowerCase());
+    return icdList.length;
+  })();
+  return icdReady;
+}
+
+export function loadDrugs() {
+  if (drugsReady) return drugsReady;
+  drugsReady = (async () => {
+    const raw = await fetch('drugs.json').then(r => r.json());
+    drugs = raw.map(([en, ar, ing, cls, route, mf, price]) => ({ en, ar, ing, cls, route, mf, price }));
+    drugIdx = drugs.map(d => ({
+      en: normEn(d.en), ar: normAr(d.ar), ing: normEn(d.ing),
+    }));
+    return drugs.length;
+  })();
+  return drugsReady;
+}
+
+export const icdCount = () => (icdList ? icdList.length : 0);
+export const drugCount = () => (drugs ? drugs.length : 0);
+
+const AR_RE = /[\u0600-\u06FF]/;
+const hasAr = s => AR_RE.test(s);
+
+function codeScore(code, q) {
+  const c = code.replace('.', '').toUpperCase();
+  const qq = q.replace('.', '').toUpperCase();
+  if (c === qq) return 100;
+  if (c.startsWith(qq)) return 88 - Math.min(10, c.length - qq.length);
+  return 0;
+}
+
+export function searchICD(query, limit = 30) {
+  const raw = String(query || '').trim();
+  if (!raw || !icdList) return [];
+  const out = new Map();
+  const add = (item, score) => {
+    const prev = out.get(item.code);
+    if (!prev || prev.score < score) out.set(item.code, { ...item, score });
+  };
+  const asCode = /^[a-z]\s?\d{2}(\s?\.?\s?\d)?$/i.test(raw);
+  const qAr = normAr(raw);
+  const qEn = normEn(raw);
+
+  // 1) direct code
+  if (asCode) {
+    for (const it of icdList) {
+      const s = codeScore(it.code, raw);
+      if (s) add(it, s);
+    }
+  }
+
+  // 2) Arabic alias index
+  if (hasAr(raw) && qAr) {
+    const alias = icdAr.alias;
+    const hits = [];
+    for (const [term, targets] of Object.entries(alias)) {
+      const t = normAr(term);
+      if (t === qAr) hits.push([targets, 92]);
+      else if (t.includes(qAr) || qAr.includes(t)) hits.push([targets, 74 - Math.abs(t.length - qAr.length)]);
+    }
+    hits.sort((a, b) => b[1] - a[1]);
+    for (const [targets, base] of hits.slice(0, 12)) {
+      let rank = 0;
+      for (const t of targets) {
+        if (typeof t === 'string' && t.startsWith('#')) {
+          const pref = t.slice(1).toUpperCase();
+          for (const it of icdList) {
+            if (it.code.replace('.', '').toUpperCase().startsWith(pref)) add(it, base - rank * 0.6);
+          }
+        } else if (typeof t === 'string') {
+          const kw = normEn(t);
+          if (!kw) continue;
+          for (let i = 0; i < icdLower.length; i++) {
+            if (icdLower[i].includes(kw)) add(icdList[i], base - 12 - rank * 0.4);
+          }
+        }
+        rank++;
+      }
+    }
+    // 3) Arabic titles
+    for (const [code, title] of Object.entries(icdAr.titles)) {
+      const t = normAr(title);
+      if (t.includes(qAr)) add({ code, title: titleOf(code), ar: title }, 66 + (t.startsWith(qAr) ? 8 : 0));
+    }
+  }
+
+  // 4) English text search
+  if (qEn && qEn.length >= 2) {
+    const tokens = qEn.split(' ').filter(t => t.length > 1);
+    for (let i = 0; i < icdLower.length; i++) {
+      const t = icdLower[i];
+      if (!t.includes(tokens[0])) continue;
+      let hits = 0;
+      for (const tok of tokens) if (t.includes(tok)) hits++;
+      if (hits === tokens.length) add(icdList[i], 58 + (t.startsWith(qEn) ? 10 : 0) + hits);
+    }
+  }
+
+  const boost = it => (it.code.length === 3 ? 3 : 0) + (it.code.endsWith('.9') ? 5 : 0);
+  const list = [...out.values()].sort((a, b) => (b.score + boost(b)) - (a.score + boost(a)) || a.code.length - b.code.length);
+  return list.slice(0, limit).map(x => ({ ...x, ar: x.ar || icdAr.titles[x.code] || '' }));
+}
+
+function titleOf(code) {
+  const it = icdList.find(x => x.code === code);
+  return it ? it.title : '';
+}
+
+export function icdSuggest(text, limit = 3) {
+  const s = String(text || '').trim();
+  if (!s) return [];
+  return searchICD(s, limit);
+}
+
+const FORM_WORDS = /\b(tabs?|tablets?|caps?|capsules?|syrup|susp|suspension|amp|amps?|ampoule|vial|vials|sachet|sachets|cream|ointment|oint|drops?|spray|supp|suppository|f\.?c\.?tabs?|s\.?r\.?|x\.?r\.?|m\.?r\.?|i\.?v\.?|i\.?m\.?)\b/gi;
+const DOSE_NOISE = /\b\d+([.,]\d+)?\s?(mg|mcg|g|gm|ml|iu|%|mg\/ml|mg\/\d+ml)\b/gi;
+
+export function cleanDrugName(s) {
+  return String(s || '')
+    .replace(DOSE_NOISE, ' ')
+    .replace(FORM_WORDS, ' ')
+    .replace(/[®™]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function searchDrugs(query, limit = 25) {
+  const raw = String(query || '').trim();
+  if (!raw || !drugs) return [];
+  const qAr = normAr(raw), qEn = normEn(raw);
+  const scored = [];
+  for (let i = 0; i < drugs.length; i++) {
+    const ix = drugIdx[i];
+    let score = 0;
+    if (qEn) {
+      if (ix.en === qEn) score = 100;
+      else if (ix.en.startsWith(qEn)) score = 86;
+      else if (ix.en.includes(qEn)) score = 68;
+      if (ix.ing && ix.ing === qEn) score = Math.max(score, 90);
+      else if (ix.ing && ix.ing.includes(qEn)) score = Math.max(score, 62);
+    }
+    if (qAr && ix.ar) {
+      if (ix.ar === qAr) score = Math.max(score, 100);
+      else if (ix.ar.startsWith(qAr)) score = Math.max(score, 86);
+      else if (ix.ar.includes(qAr)) score = Math.max(score, 70);
+    }
+    if (score) scored.push([score, i]);
+  }
+  scored.sort((a, b) => b[0] - a[0] || drugs[a[1]].en.length - drugs[b[1]].en.length);
+  return scored.slice(0, limit).map(([score, i]) => ({ ...drugs[i], score }));
+}
+
+export function matchDrug(written) {
+  if (!drugs) return null;
+  const cleaned = cleanDrugName(written);
+  const tries = [cleaned, written].filter(Boolean);
+  for (const t of tries) {
+    const res = searchDrugs(t, 4);
+    if (res.length && res[0].score >= 68) return { best: res[0], alts: res.slice(1) };
+  }
+  // ingredient-level fallback
+  const ing = searchDrugs(written, 3).filter(x => x.score >= 62);
+  if (ing.length) return { best: ing[0], alts: ing.slice(1) };
+  return null;
+}
