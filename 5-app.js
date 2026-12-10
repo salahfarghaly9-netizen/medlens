@@ -1,6 +1,6 @@
 // MedLens — app shell
 import { $, $$, el, esc, toast, store, copyText, fileToImage, fmtDate } from './6-core.js';
-import { key, model, testKey, listModels, vision, DEFAULT_MODEL } from './7-gemini.js';
+import { key, model, testKey, listModels, vision, routeName, DEFAULT_MODEL } from './7-gemini.js';
 import { PROMPTS } from './8-prompts.js';
 import { loadICD, loadDrugs, searchICD, searchDrugs, icdCount, drugCount } from './10-search.js';
 import { renderRx, renderLabs, renderImg } from './9-render.js';
@@ -47,16 +47,14 @@ function buildOcr(kind) {
     el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS[kind]}</span> ${esc(cfg.title)}` }),
     el('span', { class: 'hint', text: cfg.hint })));
 
-  const noKey = el('div', { class: 'callout warn', id: 'nokey-' + kind, html: (kind === 'rx'
-    ? 'الخط بإيد محتاج مفتاح Gemini: <a href="#" data-go="settings">افتح الإعدادات</a>.'
-    : 'من غير مفتاح تقدر تقرا النص المطبوع. الخط بإيد محتاج مفتاح Gemini: <a href="#" data-go="settings">افتح الإعدادات</a>.') });
+  const noKey = el('div', { class: 'callout info', id: 'nokey-' + kind, html: 'مفيش مفتاح على الجهاز — القراية هتتم عن طريق سيرفر التطبيق، ومفتاح جوجل مش موجود هنا. لو عايز تستعمل مفتاحك الشخصي: <a href="#" data-go="settings">افتح الإعدادات</a>.' });
   if (!key.get()) card.append(noKey);
   noKey.querySelector('[data-go]')?.addEventListener('click', e => { e.preventDefault(); setView('settings'); });
 
   const up = el('div', { class: 'uploader', id: 'up-' + kind },
     el('div', { class: 'big', html: ICONS.cam }),
     el('strong', { text: 'صوّر أو اختار صورة' }),
-    el('span', { text: 'JPG أو PNG — القراية بدون مفتاح بتحصل على جهازك ومفيش حاجة بتطلع منه. لو استخدمت مفتاح Gemini بس هي اللي بتبعت الصورة لجوجل للتحليل. ' + (TOUCH ? 'اختار الصورة من المعرض على طول.' : 'تقدر كمان تلصق سكرين شوت بـ Ctrl+V أو تسحب الصورة على الصفحة.') }));
+    el('span', { text: 'JPG أو PNG — القراية بتبعت الصورة لسيرفر التطبيق اللي بيكلم جوجل، ومفتاح جوجل مش موجود على جهازك. «قراءة بدون مفتاح — نص مطبوع» بتحصل على جهازك ومفيش حاجة بتطلع منه. ' + (TOUCH ? 'اختار الصورة من المعرض على طول.' : 'تقدر كمان تلصق سكرين شوت بـ Ctrl+V أو تسحب الصورة على الصفحة.') }));
 
   const camInput = el('input', { type: 'file', accept: 'image/*', capture: 'environment' });
   const galInput = el('input', { type: 'file', accept: 'image/*' });
@@ -109,15 +107,13 @@ async function pick(kind, file, opts = {}) {
     local = el('button', { class: 'btn btn-ghost btn-block', type: 'button', style: 'margin-top:8px' }, 'قراءة بدون مفتاح — نص مطبوع');
     local.addEventListener('click', () => runLocal(kind, local));
     pv.append(local);
-    pv.append(el('div', { class: 'tiny', style: 'margin-top:6px;text-align:center', text: 'بدون مفتاح بيقرا النص المطبوع بس. الخط بإيد لازم مفتاح Gemini.' }));
+    pv.append(el('div', { class: 'tiny', style: 'margin-top:6px;text-align:center', text: 'قراية محلية على الجهاز للنص المطبوع بس — من غير نت ومن غير ما تطلع الصورة من الجهاز.' }));
   }
   out.append(pv);
   /* الصورة جت من برّه (لصق أو سحب أو مشاركة): نبدأ القراية على طول */
   if (opts.auto) {
     setTimeout(() => {
-      if (key.get()) go.click();
-      else if (local) local.click();
-      else toast('الروشتة بخط اليد محتاجة مفتاح Gemini — افتح الإعدادات');
+      go.click();
     }, 80);
   }
 }
@@ -222,7 +218,6 @@ async function run(kind, btn) {
   const out = $('#out-' + kind);
   const img = state[kind].image;
   if (!img) return;
-  if (!key.get()) { toast('ضيف مفتاح Gemini من الإعدادات'); setView('settings'); return; }
   btn.disabled = true;
   const loader = el('div', { class: 'loading' }, el('span', { class: 'spinner' }), 'بيقرأ الصورة… من ١٠ لـ ٣٠ ثانية');
   out.querySelector('.preview')?.append(loader);
@@ -238,10 +233,14 @@ async function run(kind, btn) {
     } else {
       OCR[kind].render(out, res.json);
     }
+    addRouteDetails(out, res);
     toast('خلصت القراءة');
   } catch (e) {
     loader.remove();
-    const failCard = el('div', { class: 'callout bad', html: '<b>مقدرتش أقرا الصورة.</b><br>جرّب تاني، ولو المشكلة فضلت راجع مفتاح Gemini من الإعدادات.' });
+    const hint = e.route === 'worker'
+      ? 'جرّب تاني بعد شوية، أو استعمل «قراءة بدون مفتاح — نص مطبوع».'
+      : 'جرّب تاني، ولو المشكلة فضلت راجع مفتاح Gemini من الإعدادات.';
+    const failCard = el('div', { class: 'callout bad', html: '<b>مقدرتش أقرا الصورة.</b><br>' + hint });
     addTechDetails(failCard, e);
     out.append(failCard);
     out.append(el('div', { class: 'btn-row' }, el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => run(kind, btn) }, 'جرب تاني')));
@@ -415,16 +414,33 @@ async function refineLabNumbers(worker, imgEl, data, parsed, onStep) {
 }
 
 /* أي تفاصيل تقنية بالإنجليزي بتتحفظ ورا سطر «تفاصيل» مقفول، والكارت بيفضل عربي */
+function techDetailsBlock(rows) {
+  const box = el('details', { style: 'margin-top:10px;font-size:12px;opacity:.85' },
+    el('summary', { style: 'cursor:pointer;font-weight:600', text: 'تفاصيل' }));
+  rows.filter(Boolean).forEach(r => box.append(r));
+  return box;
+}
+
+/* سطر «تفاصيل» على نتيجة ناجحة: بيقول القراية راحت على أنهي مسار وبأي موديل */
+function addRouteDetails(host, res) {
+  const line = ['المسار: ' + routeName(res.route), res.model ? 'الموديل: ' + res.model : ''].filter(Boolean).join(' · ');
+  host.append(techDetailsBlock([el('div', { style: 'margin-top:6px' }, line)]));
+}
+
 function addTechDetails(card, e) {
   const why = String((e && (e.detail || e.message)) || e || '').trim();
   if (!why) return;
-  card.append(el('details', { style: 'margin-top:10px;font-size:12px;opacity:.85' },
-    el('summary', { style: 'cursor:pointer;font-weight:600', text: 'تفاصيل' }),
+  const route = e && e.route
+    ? el('div', { style: 'margin-top:6px' }, ['المسار: ' + routeName(e.route), e.model ? 'الموديل: ' + e.model : ''].filter(Boolean).join(' · '))
+    : null;
+  card.append(techDetailsBlock([
+    route,
     el('div', {
       dir: 'ltr',
       style: 'margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;text-align:left;word-break:break-word;opacity:.9',
       text: why,
-    })));
+    }),
+  ]));
 }
 
 function withTimeout(p, ms, msg) {
@@ -656,10 +672,10 @@ function renderSettings() {
   card.append(el('div', { class: 'card-title' }, el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.gear}</span> الإعدادات` })));
 
   const f1 = el('div', { class: 'field' });
-  f1.append(el('label', { text: 'مفتاح Gemini API (من Google AI Studio)' }));
+  f1.append(el('label', { text: 'مفتاح Gemini API — اختياري (من Google AI Studio)' }));
   const input = el('input', { type: 'password', id: 'key-in', placeholder: 'AIza…', value: key.get(), autocomplete: 'off', spellcheck: 'false' });
   f1.append(input);
-  f1.append(el('div', { class: 'tiny', style: 'margin-top:6px', html: 'المفتاح بيتحفظ على جهازك بس (localStorage) وبيتبعت لجوجل فقط.' }));
+  f1.append(el('div', { class: 'tiny', style: 'margin-top:6px', html: 'اختياري: من غير مفتاح القراية بتتم عن طريق سيرفر التطبيق. لو حطيت مفتاحك هنا بيتحفظ على جهازك بس (localStorage) والصورة بتروح لجوجل على طول.' }));
   card.append(f1);
 
   const row = el('div', { class: 'btn-row' });
@@ -745,5 +761,5 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 })();
 if (!store.get('seen_intro')) {
   store.set('seen_intro', true);
-  if (!key.get()) setTimeout(() => toast('ابدأ بمفتاح Gemini من الإعدادات'), 900);
+  if (!key.get()) setTimeout(() => toast('جاهز — القراية شغالة من غير مفتاح عن طريق سيرفر التطبيق'), 900);
 }
