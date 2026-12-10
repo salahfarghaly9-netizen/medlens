@@ -44,7 +44,9 @@ function buildOcr(kind) {
     el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS[kind]}</span> ${esc(cfg.title)}` }),
     el('span', { class: 'hint', text: cfg.hint })));
 
-  const noKey = el('div', { class: 'callout warn', id: 'nokey-' + kind, html: 'محتاج مفتاح Gemini الأول عشان القراءة تشتغل. <a href="#" data-go="settings">افتح الإعدادات</a>.' });
+  const noKey = el('div', { class: 'callout warn', id: 'nokey-' + kind, html: (kind === 'rx'
+    ? 'الخط بإيد محتاج مفتاح Gemini: <a href="#" data-go="settings">افتح الإعدادات</a>.'
+    : 'من غير مفتاح تقدر تقرا النص المطبوع. الخط بإيد محتاج مفتاح Gemini: <a href="#" data-go="settings">افتح الإعدادات</a>.') });
   if (!key.get()) card.append(noKey);
   noKey.querySelector('[data-go]')?.addEventListener('click', e => { e.preventDefault(); setView('settings'); });
 
@@ -95,6 +97,12 @@ async function pick(kind, file) {
   const go = el('button', { class: 'btn btn-primary btn-block', type: 'button', style: 'margin-top:12px' }, 'اقرأ ' + OCR[kind].title);
   go.addEventListener('click', () => run(kind, go));
   pv.append(go);
+  if (kind !== 'rx') {
+    const local = el('button', { class: 'btn btn-ghost btn-block', type: 'button', style: 'margin-top:8px' }, 'قراءة بدون مفتاح — نص مطبوع');
+    local.addEventListener('click', () => runLocal(kind, local));
+    pv.append(local);
+    pv.append(el('div', { class: 'tiny', style: 'margin-top:6px;text-align:center', text: 'بدون مفتاح بيقرا النص المطبوع بس. الخط بإيد لازم مفتاح Gemini.' }));
+  }
   out.append(pv);
 }
 
@@ -123,6 +131,79 @@ async function run(kind, btn) {
     loader.remove();
     out.append(el('div', { class: 'callout bad', html: `<b>مقدرتش أقرا الصورة.</b><br>${esc(e.message)}` }));
     out.append(el('div', { class: 'btn-row' }, el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => run(kind, btn) }, 'جرب تاني')));
+  } finally { btn.disabled = false; }
+}
+
+
+/* ---------- no-key path: Tesseract.js, printed text only ---------- */
+const TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js';
+let tessWorker = null;
+
+const RANGE_RE = /(<|>|up to|حتى)?\s*(\d+(?:[.,]\d+)?)\s*(?:[-–—]|to|إلى)\s*(\d+(?:[.,]\d+)?)/i;
+const UNIT_RE = /^(%|mg\/dl|g\/dl|g\/l|mg\/l|mmol\/l|umol\/l|µmol\/l|miu\/l|miu\/ml|iu\/l|u\/l|ng\/ml|pg\/ml|meq\/l|mmol\/mol|fl|pg|x10\^?\d+\/?[a-z]*|10\^?\d+\/?[a-z]*|cells?\/[a-z]+|mm\/hr|c\/mm3|mm3|sec|seconds|ratio|index)$/i;
+
+function parseLabText(text) {
+  const rows = [];
+  const META = /patient|name\s*[:.]|date\s*[:.]|\d{1,2}\/\d{1,2}\/\d{2,4}|age\s*[:.]|\bsex\b|doctor|dr\.|report|page\s*\d|laborator|lab\s*name|reference|result|unit/i;
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.replace(/\s+/g, ' ').trim();
+    if (line.length < 5 || META.test(line)) continue;
+    const m = line.match(/-?\d+(?:[.,]\d+)?/);
+    if (!m) continue;
+    const name = line.slice(0, m.index).replace(/[.:\-–—_]+$/, '').trim();
+    if (name.length < 2 || !/[a-z\u0600-\u06FF]/i.test(name)) continue;
+    let value = m[0];
+    let rest = line.slice(m.index + m[0].length);
+    const tail = rest.match(/^\s*[.,](\d+)/);
+    if (tail) { value = value + '.' + tail[1]; rest = rest.slice(tail[0].length); }
+    rest = rest.trim();
+    let unit = '';
+    const um = rest.match(/^([a-zµ%][a-z0-9µ%^*/.\/]{0,14})/i);
+    if (um) { unit = um[1].replace(/[.\s]+$/, ''); rest = rest.slice(um[0].length).trim(); }
+    const rm = rest.match(/(\d+(?:[.,]\d+)?)\s*(?:[-–—]|to)\s*(\d+(?:[.,]\d+)?)/i);
+    const ref = rm ? rm[0] : '';
+    if (!unit && !rm) continue;
+    rows.push({ test: name, value, unit, ref_range: ref, flag: 'unknown', panel: '' });
+  }
+  return { document_type: 'lab_report', lab_name: '', patient: {}, date: '', results: rows, notes: '', raw_text: text };
+}
+
+async function runLocal(kind, btn) {
+  const out = $('#out-' + kind);
+  const img = state[kind].image;
+  if (!img) return;
+  btn.disabled = true;
+  const loader = el('div', { class: 'loading' }, el('span', { class: 'spinner' }), 'بجهّز محرك القراءة (أول مرة بيحمّل ~٥ ميجا)…');
+  out.querySelector('.preview')?.append(loader);
+  try {
+    const mod = await import(TESS_URL);
+    const T = (mod && mod.createWorker) ? mod : (mod.default || {});
+    if (!tessWorker) {
+      tessWorker = await T.createWorker('ara+eng', 1, {
+        logger: m => {
+          if (m.status === 'recognizing text') loader.lastChild.textContent = 'بيقرا… ' + Math.round((m.progress || 0) * 100) + '%';
+          else if (m.status) loader.lastChild.textContent = 'بجهّز… ' + m.status;
+        },
+      });
+    }
+    loader.lastChild.textContent = 'بيقرا الصورة…';
+    const res = await tessWorker.recognize(img.dataUrl);
+    const text = ((res && res.data && res.data.text) || '').trim();
+    loader.remove();
+    if (!text) {
+      out.append(el('div', { class: 'callout warn', text: 'مفيش نص واضح في الصورة. جرب صورة أوضح، أو استخدم Gemini لو مكتوبة بخط اليد.' }));
+      return;
+    }
+    const parsed = kind === 'labs' ? parseLabText(text) : { document_type: 'imaging_report', modality: '', body_part: '', patient: {}, date: '', center: '', technique: '', findings: text, impression: '', recommendation: '', raw_text: text };
+    parsed._engine = 'tesseract';
+    state[kind].data = parsed;
+    store.set('last_' + kind, { data: parsed, at: Date.now() });
+    OCR[kind].render(out, parsed);
+    out.insertBefore(el('div', { class: 'callout info', text: 'اتقرأت بمحرك الطباعة (Tesseract) بدون مفتاح — للنص المطبوع بس. الجدول نقل الأرقام والمدى المطبوع زي ما هو؛ الحالة (عالي/منخفض) مش محسوبة هنا، راجعها من التقرير الأصلي.' }), out.firstChild);
+    toast('خلصت القراءة بدون مفتاح');
+  } catch (e) {
+    loader.remove();
+    out.append(el('div', { class: 'callout bad', html: `<b>محرك الطباعة مشتغلش.</b><br>${esc(e.message || e)}` }));
   } finally { btn.disabled = false; }
 }
 
@@ -299,4 +380,4 @@ setView('rx');
 if (!store.get('seen_intro')) {
   store.set('seen_intro', true);
   if (!key.get()) setTimeout(() => toast('ابدأ بمفتاح Gemini من الإعدادات'), 900);
-}
+    }
