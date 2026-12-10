@@ -1,6 +1,9 @@
 // MedLens OCR proxy — Cloudflare Worker. المفتاح بيفضل هنا كـ secret، ومش بينزل للمتصفح
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 const DEFAULT_MODEL = 'gemini-3.8-flash';
+/* لو الموديل الحالي وقع بـ 503 أو 429 بنجرب اللي بعده. 400/403/404 مش بنلف عليهم — دي أخطاء حقيقية */
+const FALLBACK_CHAIN = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
+const RETRYABLE = new Set([429, 503]);
 const MAX_BYTES = 12 * 1024 * 1024;
 
 function cors(env, origin) {
@@ -56,7 +59,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env, origin) });
 
     if (request.method === 'GET' && (url.pathname === '/health' || url.pathname === '/')) {
-      return json(env, origin, 200, { ok: true, service: 'medlens-ocr', model, keyConfigured: !!key, tokenRequired: !!shared });
+      return json(env, origin, 200, { ok: true, service: 'medlens-ocr', model, keyConfigured: !!key, tokenRequired: !!shared, fallbacks: FALLBACK_CHAIN.filter(m => m !== model) });
     }
 
     if (request.method !== 'POST' || url.pathname !== '/ocr') return json(env, origin, 404, { error: 'not found' });
@@ -80,7 +83,8 @@ export default {
     const imageBase64 = String(payload.imageBase64 || '').replace(/^data:[^,]+,/, '');
     const mimeType = String(payload.mimeType || 'image/jpeg');
     const prompt = String(payload.prompt || '');
-    const modelId = String(payload.model || model).trim() || model;
+    const wanted = String(payload.model || model).trim() || model;
+    const attemptOrder = [wanted, ...FALLBACK_CHAIN.filter(m => m !== wanted)];
     if (!imageBase64 || imageBase64.length < 100) return json(env, origin, 400, { error: 'no_image', message_ar: 'مفيش صورة في الطلب.' });
     if (!prompt) return json(env, origin, 400, { error: 'no_prompt', message_ar: 'مفيش تعليمات في الطلب.' });
 
@@ -91,41 +95,61 @@ export default {
         .map(category => ({ category, threshold: 'BLOCK_NONE' })),
     };
 
-    let r, text;
-    try {
-      r = await fetch(`${BASE}/models/${encodeURIComponent(modelId)}:generateContent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify(body),
-      });
-      text = await r.text();
-    } catch (e) {
-      return json(env, origin, 502, { error: 'upstream_unreachable', message_ar: 'مش قادر أوصل لجوجل من السيرفر.', detail: String(e.message || e) });
+    /* محاولة على كل موديل في السلسلة: 503 بيتعاد مرة على نفس الموديل، وبعدين بننزل للموديل اللي بعده */
+    let data = null, served = '', lastFail = null, text = '';
+    for (const modelId of attemptOrder) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        let r;
+        try {
+          r = await fetch(`${BASE}/models/${encodeURIComponent(modelId)}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify(body),
+          });
+          text = await r.text();
+        } catch (e) {
+          return json(env, origin, 502, { error: 'upstream_unreachable', message_ar: 'مش قادر أوصل لجوجل من السيرفر.', detail: String(e.message || e) });
+        }
+        if (r.ok) { served = modelId; break; }
+        const detail = providerMessage(text) || text.slice(0, 300);
+        lastFail = { status: r.status, model: modelId, detail };
+        /* 400/403/404 وغيرها: خطأ حقيقي، بنوقّف ونظهره زي ما هو */
+        if (!RETRYABLE.has(r.status)) {
+          return json(env, origin, 502, {
+            error: 'gemini_error', message_ar: arabic(r.status, detail), status: r.status, model: modelId,
+            detail: `HTTP ${r.status} · ${modelId} · ${detail}`,
+          });
+        }
+        if (r.status === 429) break;   /* حد الاستخدام — إعادة المحاولة على نفس الموديل مش هتفيد */
+        if (attempt === 0) await new Promise(res => setTimeout(res, 400));   /* 503: محاولة تانية على نفس الموديل */
+      }
+      if (served) break;
     }
 
-    if (!r.ok) {
-      const detail = providerMessage(text) || text.slice(0, 300);
-      return json(env, origin, r.status === 429 ? 429 : 502, {
-        error: 'gemini_error', message_ar: arabic(r.status, detail), status: r.status, model: modelId,
-        detail: `HTTP ${r.status} · ${modelId} · ${detail}`,
+    if (!served) {
+      const f = lastFail || { status: 503, model: wanted, detail: 'no attempt made' };
+      const tried = attemptOrder.join(' → ');
+      return json(env, origin, f.status === 429 ? 429 : 502, {
+        error: 'gemini_busy', status: f.status, model: f.model,
+        message_ar: f.status === 429 ? 'السيرفر وصل لحد الاستخدام دلوقتي. استنى دقيقة وجرب تاني.' : 'موديلات جوجل مشغولة دلوقتي. جرب تاني بعد شوية.',
+        detail: `HTTP ${f.status} · ${f.model} · ${f.detail} · جرّبت: ${tried}`,
       });
     }
 
-    let data;
     try { data = JSON.parse(text); } catch { return json(env, origin, 502, { error: 'bad_upstream', message_ar: 'رد جوجل مش مفهوم.', detail: text.slice(0, 300) }); }
 
     const cand = data.candidates?.[0];
     if (!cand) return json(env, origin, 502, { error: 'no_candidate', message_ar: 'مفيش رد من الموديل.', detail: JSON.stringify(data).slice(0, 300) });
-    if (cand.finishReason === 'SAFETY') return json(env, origin, 422, { error: 'safety', message_ar: 'الموديل رفض يقرا الصورة (فلتر أمان). جرب صورة أوضح.', detail: 'finishReason=SAFETY · ' + modelId });
+    if (cand.finishReason === 'SAFETY') return json(env, origin, 422, { error: 'safety', message_ar: 'الموديل رفض يقرا الصورة (فلتر أمان). جرب صورة أوضح.', detail: 'finishReason=SAFETY · ' + served });
 
     const out = (cand.content?.parts || []).map(p => p.text || '').join('\n').trim();
-    if (!out) return json(env, origin, 502, { error: 'empty', message_ar: 'الرد فاضي — الموديل مرجّعش نص.', detail: 'finishReason=' + (cand.finishReason || 'none') + ' · ' + modelId });
+    if (!out) return json(env, origin, 502, { error: 'empty', message_ar: 'الرد فاضي — الموديل مرجّعش نص.', detail: 'finishReason=' + (cand.finishReason || 'none') + ' · ' + served });
 
     let parsed;
     try { parsed = extractJson(out); } catch {
-      return json(env, origin, 502, { error: 'not_json', message_ar: 'الرد رجع مش منظّم. جرب تاني.', detail: `${modelId} · أول الرد: ${out.slice(0, 300)}` });
+      return json(env, origin, 502, { error: 'not_json', message_ar: 'الرد رجع مش منظّم. جرب تاني.', detail: `${served} · أول الرد: ${out.slice(0, 300)}` });
     }
 
-    return json(env, origin, 200, { json: parsed, raw: out, model: modelId, usage: data.usageMetadata || null });
+    return json(env, origin, 200, { json: parsed, raw: out, model: served, usage: data.usageMetadata || null });
   },
 };
