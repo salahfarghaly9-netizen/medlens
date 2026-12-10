@@ -31,7 +31,7 @@ function setView(name) {
   if (name === 'drugs') initDrugs();
   if (name === 'settings') renderSettings();
 }
-$$('.tab').forEach(t => t.addEventListener('click', () => setView(t.dataset.view)));
+$$('.tab').forEach(t => t.addEventListener('click', () => { setView(t.dataset.view); if (OCR[t.dataset.view]) store.set('last_ocr', t.dataset.view); }));
 $('#btn-settings').addEventListener('click', () => setView('settings'));
 
 /* ---------- OCR views ---------- */
@@ -53,18 +53,20 @@ function buildOcr(kind) {
   const up = el('div', { class: 'uploader', id: 'up-' + kind },
     el('div', { class: 'big', html: ICONS.cam }),
     el('strong', { text: 'صوّر أو اختار صورة' }),
-    el('span', { text: 'JPG أو PNG — القراية بدون مفتاح بتحصل على جهازك ومفيش حاجة بتطلع منه. لو استخدمت مفتاح Gemini بس هي اللي بتبعت الصورة لجوجل للتحليل.' }));
+    el('span', { text: 'JPG أو PNG — القراية بدون مفتاح بتحصل على جهازك ومفيش حاجة بتطلع منه. لو استخدمت مفتاح Gemini بس هي اللي بتبعت الصورة لجوجل للتحليل. تقدر كمان تلصق سكرين شوت بـ Ctrl+V أو تسحب الصورة على الصفحة.' }));
 
   const camInput = el('input', { type: 'file', accept: 'image/*', capture: 'environment' });
   const galInput = el('input', { type: 'file', accept: 'image/*' });
   const btnCam = el('button', { class: 'btn btn-primary', type: 'button' }, 'افتح الكاميرا');
   const btnGal = el('button', { class: 'btn btn-ghost', type: 'button' }, 'من المعرض');
+  const btnPaste = el('button', { class: 'btn btn-ghost', type: 'button' }, 'الصق الصورة');
+  btnPaste.addEventListener('click', () => pasteFromClipboard(kind));
   camInput.addEventListener('change', () => pick(kind, camInput.files?.[0]));
   galInput.addEventListener('change', () => pick(kind, galInput.files?.[0]));
   btnCam.addEventListener('click', () => camInput.click());
   btnGal.addEventListener('click', () => galInput.click());
   up.append(camInput, galInput);
-  card.append(up, el('div', { class: 'btn-row' }, btnCam, btnGal));
+  card.append(up, el('div', { class: 'btn-row' }, btnCam, btnGal, btnPaste));
   host.append(card);
 
   const out = el('div', { id: 'out-' + kind });
@@ -74,7 +76,7 @@ function buildOcr(kind) {
   if (prev?.data) { state[kind].data = prev.data; cfg.render(out, prev.data); }
 }
 
-async function pick(kind, file) {
+async function pick(kind, file, opts = {}) {
   if (!file) return;
   const host = $('#view-' + kind);
   const out = $('#out-' + kind);
@@ -97,13 +99,118 @@ async function pick(kind, file) {
   const go = el('button', { class: 'btn btn-primary btn-block', type: 'button', style: 'margin-top:12px' }, 'اقرأ ' + OCR[kind].title);
   go.addEventListener('click', () => run(kind, go));
   pv.append(go);
+  let local = null;
   if (kind !== 'rx') {
-    const local = el('button', { class: 'btn btn-ghost btn-block', type: 'button', style: 'margin-top:8px' }, 'قراءة بدون مفتاح — نص مطبوع');
+    local = el('button', { class: 'btn btn-ghost btn-block', type: 'button', style: 'margin-top:8px' }, 'قراءة بدون مفتاح — نص مطبوع');
     local.addEventListener('click', () => runLocal(kind, local));
     pv.append(local);
     pv.append(el('div', { class: 'tiny', style: 'margin-top:6px;text-align:center', text: 'بدون مفتاح بيقرا النص المطبوع بس. الخط بإيد لازم مفتاح Gemini.' }));
   }
   out.append(pv);
+  /* الصورة جت من برّه (لصق أو سحب أو مشاركة): نبدأ القراية على طول */
+  if (opts.auto) {
+    setTimeout(() => {
+      if (key.get()) go.click();
+      else if (local) local.click();
+      else toast('الروشتة بخط اليد محتاجة مفتاح Gemini — افتح الإعدادات');
+    }, 80);
+  }
+}
+
+/* ---------- استقبال صورة من برّه: لصق · سحب وإفلات · مشاركة من تطبيق تاني ---------- */
+const OCR_KINDS = ['rx', 'labs', 'img'];
+
+function activeOcrKind() {
+  const v = document.querySelector('.view.is-active');
+  const id = v ? String(v.id || '').replace('view-', '') : '';
+  return OCR_KINDS.includes(id) ? id : null;
+}
+
+function imageFromClipboard(cd) {
+  if (!cd) return null;
+  for (const item of (cd.items || [])) {
+    if (item.kind === 'file' && /^image\//.test(item.type)) {
+      const f = item.getAsFile();
+      if (f) return f;
+    }
+  }
+  return null;
+}
+
+function firstImage(files) {
+  for (const f of (files || [])) if (f && /^image\//.test(f.type || '')) return f;
+  return null;
+}
+
+function fileFromBlob(blob, base) {
+  const ext = (String(blob.type || 'image/png').split('/')[1] || 'png').replace('jpeg', 'jpg');
+  return new File([blob], base + '.' + ext, { type: blob.type || 'image/png' });
+}
+
+async function pasteFromClipboard(kind) {
+  if (!navigator.clipboard || !navigator.clipboard.read) {
+    toast('المتصفح ده مش بيسمح باللصق من الزرار — دوس Ctrl+V');
+    return;
+  }
+  try {
+    const items = await navigator.clipboard.read();
+    for (const it of items) {
+      const type = (it.types || []).find(t => /^image\//.test(t));
+      if (type) return pick(kind, fileFromBlob(await it.getType(type), 'paste'), { auto: true });
+    }
+    toast('مفيش صورة في الكليبورد — خد سكرين شوت الأول');
+  } catch (e) {
+    toast('مش قادر أقرا الكليبورد — دوس Ctrl+V جوه الصفحة');
+  }
+}
+
+function handleIncoming(kind, file) {
+  if (!file) return;
+  if (!activeOcrKind()) {
+    setView(kind);
+    toast('الصورة راحت تبويب ' + OCR[kind].title + ' — غيّره من تحت لو محتاج');
+  }
+  pick(kind, file, { auto: true });
+}
+
+document.addEventListener('paste', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  const f = imageFromClipboard(e.clipboardData);
+  if (!f) return;
+  e.preventDefault();
+  handleIncoming(activeOcrKind() || 'labs', f);
+});
+
+const dropHint = el('div', { id: 'drop-hint', style: 'position:fixed;inset:12px;border:3px dashed #0e7490;border-radius:20px;background:rgba(244,247,249,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:9999;pointer-events:none;color:#0e7490;font-weight:700;font-size:18px' },
+  el('span', { text: 'سيب الصورة هنا' }), el('span', { style: 'font-weight:400;font-size:14px', text: 'هتتقري على طول' }));
+document.body.append(dropHint);
+let dragDepth = 0;
+const hasFiles = e => Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes('Files');
+document.addEventListener('dragenter', e => { if (hasFiles(e)) { e.preventDefault(); dragDepth++; dropHint.style.display = 'flex'; } });
+document.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+document.addEventListener('dragleave', e => { if (dragDepth > 0) dragDepth--; if (!dragDepth) dropHint.style.display = 'none'; });
+document.addEventListener('drop', e => {
+  const f = firstImage(e.dataTransfer && e.dataTransfer.files);
+  dragDepth = 0; dropHint.style.display = 'none';
+  if (!f) return;
+  e.preventDefault();
+  handleIncoming(activeOcrKind() || 'labs', f);
+});
+
+/* مشاركة من تطبيق تاني (Share Target): الـ service worker بيحفظ الصورة وبيرجّع هنا */
+async function takeSharedImage() {
+  if (!('caches' in window)) return null;
+  try {
+    const cache = await caches.open('medlens-share');
+    const key = new URL('./shared-image', location.href).href;
+    const res = await cache.match(key);
+    if (!res) return null;
+    await cache.delete(key);
+    const blob = await res.blob();
+    if (!blob || !blob.size || !/^image\//.test(blob.type)) return null;
+    return fileFromBlob(blob, 'shared');
+  } catch (e) { return null; }
 }
 
 async function run(kind, btn) {
@@ -522,6 +629,19 @@ async function fillModels() {
 /* ---------- boot ---------- */
 for (const kind of Object.keys(OCR)) buildOcr(kind);
 setView('rx');
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('./14-sw.js').catch(() => {});
+}
+(async () => {
+  if (!new URLSearchParams(location.search).has('shared')) return;
+  const f = await takeSharedImage();
+  history.replaceState(null, '', location.pathname);
+  if (!f) { toast('الصورة اللي اتشاركت مش واضحة — جرب تاني'); return; }
+  const last = store.get('last_ocr');
+  const kind = OCR_KINDS.includes(last) ? last : 'labs';
+  setView(kind);
+  pick(kind, f, { auto: true });
+})();
 if (!store.get('seen_intro')) {
   store.set('seen_intro', true);
   if (!key.get()) setTimeout(() => toast('ابدأ بمفتاح Gemini من الإعدادات'), 900);
