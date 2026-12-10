@@ -71,7 +71,7 @@ export const store = {
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
-    toast('اتنسخ');
+    toast('Copied');
     return true;
   } catch {
     const ta = el('textarea', { style: 'position:fixed;top:-999px;opacity:0' });
@@ -81,7 +81,7 @@ export async function copyText(text) {
     let ok = false;
     try { ok = document.execCommand('copy'); } catch {}
     ta.remove();
-    toast(ok ? 'اتنسخ' : 'مقدرتش أنسخ');
+    toast(ok ? 'Copied' : 'Could not copy');
     return ok;
   }
 }
@@ -103,7 +103,7 @@ export function fileToImage(file, maxDim = 1800, quality = 0.95) {
       const dataUrl = c.toDataURL('image/jpeg', quality);
       resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg', width: w, height: h, el: img });
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('مش قادر أفتح الصورة')); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not open the image')); };
     img.src = url;
   });
 }
