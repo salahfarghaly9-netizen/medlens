@@ -1,8 +1,8 @@
 {
-  "name": "MedLens — روشتات وتحاليل وأشعة",
+  "name": "MedLens — Prescriptions, labs and imaging",
   "short_name": "MedLens",
-  "lang": "ar",
-  "dir": "rtl",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -53,6 +53,6 @@
     }
   },
   "id": "./",
-  "description": "قراءة الروشتات والتحاليل وتقارير الأشعة، بحث ICD-10، ودليل الأدوية المصرية — أداة مساعدة لفريق العمل.",
+  "description": "Reads prescriptions, lab results and imaging reports, with ICD-10 search and the Egyptian drug guide — a helper for the team.",
   "orientation": "portrait"
 }
