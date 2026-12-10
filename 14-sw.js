@@ -1,5 +1,5 @@
 /* MedLens service worker — التطبيق والبيانات محفوظين للعمل من غير نت، وكمان استقبال الصور المشاركة */
-const VERSION = 'medlens-v5';
+const VERSION = 'medlens-v6';
 const SHARE_CACHE = 'medlens-share';
 
 const SHELL = [
@@ -22,6 +22,9 @@ const SHELL = [
 
 /* بيانات ICD-10 والأدوية — بتتحفظ مرة واحدة وتشتغل أوفلاين بعد كده */
 const DATA = ['11-icd10_ar.json', '12-icd10_en.json', '13-drugs.json'];
+
+/* محرك القراءة — بيتحفظ أول مرة يتستخدم وبعد كده بيشتغل أوفلاين */
+const TESS = ['1-tess.js', '2-tess-worker.js', '3-tess-core.wasm.js', '4-ara.traineddata.gz', '5-eng.traineddata.gz'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
