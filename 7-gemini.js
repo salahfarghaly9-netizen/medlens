@@ -4,6 +4,9 @@ import { store } from './6-core.js';
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 export const DEFAULT_MODEL = 'gemini-3.8-flash';   /* 2.5-flash اتقفل — ده موديل فلاش حالي */
 
+/* سيرفر التطبيق المشترك — مفتاح Gemini محفوظ عليه كـ secret، ومش بينزل للجهاز */
+export const WORKER_URL = 'https://medlens-ocr.salahfarghaly9.workers.dev';
+
 export const key = {
   get: () => (store.get('key', '') || '').trim(),
   set: v => store.set('key', (v || '').trim()),
@@ -40,6 +43,8 @@ function apiError(status, body, modelId) {
   const detail = providerMessage(body);
   const e = new Error(friendly(status, detail));
   e.status = status;
+  e.route = 'direct';
+  e.model = modelId || '';
   e.detail = ['HTTP ' + status, modelId ? 'الموديل: ' + modelId : '', detail].filter(Boolean).join(' · ');
   return e;
 }
@@ -77,8 +82,52 @@ export function extractJson(text) {
   return JSON.parse(fixed);
 }
 
+export function routeName(route) {
+  return route === 'worker' ? 'سيرفر التطبيق المشترك (بدون مفتاح)' : 'مفتاحك الشخصي على الجهاز';
+}
+
+/* من غير مفتاح على الجهاز: الصورة بتروح لسيرفر التطبيق، والسيرفر هو اللي بيكلم جوجل */
+async function visionViaWorker({ imageBase64, mimeType = 'image/jpeg', prompt, modelId }) {
+  let r, body;
+  try {
+    r = await fetch(`${WORKER_URL}/ocr`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageBase64, mimeType, prompt, model: modelId }),
+    });
+    body = await r.text();
+  } catch (err) {
+    const e = new Error('مش قادر أوصل لسيرفر التطبيق. اتأكد من النت وجرب تاني.');
+    e.route = 'worker';
+    e.detail = 'worker unreachable · ' + String((err && err.message) || err);
+    throw e;
+  }
+  let data = {};
+  try { data = JSON.parse(body); } catch {}
+  if (!r.ok) {
+    const e = new Error(
+      data.error === 'no_key' ? 'سيرفر التطبيق لسه مش متظبط. استعمل «قراءة بدون مفتاح» دلوقتي، أو جرب تاني بعد شوية.'
+        : data.error === 'unauthorized' ? 'توكن التطبيق على السيرفر مش مظبوط.'
+          : (data.message_ar || 'سيرفر التطبيق مردّش. جرب تاني بعد شوية.')
+    );
+    e.route = 'worker';
+    e.status = data.status || r.status;
+    e.model = data.model || modelId;
+    e.detail = data.detail || ('HTTP ' + r.status + ' · worker · ' + (data.error || ''));
+    throw e;
+  }
+  if (!data || !data.json) {
+    const e = new Error('رد السيرفر مش مفهوم. جرب تاني.');
+    e.route = 'worker';
+    e.detail = 'worker 200 بلا json · ' + String(body || '').slice(0, 300);
+    throw e;
+  }
+  return { json: data.json, raw: data.raw || '', model: data.model || modelId, usage: data.usage || null, route: 'worker' };
+}
+
 export async function vision({ imageBase64, mimeType = 'image/jpeg', prompt, apiKey = key.get(), modelId = model.get() }) {
-  if (!apiKey) throw new Error('محتاج مفتاح Gemini من الإعدادات الأول');
+  /* مفيش مفتاح شخصي؟ بنقرا عن طريق سيرفر التطبيق */
+  if (!apiKey) return visionViaWorker({ imageBase64, mimeType, prompt, modelId });
   const r = await fetch(`${BASE}/models/${encodeURIComponent(modelId)}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
@@ -101,6 +150,12 @@ export async function vision({ imageBase64, mimeType = 'image/jpeg', prompt, api
         'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT',
       ].map(category => ({ category, threshold: 'BLOCK_NONE' })),
     }),
+  }).catch(err => {
+    const e = new Error('مش قادر توصل لجوجل. اتأكد من النت وجرب تاني.');
+    e.route = 'direct';
+    e.model = modelId;
+    e.detail = String((err && err.message) || err);
+    throw e;
   });
   const body = await r.text();
   if (!r.ok) throw apiError(r.status, body, modelId);
@@ -124,7 +179,7 @@ export async function vision({ imageBase64, mimeType = 'image/jpeg', prompt, api
     e.detail = 'الموديل: ' + modelId + ' · JSON فشل · أول الرد: ' + text.slice(0, 300);
     throw e;
   }
-  return { json, raw: text, model: modelId, usage: data.usageMetadata || null };
+  return { json, raw: text, model: modelId, usage: data.usageMetadata || null, route: 'direct' };
 }
 
 export async function testKey(apiKey = key.get()) {
