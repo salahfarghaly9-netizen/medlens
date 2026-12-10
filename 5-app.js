@@ -658,6 +658,18 @@ function renderSettings() {
   about.append(el('div', { class: 'callout warn', style: 'margin-top:12px', text: 'أداة مساعدة للقراءة والبحث. مش بديل عن مراجعة الأصل ولا عن قرار سريري. راجع كل رقم وكل اسم قبل ما تعتمد عليه.' }));
   about.append(el('div', { class: 'tiny', style: 'margin-top:10px', text: 'MedLens · v1.0 · ' + fmtDate() }));
   host.append(about);
+
+  /* حول التطبيق — حقوق الملكية */
+  const own = el('div', { class: 'card', id: 'about-app' });
+  own.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:15px', text: 'حول التطبيق' })));
+  own.append(el('div', { style: 'font-size:18px;font-weight:800;color:#0e7490;margin-bottom:6px', html: '<span dir="ltr" style="unicode-bidi:isolate">MedLens<span style="font-size:.5em;vertical-align:super;font-weight:600">™</span></span>' }));
+  own.append(el('div', { class: 'tiny', text: 'قارئ الروشتات والتحاليل وتقارير الأشعة، مع بحث ICD-10 ودليل الأدوية المصرية.' }));
+  const dev = el('div', { dir: 'ltr', style: 'margin-top:12px;padding-top:10px;border-top:1px solid #e3eaee;color:#41535c;font-size:12.5px;line-height:1.8;text-align:right' });
+  dev.append(el('div', { text: 'Developed by Salah Farghaly' }));
+  dev.append(el('div', { text: '2026 · All rights reserved' }));
+  own.append(dev);
+  own.append(el('div', { class: 'tiny', style: 'margin-top:8px', text: 'الإصدار 1.0' }));
+  host.append(own);
 }
 
 async function fillModels() {
