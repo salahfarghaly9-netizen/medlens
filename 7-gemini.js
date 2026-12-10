@@ -89,19 +89,28 @@ export function routeName(route) {
 /* من غير مفتاح على الجهاز: الصورة بتروح لسيرفر التطبيق، والسيرفر هو اللي بيكلم جوجل */
 async function visionViaWorker({ imageBase64, mimeType = 'image/jpeg', prompt, modelId }) {
   let r, body;
+  /* سقف ١٢٠ ثانية: الخط بالإيد والقراية على السيرفر ممكن توصل دقيقة، فمش بنقطع قبل كده */
+  const ctrl = new AbortController();
+  const guard = setTimeout(() => ctrl.abort(), 120000);
   try {
     r = await fetch(`${WORKER_URL}/ocr`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ imageBase64, mimeType, prompt, model: modelId }),
+      signal: ctrl.signal,
     });
     body = await r.text();
   } catch (err) {
-    const e = new Error('مش قادر أوصل لسيرفر التطبيق. اتأكد من النت وجرب تاني.');
+    clearTimeout(guard);
+    const aborted = !!(err && (err.name === 'AbortError' || /abort/i.test(String(err.message || err))));
+    const e = new Error(aborted
+      ? 'السيرفر خد وقت أطول من دقيقتين. جرب تاني، ولو اتكرر جرّب صورة أوضح.'
+      : 'مش قادر أوصل لسيرفر التطبيق. اتأكد من النت وجرب تاني.');
     e.route = 'worker';
-    e.detail = 'worker unreachable · ' + String((err && err.message) || err);
+    e.detail = (aborted ? 'client timeout 120s · ' : 'worker unreachable · ') + String((err && err.message) || err);
     throw e;
   }
+  clearTimeout(guard);
   let data = {};
   try { data = JSON.parse(body); } catch {}
   if (!r.ok) {
@@ -128,6 +137,8 @@ async function visionViaWorker({ imageBase64, mimeType = 'image/jpeg', prompt, m
 export async function vision({ imageBase64, mimeType = 'image/jpeg', prompt, apiKey = key.get(), modelId = model.get() }) {
   /* مفيش مفتاح شخصي؟ بنقرا عن طريق سيرفر التطبيق */
   if (!apiKey) return visionViaWorker({ imageBase64, mimeType, prompt, modelId });
+  const ctrl = new AbortController();
+  const guard = setTimeout(() => ctrl.abort(), 120000);
   const r = await fetch(`${BASE}/models/${encodeURIComponent(modelId)}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
@@ -150,13 +161,18 @@ export async function vision({ imageBase64, mimeType = 'image/jpeg', prompt, api
         'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT',
       ].map(category => ({ category, threshold: 'BLOCK_NONE' })),
     }),
+    signal: ctrl.signal,
   }).catch(err => {
-    const e = new Error('مش قادر توصل لجوجل. اتأكد من النت وجرب تاني.');
+    const aborted = !!(err && (err.name === 'AbortError' || /abort/i.test(String(err.message || err))));
+    const e = new Error(aborted
+      ? 'جوجل خد وقت أطول من دقيقتين. جرب تاني.'
+      : 'مش قادر توصل لجوجل. اتأكد من النت وجرب تاني.');
     e.route = 'direct';
     e.model = modelId;
-    e.detail = String((err && err.message) || err);
+    e.detail = (aborted ? 'client timeout 120s · ' : '') + String((err && err.message) || err);
     throw e;
   });
+  clearTimeout(guard);
   const body = await r.text();
   if (!r.ok) throw apiError(r.status, body, modelId);
   const data = JSON.parse(body);
