@@ -219,10 +219,18 @@ async function run(kind, btn) {
   const img = state[kind].image;
   if (!img) return;
   btn.disabled = true;
-  const loader = el('div', { class: 'loading' }, el('span', { class: 'spinner' }), 'بيقرأ الصورة… من ١٠ لـ ٣٠ ثانية');
+  /* عدّاد وقت حقيقي: القراية بالخط بالإيد ممكن توصل دقيقة، فالزرار مايبقاش شكله واقف */
+  const secEl = el('span', { style: 'margin-inline-start:8px;font-variant-numeric:tabular-nums;opacity:.85' }, '٠ ثانية');
+  const loader = el('div', { class: 'loading' }, el('span', { class: 'spinner' }), 'بيقرأ الصورة…', secEl);
+  let secs = 0;
+  const tick = setInterval(() => {
+    secs += 1;
+    secEl.textContent = secs + ' ثانية' + (secs >= 20 ? ' — الصور بالخط بالإيد بتاخد وقت أطول، استنى شوية' : '');
+  }, 1000);
   out.querySelector('.preview')?.append(loader);
   try {
     const res = await vision({ imageBase64: img.base64, mimeType: img.mimeType, prompt: PROMPTS[kind] });
+    clearInterval(tick);
     loader.remove();
     state[kind].data = res.json;
     store.set('last_' + kind, { data: res.json, at: Date.now() });
@@ -236,15 +244,18 @@ async function run(kind, btn) {
     addRouteDetails(out, res);
     toast('خلصت القراءة');
   } catch (e) {
+    clearInterval(tick);
     loader.remove();
-    const hint = e.route === 'worker'
+    const viaServer = e.route === 'worker';
+    const hint = viaServer
       ? 'جرّب تاني بعد شوية، أو استعمل «قراءة بدون مفتاح — نص مطبوع».'
       : 'جرّب تاني، ولو المشكلة فضلت راجع مفتاح Gemini من الإعدادات.';
-    const failCard = el('div', { class: 'callout bad', html: '<b>مقدرتش أقرا الصورة.</b><br>' + hint });
+    const title = viaServer ? 'مقدرتش أقرا الصورة من سيرفر التطبيق.' : 'مقدرتش أقرا الصورة.';
+    const failCard = el('div', { class: 'callout bad', html: '<b>' + title + '</b><br>' + hint });
     addTechDetails(failCard, e);
     out.append(failCard);
     out.append(el('div', { class: 'btn-row' }, el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => run(kind, btn) }, 'جرب تاني')));
-  } finally { btn.disabled = false; }
+  } finally { clearInterval(tick); btn.disabled = false; }
 }
 
 
@@ -747,6 +758,14 @@ async function fillModels() {
 for (const kind of Object.keys(OCR)) buildOcr(kind);
 setView('rx');
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  /* لو النسخة الجديدة من الـ service worker مسكت الصفحة، بنعمل تحديث واحد بس عشان الكود الجديد يشتغل */
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded || sessionStorage.getItem('medlens:sw-reloaded')) return;
+    reloaded = true;
+    sessionStorage.setItem('medlens:sw-reloaded', '1');
+    location.reload();
+  });
   navigator.serviceWorker.register('./14-sw.js').catch(() => {});
 }
 (async () => {
