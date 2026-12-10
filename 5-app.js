@@ -115,30 +115,6 @@ async function pick(kind, file, opts = {}) {
   }
 }
 
-/* ---------- استقبال صورة من برّه: لصق · سحب وإفلات · مشاركة من تطبيق تاني ---------- */
-const OCR_KINDS = ['rx', 'labs', 'img'];
-
-function activeOcrKind() {
-  const v = document.querySelector('.view.is-active');
-  const id = v ? String(v.id || '').replace('view-', '') : '';
-  return OCR_KINDS.includes(id) ? id : null;
-}
-
-/* مشاركة من تطبيق تاني (Share Target): الـ service worker بيحفظ الصورة وبيرجّع هنا */
-async function takeSharedImage() {
-  if (!('caches' in window)) return null;
-  try {
-    const cache = await caches.open('medlens-share');
-    const key = new URL('./shared-image', location.href).href;
-    const res = await cache.match(key);
-    if (!res) return null;
-    await cache.delete(key);
-    const blob = await res.blob();
-    if (!blob || !blob.size || !/^image\//.test(blob.type)) return null;
-    return fileFromBlob(blob, 'shared');
-  } catch (e) { return null; }
-}
-
 /* صورة الموبايل بتبقى ضخمة بلا فايدة: بنصغّرها لـ1600px وJPEG 0.85 قبل الرفع */
 const UPLOAD_MAX_SIDE = 1600;
 const UPLOAD_QUALITY = 0.85;
@@ -721,16 +697,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   });
   navigator.serviceWorker.register('./14-sw.js').catch(() => {});
 }
-(async () => {
-  if (!new URLSearchParams(location.search).has('shared')) return;
-  const f = await takeSharedImage();
-  history.replaceState(null, '', location.pathname);
-  if (!f) { toast('The shared image is not clear — try again'); return; }
-  const last = store.get('last_ocr');
-  const kind = OCR_KINDS.includes(last) ? last : 'labs';
-  setView(kind);
-  pick(kind, f, { auto: true });
-})();
 if (!store.get('seen_intro')) {
   store.set('seen_intro', true);
   if (!key.get()) setTimeout(() => toast('Ready — nothing to set up'), 900);
