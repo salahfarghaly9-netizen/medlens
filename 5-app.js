@@ -241,7 +241,9 @@ async function run(kind, btn) {
     toast('خلصت القراءة');
   } catch (e) {
     loader.remove();
-    out.append(el('div', { class: 'callout bad', html: `<b>مقدرتش أقرا الصورة.</b><br>${esc(e.message)}` }));
+    const failCard = el('div', { class: 'callout bad', html: '<b>مقدرتش أقرا الصورة.</b><br>جرّب تاني، ولو المشكلة فضلت راجع مفتاح Gemini من الإعدادات.' });
+    addTechDetails(failCard, e);
+    out.append(failCard);
     out.append(el('div', { class: 'btn-row' }, el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => run(kind, btn) }, 'جرب تاني')));
   } finally { btn.disabled = false; }
 }
@@ -412,6 +414,19 @@ async function refineLabNumbers(worker, imgEl, data, parsed, onStep) {
   return parsed;
 }
 
+/* أي تفاصيل تقنية بالإنجليزي بتتحفظ ورا سطر «تفاصيل» مقفول، والكارت بيفضل عربي */
+function addTechDetails(card, e) {
+  const why = String((e && e.message) || e || '').trim();
+  if (!why) return;
+  card.append(el('details', { style: 'margin-top:10px;font-size:12px;opacity:.85' },
+    el('summary', { style: 'cursor:pointer;font-weight:600', text: 'تفاصيل' }),
+    el('div', {
+      dir: 'ltr',
+      style: 'margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;text-align:left;word-break:break-word;opacity:.9',
+      text: why,
+    })));
+}
+
 function withTimeout(p, ms, msg) {
   return Promise.race([p, new Promise((_, rej) => { setTimeout(() => rej(new Error(msg)), ms); })]);
 }
@@ -482,8 +497,9 @@ async function runLocal(kind, btn) {
   } catch (e) {
     loader.remove();
     tessWorker = null;
-    const why = String((e && e.message) || e || '');
-    out.append(el('div', { class: 'callout bad', html: `<b>محرك القراءة ماشتغلش.</b><br>${esc(why)}<br><br>المحرك جوه التطبيق ومش محتاج نت بعد أول مرة. جرّب زرار «قراءة بدون مفتاح» تاني، ولو المشكلة فضلت اقفل الصفحة وافتحها من جديد.` }));
+    const card = el('div', { class: 'callout bad', html: '<b>محرك القراءة ماشتغلش.</b><br>المحرك جوه التطبيق ومش محتاج نت بعد أول مرة. جرّب زرار «قراءة بدون مفتاح» تاني، ولو المشكلة فضلت اقفل الصفحة وافتحها من جديد.' });
+    addTechDetails(card, e);
+    out.append(card);
   } finally { btn.disabled = false; }
 }
 
@@ -730,4 +746,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 if (!store.get('seen_intro')) {
   store.set('seen_intro', true);
   if (!key.get()) setTimeout(() => toast('ابدأ بمفتاح Gemini من الإعدادات'), 900);
-      }
+    }
