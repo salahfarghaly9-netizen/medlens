@@ -1,5 +1,5 @@
 /* MedLens service worker — التطبيق والبيانات محفوظين للعمل من غير نت، وكمان استقبال الصور المشاركة */
-const VERSION = 'medlens-v13';
+const VERSION = 'medlens-v14';
 const SHARE_CACHE = 'medlens-share';
 
 const SHELL = [
