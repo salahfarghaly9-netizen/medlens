@@ -1,5 +1,5 @@
 // MedLens — Google Gemini (AI Studio) client
-import { store } from './core.js';
+import { store } from './6-core.js';
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 export const DEFAULT_MODEL = 'gemini-2.5-flash';
