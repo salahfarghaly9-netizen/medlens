@@ -1,5 +1,5 @@
 /* MedLens service worker — التطبيق والبيانات محفوظين للعمل من غير نت، وكمان استقبال الصور المشاركة */
-const VERSION = 'medlens-v10';
+const VERSION = 'medlens-v12';
 const SHARE_CACHE = 'medlens-share';
 
 const SHELL = [
@@ -87,6 +87,6 @@ self.addEventListener('fetch', event => {
       const shell = await cache.match('index.html', { ignoreSearch: true }) || await cache.match('./', { ignoreSearch: true });
       if (shell) return shell;
     }
-    return new Response('أوفلاين', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('Offline', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   })());
 });
