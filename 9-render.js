@@ -29,9 +29,12 @@ function rawBlock(text) {
 
 function actions(data, name, summary) {
   const row = el('div', { class: 'btn-row' });
+  row.append(el('button', { class: 'btn btn-primary', type: 'button', onclick: () => copyText(summary) }, 'انسخ الجدول (Excel)'));
+  if (data && data.raw_text) {
+    row.append(el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => copyText(data.raw_text) }, 'انسخ النص المكتوب'));
+  }
   row.append(
     el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => copyText(JSON.stringify(data, null, 2)) }, 'انسخ JSON'),
-    el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => copyText(summary) }, 'انسخ ملخص'),
     el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => download(name + '.json', JSON.stringify(data, null, 2)) }, 'حمّل JSON'),
   );
   return row;
@@ -126,7 +129,10 @@ export function renderRx(host, data) {
   const rb = rawBlock(d.raw_text);
   if (rb) { const c = el('div', { class: 'card' }); c.append(rb); host.append(c); }
 
-  const summary = items.map((it, i) => `${i + 1}. ${it.written_name} ${[it.dose, it.frequency, it.duration].filter(Boolean).join(' · ')}`).join('\n');
+  const cell = v => String(v || '').replace(/[\t\n]+/g, ' ').trim();
+  const summary = ['الدواء\tالجرعة\tالتكرار\tالمدة\tالطريق'].concat(
+    items.map(it => [it.written_name, it.dose, it.frequency, it.duration, it.route].map(cell).join('\t'))
+  ).join('\n');
   host.append(actions(d, 'medlens-prescription', summary));
 }
 
@@ -174,7 +180,10 @@ export function renderLabs(host, data) {
   if (d.notes) host.append(el('div', { class: 'card' }, el('div', { class: 'muted', text: d.notes })));
   const rb = rawBlock(d.raw_text);
   if (rb) { const c = el('div', { class: 'card' }); c.append(rb); host.append(c); }
-  const summary = rows.map(r => `${r.test}: ${r.value} ${r.unit || ''} (${r.ref_range || '-'}) ${r.flag || ''}`).join('\n');
+  const cell = v => String(v || '').replace(/[\t\n]+/g, ' ').trim();
+  const summary = ['الفحص\tالنتيجة\tالوحدة\tالمدى المرجعي\tالحالة'].concat(
+    rows.map(r => [r.test, r.value, r.unit, r.ref_range, r.flag].map(cell).join('\t'))
+  ).join('\n');
   host.append(actions(d, 'medlens-labs', summary));
 }
 
