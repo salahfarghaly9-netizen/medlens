@@ -2,7 +2,7 @@
 import { $, $$, el, esc, toast, store, copyText, fileToImage, fmtDate } from './6-core.js';
 import { key, model, testKey, listModels, vision, routeName, DEFAULT_MODEL } from './7-gemini.js';
 import { PROMPTS } from './8-prompts.js';
-import { loadICD, loadDrugs, searchICD, searchDrugs, icdCount, drugCount } from './10-search.js';
+import { loadICD, loadDrugs, searchICD, searchDrugs, icdCount, drugCount, drugMeta } from './10-search.js';
 import { renderRx, renderLabs, renderImg } from './9-render.js';
 
 const OCR = {
@@ -522,6 +522,14 @@ function doIcd(q) {
 
 /* ---------- Drugs ---------- */
 let drugsInited = false;
+
+function fmtDatasetDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T00:00:00');
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 async function initDrugs() {
   if (drugsInited) return;
   drugsInited = true;
@@ -530,16 +538,28 @@ async function initDrugs() {
   const card = el('div', { class: 'card' });
   card.append(el('div', { class: 'card-title' }, el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.drugs}</span> Egyptian drug guide` }), el('span', { class: 'hint', id: 'drug-count', text: 'Loading…' })));
   const bar = el('div', { class: 'searchbar' });
-  const input = el('input', { type: 'search', id: 'drug-q', placeholder: 'Drug name or active ingredient', autocomplete: 'off' });
+  const input = el('input', { type: 'search', id: 'drug-q', placeholder: 'Name, active ingredient or barcode — Arabic or English', autocomplete: 'off' });
   bar.append(el('span', { class: 'si', text: '🔍' }), input);
   card.append(bar);
+  card.append(el('div', { class: 'tiny', id: 'drug-meta', style: 'margin-top:8px', text: 'Loading prices…' }));
+  const src = el('div', { class: 'callout info tiny', id: 'drug-source', style: 'margin:10px 0 0' });
+  card.append(src);
   host.append(card);
   const out = el('div', { id: 'drug-out' });
   host.append(out);
-  host.append(el('div', { class: 'callout info tiny', text: 'Data from the Egyptian market drug database (May 2026) — 25,000 products. Prices change; check before quoting one to a patient.' }));
 
-  try { const n = await loadDrugs(); $('#drug-count').textContent = n.toLocaleString('en-US') + ' products'; }
-  catch { $('#drug-count').textContent = 'Failed to load'; }
+  try {
+    const n = await loadDrugs();
+    const meta = drugMeta();
+    $('#drug-count').textContent = n.toLocaleString('en-US') + ' products';
+    $('#drug-meta').textContent = 'Prices are approximate retail prices in EGP · dataset updated ' + fmtDatasetDate(meta.dataset_updated) + ' · check the pack before quoting a price';
+    src.append(document.createTextNode('Drug names, active ingredients and prices from the open eg-drugs dataset (CC BY 4.0) — '));
+    src.append(el('a', { href: 'https://github.com/mahmoudfalous/eg-drugs', target: '_blank', rel: 'noopener', text: 'github.com/mahmoudfalous/eg-drugs' }));
+    src.append(document.createTextNode('. Egyptian drug prices are set by EDA decree and recalculated every six months, so a price here can be out of date. Barcode is the safest way to match a pack.'));
+  } catch {
+    $('#drug-count').textContent = 'Failed to load';
+    $('#drug-meta').textContent = 'The drug file did not load. Check the connection and reopen the tab.';
+  }
   let t;
   input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => doDrugs(input.value), 140); });
 }
@@ -547,19 +567,44 @@ async function initDrugs() {
 function doDrugs(q) {
   const out = $('#drug-out');
   if (!out) return;
-  if (!q || q.trim().length < 2) { out.innerHTML = ''; return; }
-  const rows = searchDrugs(q, 40);
+  const query = String(q || '').trim();
+  if (query.length < 2) {
+    out.innerHTML = '';
+    if (!query) {
+      const hint = el('div', { class: 'card' });
+      hint.append(el('div', { class: 'empty', text: 'Type at least two letters. Try “panadol”, “بانادول”, “paracetamol”, or a barcode.' }));
+      out.append(hint);
+    }
+    return;
+  }
+  const rows = searchDrugs(query, 40);
   out.innerHTML = '';
   const card = el('div', { class: 'card' });
-  if (!rows.length) card.append(el('div', { class: 'empty', text: 'No results' }));
+  if (!rows.length) {
+    card.append(el('div', { class: 'empty', text: 'No match for “' + query + '”. Try part of the name, the active ingredient, or scan the barcode.' }));
+    out.append(card);
+    return;
+  }
+  card.append(el('div', { class: 'tiny', style: 'margin:0 0 8px', text: rows.length === 40 ? 'First 40 matches — keep typing to narrow it down' : rows.length + (rows.length === 1 ? ' match' : ' matches') }));
   for (const r of rows) {
     const item = el('div', { class: 'row-item' });
     const main = el('div', { class: 'row-main' });
     main.append(el('div', { class: 't en', text: r.en }));
-    main.append(el('div', { class: 's', text: [r.ar, r.ing].filter(Boolean).join(' · ') }));
-    main.append(el('div', { class: 'tiny', text: [(r.cls || '').replace(/\./g, ' › '), r.mf].filter(Boolean).join(' · ') }));
+    if (r.ar) main.append(el('div', { class: 's', dir: 'auto', style: 'text-align:left;unicode-bidi:isolate', text: r.ar }));
+    if (r.ing) main.append(el('div', { class: 'tiny', text: r.ing }));
+    const third = [(r.cls || '').replace(/\./g, ' › '), r.mf].filter(Boolean).join(' · ');
+    if (third) main.append(el('div', { class: 'tiny', text: third }));
+    if (r.barcode) main.append(el('div', { class: 'tiny', style: 'opacity:.65', text: 'Barcode ' + r.barcode }));
     item.append(main);
-    if (r.price != null) item.append(el('span', { class: 'badge soft', text: 'EGP ' + r.price }));
+    const side = el('div', { style: 'display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto' });
+    if (r.price != null) {
+      side.append(el('span', { class: 'badge soft', text: '≈ EGP ' + r.price }));
+      side.append(el('span', { class: 'tiny', style: 'opacity:.65;white-space:nowrap', text: 'approx.' }));
+      if (r.old != null && r.old !== r.price) side.append(el('span', { class: 'tiny', style: 'opacity:.5;white-space:nowrap', text: 'was ' + r.old }));
+    } else {
+      side.append(el('span', { class: 'badge soft', text: 'price n/a' }));
+    }
+    item.append(side);
     card.append(item);
   }
   out.append(card);
@@ -653,7 +698,7 @@ function renderSettings() {
   const about = el('div', { class: 'card' });
   about.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:15px', text: 'Sources and limits' })));
   about.append(el('div', { class: 'kv' }, el('span', { class: 'k', text: 'ICD-10' }), el('span', { class: 'v', text: 'WHO ICD-10 2019 — ' + (icdCount() || 14368).toLocaleString('en-US') + ' codes' })));
-  about.append(el('div', { class: 'kv' }, el('span', { class: 'k', text: 'Drugs' }), el('span', { class: 'v', text: 'Egyptian drug guide — ' + (drugCount() || 25064).toLocaleString('en-US') + ' products' })));
+  about.append(el('div', { class: 'kv' }, el('span', { class: 'k', text: 'Drugs' }), el('span', { class: 'v', text: 'Egyptian drug guide — ' + (drugCount() || 27617).toLocaleString('en-US') + ' products' })));
   about.append(el('div', { class: 'kv' }, el('span', { class: 'k', text: 'Engine' }), el('span', { class: 'v', text: 'Gemini · ' + model.get() })));
   about.append(el('div', { class: 'callout warn', style: 'margin-top:12px', text: 'A helper for reading and searching. Not a substitute for the original document or a clinical decision. Check every number and every name before you rely on it.' }));
   about.append(el('div', { class: 'tiny', style: 'margin-top:10px', text: 'MedLens · v1.0 · ' + fmtDate() }));

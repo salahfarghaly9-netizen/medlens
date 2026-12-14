@@ -76,7 +76,7 @@ export function renderRx(host, data) {
       box.append(el('div', { html: `Egyptian drug guide match: <span class="nm en">${esc(b.en)}</span>` }));
       const bits = [b.ar, b.ing, (b.cls || '').replace(/\./g, ' › '), b.mf].filter(Boolean);
       box.append(el('div', { class: 'tiny', text: bits.join(' · ') }));
-      if (b.price != null) box.append(el('div', { class: 'tiny', text: `Price: EGP ${b.price} — May 2026` }));
+      if (b.price != null) box.append(el('div', { class: 'tiny', text: `Approx. price: EGP ${b.price} (dataset price, check the pack)` }));
       if (match.alts?.length) {
         const alt = el('div', { class: 'alt' });
         for (const a of match.alts) alt.append(el('button', { type: 'button', class: 'en', text: a.en, onclick: () => copyText(a.en) }));

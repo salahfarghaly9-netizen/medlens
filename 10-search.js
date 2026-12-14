@@ -2,8 +2,8 @@
 import { normAr, normEn } from './6-core.js';
 
 let icdList = null, icdAr = null, icdReady = null;
-let drugs = null, drugsReady = null;
-let icdLower = null, drugIdx = null;
+let drugs = null, drugsReady = null, drugsMeta = null;
+let icdLower = null, drugIdx = null, drugStr = null;
 
 export function loadICD() {
   if (icdReady) return icdReady;
@@ -24,14 +24,25 @@ export function loadDrugs() {
   if (drugsReady) return drugsReady;
   drugsReady = (async () => {
     const raw = await fetch('13-drugs.json').then(r => r.json());
-    drugs = raw.map(([en, ar, ing, cls, route, mf, price]) => ({ en, ar, ing, cls, route, mf, price }));
-    drugIdx = drugs.map(d => ({
-      en: normEn(d.en), ar: normAr(d.ar), ing: normEn(d.ing),
+    drugsMeta = (raw && raw.meta) || {};
+    const rows = (raw && raw.rows) || [];
+    // [name_en, name_ar, active, company, price, old_price, barcode, category]
+    drugs = rows.map(([en, ar, ing, mf, price, old, barcode, cls]) => ({
+      en: en || '', ar: ar || '', ing: ing || '', mf: mf || '',
+      price: price == null ? null : price,
+      old: old == null ? null : old,
+      barcode: barcode || '', cls: cls || '',
     }));
+    drugIdx = drugs.map(d => ({
+      en: normEn(d.en), ar: normAr(d.ar), ing: normEn(d.ing), mf: normEn(d.mf),
+    }));
+    drugStr = drugIdx.map((x, i) => [x.en, x.ar, x.ing, x.mf, drugs[i].barcode].filter(Boolean).join(' '));
     return drugs.length;
   })();
   return drugsReady;
 }
+
+export const drugMeta = () => drugsMeta || {};
 
 export const icdCount = () => (icdList ? icdList.length : 0);
 export const drugCount = () => (drugs ? drugs.length : 0);
@@ -142,25 +153,46 @@ export function cleanDrugName(s) {
     .trim();
 }
 
-export function searchDrugs(query, limit = 25) {
+export function searchDrugs(query, limit = 40) {
   const raw = String(query || '').trim();
   if (!raw || !drugs) return [];
   const qAr = normAr(raw), qEn = normEn(raw);
+  const qDigits = raw.replace(/[^0-9]/g, '');
+  const isBarcode = /^[0-9\s-]{6,}$/.test(raw) && qDigits.length >= 6;
+  const tokens = (qEn || qAr).split(' ').filter(t => t.length > 1);
+  if (!tokens.length && !isBarcode) return [];
   const scored = [];
   for (let i = 0; i < drugs.length; i++) {
     const ix = drugIdx[i];
     let score = 0;
-    if (qEn) {
-      if (ix.en === qEn) score = 100;
-      else if (ix.en.startsWith(qEn)) score = 86;
-      else if (ix.en.includes(qEn)) score = 68;
-      if (ix.ing && ix.ing === qEn) score = Math.max(score, 90);
-      else if (ix.ing && ix.ing.includes(qEn)) score = Math.max(score, 62);
+
+    if (isBarcode && drugs[i].barcode) {
+      if (drugs[i].barcode === qDigits) score = 120;
+      else if (drugs[i].barcode.startsWith(qDigits)) score = 78;
     }
-    if (qAr && ix.ar) {
-      if (ix.ar === qAr) score = Math.max(score, 100);
-      else if (ix.ar.startsWith(qAr)) score = Math.max(score, 86);
-      else if (ix.ar.includes(qAr)) score = Math.max(score, 70);
+
+    if (tokens.length) {
+      // every token has to appear somewhere in name / Arabic name / ingredient / company
+      const hay = drugStr[i];
+      let all = true;
+      for (const t of tokens) { if (!hay.includes(t)) { all = false; break; } }
+      if (all) {
+        if (qEn) {
+          if (ix.en === qEn) score = Math.max(score, 100);
+          else if (ix.en.startsWith(qEn)) score = Math.max(score, 88);
+          else if (ix.en.includes(qEn)) score = Math.max(score, 72);
+          if (ix.ing && ix.ing === qEn) score = Math.max(score, 94);
+          else if (ix.ing && ix.ing.split('+').some(x => x.trim() === qEn)) score = Math.max(score, 92);
+          else if (ix.ing && ix.ing.includes(qEn)) score = Math.max(score, 66);
+          if (ix.mf && ix.mf === qEn) score = Math.max(score, 40);
+        }
+        if (qAr && ix.ar) {
+          if (ix.ar === qAr) score = Math.max(score, 100);
+          else if (ix.ar.startsWith(qAr)) score = Math.max(score, 88);
+          else if (ix.ar.includes(qAr)) score = Math.max(score, 74);
+        }
+        if (score && tokens.length > 1) score += 4;
+      }
     }
     if (score) scored.push([score, i]);
   }
