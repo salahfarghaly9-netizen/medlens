@@ -910,12 +910,23 @@ async function fillModels() {
 for (const kind of Object.keys(OCR)) buildOcr(kind);
 setView('rx');
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  /* لو النسخة الجديدة من الـ service worker مسكت الصفحة، بنعمل تحديث واحد بس عشان الكود الجديد يشتغل */
+  /* When a new service worker takes over, reload once so an already-installed app shows the
+     new build on its FIRST visit after an update, not its second. The guard is per cache
+     version, so each release gets exactly one reload, and a first install (no controller
+     yet) never reloads at all. */
+  const hadController = !!navigator.serviceWorker.controller;
   let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloaded || sessionStorage.getItem('medlens:sw-reloaded')) return;
+  navigator.serviceWorker.addEventListener('controllerchange', async () => {
+    if (reloaded || !hadController) return;
+    let ver = '';
+    try {
+      const keys = await caches.keys();
+      ver = keys.filter(k => k.indexOf('medlens-v') === 0).sort().pop() || '';
+    } catch (e) { /* caches unavailable: fall through with an empty version */ }
+    const flag = 'medlens:sw-reloaded:' + ver;
+    try { if (sessionStorage.getItem(flag)) return; } catch (e) {}
     reloaded = true;
-    sessionStorage.setItem('medlens:sw-reloaded', '1');
+    try { sessionStorage.setItem(flag, '1'); } catch (e) {}
     location.reload();
   });
   navigator.serviceWorker.register('./14-sw.js').catch(() => {});
