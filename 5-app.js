@@ -648,6 +648,7 @@ async function renderIngredient(slot, ing) {
   slot.innerHTML = '';
   const loading = el('div', { class: 'card', style: 'margin-top:10px' });
   loading.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:14px;text-transform:capitalize', text: ing }), el('span', { class: 'hint', text: 'loading\u2026' })));
+  loading.append(el('span', { class: 'skeleton w60' }), el('span', { class: 'skeleton w85' }), el('span', { class: 'skeleton w85' }), el('span', { class: 'skeleton w40' }));
   slot.append(loading);
   try {
     const entry = await lookupIngredient(ing);
