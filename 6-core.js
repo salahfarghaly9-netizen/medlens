@@ -31,6 +31,8 @@ export function toast(msg) {
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  /* a toast never traps the reader: tapping it puts it away */
+  t.onclick = () => { clearTimeout(toastTimer); t.classList.remove('show'); };
 }
 
 const AR_DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
