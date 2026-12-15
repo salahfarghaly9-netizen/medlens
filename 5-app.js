@@ -596,13 +596,18 @@ function doDrugs(q) {
     main.append(el('div', { class: 't en', text: r.en }));
     if (r.ar) main.append(el('div', { class: 's', dir: 'auto', style: 'text-align:left;unicode-bidi:isolate', text: r.ar }));
     if (r.ing) main.append(el('div', { class: 'tiny', text: r.ing }));
-    const third = [(r.cls || '').replace(/\./g, ' › '), r.mf].filter(Boolean).join(' · ');
-    if (third) main.append(el('div', { class: 'tiny', text: third }));
-    if (r.barcode) main.append(el('div', { class: 'tiny', style: 'opacity:.65', text: 'Barcode ' + r.barcode }));
+    const clsTop = (r.cls || '').split('.')[0];
+    if (clsTop || r.mf) {
+      const line = el('div', { class: 'tiny', style: 'margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap' });
+      if (clsTop) line.append(el('span', { class: 'tag tag-class', text: clsTop }));
+      if (r.mf) line.append(el('span', { text: r.mf }));
+      main.append(line);
+    }
+    if (r.barcode) main.append(el('div', { class: 'code-line', style: 'margin-top:4px', text: 'Barcode ' + r.barcode }));
     item.append(main);
     const side = el('div', { style: 'display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto' });
     if (r.price != null) {
-      side.append(el('span', { class: 'badge soft', text: '≈ EGP ' + r.price }));
+      side.append(el('span', { class: 'tag tag-price', text: '≈ EGP ' + r.price }));
       side.append(el('span', { class: 'tiny', style: 'opacity:.65;white-space:nowrap', text: 'approx.' }));
       if (r.old != null && r.old !== r.price) side.append(el('span', { class: 'tiny', style: 'opacity:.5;white-space:nowrap', text: 'was ' + r.old }));
     } else {
@@ -780,8 +785,9 @@ function renderTests(out, query, filter) {
     if (r.ar) main.append(el('div', { class: 'tiny', dir: 'auto', text: r.ar }));
     item.append(main);
     const side = el('div', { style: 'display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto' });
-    side.append(el('span', { class: 'badge soft', text: r.mod }));
-    side.append(el('span', { class: 'tiny', style: 'opacity:.6;font-variant-numeric:tabular-nums', text: r.code }));
+    const slug = String(r.mod || 'other').toLowerCase().replace(/[^a-z]/g, '');
+    side.append(el('span', { class: 'tag tag-' + (slug || 'other'), text: r.mod }));
+    side.append(el('span', { class: 'code-line', text: r.code }));
     item.append(side);
     card.append(item);
   }
