@@ -1,6 +1,6 @@
 :root{
-  --ink:#0f172a; --ink-2:#475569; --ink-3:#94a3b8;
-  --bg:#f4f7f9; --card:#ffffff; --line:#e3e9ee;
+  --ink:#0f172a; --ink-2:#334155; --ink-3:#5b6b7c;
+  --bg:#eef3f7; --card:#ffffff; --line:#dde6ee;
   --brand:#0e7490; --brand-2:#0891b2; --brand-ink:#ffffff;
   --ok:#047857; --ok-bg:#ecfdf5; --warn:#b45309; --warn-bg:#fffbeb; --bad:#b91c1c; --bad-bg:#fef2f2;
   --radius:16px; --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px -12px rgba(15,23,42,.18);
@@ -215,3 +215,38 @@ input:focus,textarea:focus,select:focus{border-color:#7dd3e0;box-shadow:0 0 0 4p
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+
+
+/* ---------- Typography and colour pass (readability first) ---------- */
+/* Bigger base type, more air, and a clear four-step hierarchy:
+   name -> detail -> meta -> code. Sizes are the ones used on a phone. */
+body{font-size:17px;line-height:1.68}
+h1,h2,h3,h4{letter-spacing:-.01em}
+.card{padding:18px 16px;margin-bottom:16px}
+.card-title{margin-bottom:12px}
+.card-title h2{font-size:18px;letter-spacing:-.012em}
+.card-title .hint{font-size:12.5px;color:var(--ink-3);font-weight:600}
+.row-item{padding:16px 0;gap:14px;align-items:flex-start}
+.row-main .t{font-size:17px;font-weight:700;line-height:1.38;letter-spacing:-.012em;color:var(--ink)}
+.row-main .s{font-size:14.5px;line-height:1.5;margin-top:5px;color:var(--ink-2)}
+.row-main .tiny{font-size:13px;line-height:1.55;margin-top:3px;color:var(--ink-3)}
+.tiny{font-size:13px;line-height:1.6;color:var(--ink-3)}
+.muted{font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+input[type=text],input[type=password],input[type=search],select,textarea{font-size:16.5px;padding:14px 16px;border-radius:14px;border-color:#cfdae4}
+.searchbar input{font-size:16.5px}
+.btn{min-height:46px;font-size:15.5px;border-radius:14px;padding:12px 18px}
+.chip{font-size:13.5px;padding:9px 15px}
+.copy{font-size:13px;padding:9px 12px}
+.badge{font-size:12px;padding:4px 10px;letter-spacing:.01em}
+.badge.soft{background:#e8f4f8;color:#0b5f76}
+.tabbar{padding:6px 4px calc(6px + var(--safe-b))}
+.tab{min-height:52px;font-size:11px;gap:3px;justify-content:center}
+.tab .ti,.tab .ti svg{width:23px;height:23px}
+.tab.is-active{font-weight:700}
+.tab::before{width:40px;height:32px;top:1px}
+.app-header{padding:16px 16px 14px}
+main{padding:16px 14px 10px}
+.callout{font-size:14px;line-height:1.6;padding:13px 15px;border-radius:14px}
+.empty{font-size:14.5px;line-height:1.6;padding:30px 12px}
+.searchbar input{padding-inline-start:46px}
+.searchbar .si{inset-inline-start:16px}
