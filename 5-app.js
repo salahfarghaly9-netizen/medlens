@@ -6,6 +6,7 @@ import { loadICD, loadDrugs, searchICD, searchDrugs, icdCount, drugCount, drugMe
 import { renderRx, renderLabs, renderImg } from './9-render.js';
 import { ingredientsOf, lookupIngredient, dailymedUrl, fmtLabelDate, LABEL_SOURCE } from './15-label.js';
 import { loadTests, searchTests, testMeta, testCount, TEST_FILTERS } from './16-tests.js';
+import { visualLines, wordsFromOcr } from './17-labs.js';
 
 const OCR = {
   rx:   { title: 'Prescription', icon: '📝', hint: 'Photograph the whole prescription in good light', render: renderRx, placeholder: 'e.g. Augmentin 1g — one tablet every 12 hours' },
@@ -438,6 +439,16 @@ async function runLocal(kind, btn) {
     let parsed;
     if (kind === 'labs') {
       parsed = parseLabText(text);
+      /* The engine reads a printed table column by column, so the plain text has the names in
+         one block and the numbers in another. Rebuilding the lines from the word positions puts
+         each test back beside its value; we only take it when it finds more rows. */
+      try {
+        const lines = visualLines(wordsFromOcr(res.data));
+        if (lines.length) {
+          const byRows = parseLabText(lines.join('\n'));
+          if ((byRows.results || []).length > (parsed.results || []).length) parsed = byRows;
+        }
+      } catch (e) { /* keep the plain parse */ }
       try {
         loader.lastChild.textContent = 'Double-checking numbers…';
         parsed = await refineLabNumbers(tessWorker, up.el, res.data, parsed, (i, n) => {
