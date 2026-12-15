@@ -4,6 +4,7 @@ import { key, model, testKey, listModels, vision, routeName, DEFAULT_MODEL } fro
 import { PROMPTS } from './8-prompts.js';
 import { loadICD, loadDrugs, searchICD, searchDrugs, icdCount, drugCount, drugMeta } from './10-search.js';
 import { renderRx, renderLabs, renderImg } from './9-render.js';
+import { ingredientsOf, lookupIngredient, dailymedUrl, fmtLabelDate, LABEL_SOURCE } from './15-label.js';
 
 const OCR = {
   rx:   { title: 'Prescription', icon: '📝', hint: 'Photograph the whole prescription in good light', render: renderRx, placeholder: 'e.g. Augmentin 1g — one tablet every 12 hours' },
@@ -605,9 +606,102 @@ function doDrugs(q) {
       side.append(el('span', { class: 'badge soft', text: 'price n/a' }));
     }
     item.append(side);
+    const refBtn = el('button', { class: 'btn btn-ghost', type: 'button', style: 'margin-top:6px;padding:5px 10px;font-size:12px', text: 'Dose & interactions' });
+    refBtn.addEventListener('click', () => showDrugRef(r));
+    main.append(refBtn);
     card.append(item);
   }
   out.append(card);
+}
+
+/* ---------- Dose and interaction reference (US FDA labels) ---------- */
+function showDrugRef(r) {
+  const out = $('#drug-out');
+  if (!out) return;
+  out.innerHTML = '';
+  const card = el('div', { class: 'card' });
+  const back = el('button', { class: 'btn btn-ghost btn-block', type: 'button', text: '\u2190 Back to the list' });
+  back.addEventListener('click', () => { const q = $('#drug-q'); doDrugs(q ? q.value : ''); });
+  card.append(back);
+  card.append(el('h2', { class: 'with-ico', style: 'font-size:15px;margin:10px 0 2px', html: `<span class="hi">${ICONS.drugs}</span> ` + esc(r.en) }));
+  if (r.ar) card.append(el('div', { class: 'tiny', dir: 'auto', text: r.ar }));
+  const meta = [r.ing, r.mf, r.price != null ? '\u2248 EGP ' + r.price : ''].filter(Boolean).join(' \u00b7 ');
+  if (meta) card.append(el('div', { class: 'tiny', text: meta }));
+  card.append(el('div', { class: 'callout warn', text: 'Reference text from US FDA labels, not advice. The Egyptian pack can differ in strength, indication and formulation, and a US label may not cover this product at all. Check the package insert and the prescriber.' }));
+  out.append(card);
+
+  const ings = ingredientsOf(r.ing);
+  if (!ings.length) {
+    card.append(el('div', { class: 'empty', text: 'This product has no active ingredient recorded in the drug file, so there is nothing to look up.' }));
+    return;
+  }
+  for (const ing of ings.slice(0, 3)) {
+    const slot = el('div');
+    card.append(slot);
+    renderIngredient(slot, ing);
+  }
+  if (ings.length > 3) card.append(el('div', { class: 'tiny', text: 'This product lists ' + ings.length + ' active ingredients; only the first three are looked up.' }));
+  card.append(el('div', { class: 'tiny', style: 'margin-top:10px', text: 'Source: ' + LABEL_SOURCE.name + ' \u2014 ' + LABEL_SOURCE.licence + '. Labels are cached on this device after the first lookup.' }));
+}
+
+async function renderIngredient(slot, ing) {
+  slot.innerHTML = '';
+  const loading = el('div', { class: 'card', style: 'margin-top:10px' });
+  loading.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:14px;text-transform:capitalize', text: ing }), el('span', { class: 'hint', text: 'loading\u2026' })));
+  slot.append(loading);
+  try {
+    const entry = await lookupIngredient(ing);
+    slot.innerHTML = '';
+    const c = el('div', { class: 'card', style: 'margin-top:10px' });
+    c.append(el('div', { class: 'card-title' },
+      el('h2', { style: 'font-size:14px;text-transform:capitalize', text: ing }),
+      el('span', { class: 'hint', text: entry.label ? 'US FDA label' : 'no label found' })));
+    if (!entry.label) {
+      c.append(el('div', { class: 'callout warn', text: 'No US FDA label was found for this ingredient, so there is no reference text to show. That is a gap in the source, not a statement that the drug is simple.' }));
+      slot.append(c);
+      return;
+    }
+    const L = entry.label;
+    const same = L.brand && L.generic && L.brand.toLowerCase() === L.generic.toLowerCase();
+    const line = [L.brand || L.generic, !same && L.brand && L.generic ? '(' + L.generic + ')' : '', L.route].filter(Boolean).join(' ');
+    if (line) c.append(el('div', { class: 'tiny', text: line }));
+    c.append(el('div', { class: 'tiny', text: 'Label effective ' + fmtLabelDate(L.effective) + (L.manufacturer ? ' \u00b7 ' + L.manufacturer : '') }));
+
+    const section = (title, body, empty) => {
+      c.append(el('div', { class: 'card-title', style: 'margin-top:12px' }, el('h2', { style: 'font-size:13.5px', text: title })));
+      if (!body) { c.append(el('div', { class: 'callout warn', text: empty })); return; }
+      const p = el('div', { class: 'tiny', style: 'white-space:pre-wrap;line-height:1.55', text: body.slice(0, 700) + (body.length > 700 ? ' \u2026' : '') });
+      c.append(p);
+      if (body.length > 700) {
+        const more = el('button', { class: 'btn btn-ghost', type: 'button', text: 'Show the full section' });
+        more.addEventListener('click', () => { p.textContent = body; more.remove(); });
+        c.append(more);
+      }
+    };
+    section('Dosage and administration', L.da, 'This label has no dosage section.');
+    if (!L.di && L.diFrom) {
+      c.append(el('div', { class: 'card-title', style: 'margin-top:12px' }, el('h2', { style: 'font-size:13.5px', text: 'Drug interactions' })));
+      c.append(el('div', { class: 'tiny', text: 'From a different label for ' + (L.diFrom.brand || L.diFrom.generic) + ', effective ' + fmtLabelDate(L.diFrom.effective) + ':' }));
+      const p2 = el('div', { class: 'tiny', style: 'white-space:pre-wrap;line-height:1.55', text: L.di.slice(0, 700) + (L.di.length > 700 ? ' \u2026' : '') });
+      c.append(p2);
+      if (L.di.length > 700) {
+        const m2 = el('button', { class: 'btn btn-ghost', type: 'button', text: 'Show the full section' });
+        m2.addEventListener('click', () => { p2.textContent = L.di; m2.remove(); });
+        c.append(m2);
+      }
+    } else {
+      section('Drug interactions', L.di, 'This label has no drug interactions section. That is not the same as \u201cno interactions\u201d \u2014 the source simply does not cover it.');
+    }
+
+    const link = dailymedUrl(L.setid);
+    if (link) c.append(el('a', { class: 'tiny', href: link, target: '_blank', rel: 'noopener', style: 'display:inline-block;margin-top:8px', text: 'Open the full label on DailyMed' }));
+    slot.append(c);
+  } catch (e) {
+    slot.innerHTML = '';
+    const c = el('div', { class: 'card', style: 'margin-top:10px' });
+    c.append(el('div', { class: 'callout bad', text: 'Could not reach the label source for ' + ing + ' (' + (e && e.message ? e.message : 'network error') + '). Check the connection and try again.' }));
+    slot.append(c);
+  }
 }
 
 /* ---------- Settings ---------- */

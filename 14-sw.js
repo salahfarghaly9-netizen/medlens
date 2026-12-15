@@ -1,5 +1,5 @@
 /* MedLens service worker — التطبيق والبيانات محفوظين للعمل من غير نت، وكمان استقبال الصور المشاركة */
-const VERSION = 'medlens-v16';
+const VERSION = 'medlens-v17';
 
 const SHELL = [
   './',
@@ -13,6 +13,7 @@ const SHELL = [
   '8-prompts.js',
   '9-render.js',
   '10-search.js',
+  '15-label.js',
   '1-15-icon-192.png',
   '2-16-icon-512.png',
   '3-17-icon-maskable-512.png',
