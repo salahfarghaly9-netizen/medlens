@@ -187,6 +187,15 @@ async function run(kind, btn) {
     clearInterval(tick);
     loader.remove();
     const viaServer = e.route === 'worker';
+    /* السيرفر ماردش في الوقت: بنقرا على الجهاز على طول بدل ما نعرض خطأ ونخلي المستخدم يضغط تاني */
+    if (viaServer) {
+      out.append(el('div', { class: 'callout warn', text: kind === 'rx'
+        ? 'The app server did not answer in time, so this was read on the device instead. Handwriting reads poorly this way, so check every line against the prescription.'
+        : 'The app server did not answer in time, so this was read on the device instead. Check the numbers against the original report.' }));
+      btn.disabled = false;
+      runLocal(kind, btn).catch(() => {});
+      return;
+    }
     const hint = viaServer
       ? 'Try again in a moment, or use "Local read — printed text".'
       : 'Try again; if it keeps failing, open Settings.';

@@ -89,9 +89,9 @@ export function routeName(route) {
 /* من غير مفتاح على الجهاز: الصورة بتروح لسيرفر التطبيق، والسيرفر هو اللي بيكلم جوجل */
 async function visionViaWorker({ imageBase64, mimeType = 'image/jpeg', prompt, modelId }) {
   let r, body;
-  /* سقف ١٢٠ ثانية: الخط بالإيد والقراية على السيرفر ممكن توصل دقيقة، فمش بنقطع قبل كده */
+  /* سقف ٧٥ ثانية: بعد كده بنقرا على الجهاز بدل ما المستخدم يستنى ٣ دقايق وياخد خطأ */
   const ctrl = new AbortController();
-  const guard = setTimeout(() => ctrl.abort(), 180000);
+  const guard = setTimeout(() => ctrl.abort(), 75000);
   try {
     r = await fetch(`${WORKER_URL}/ocr`, {
       method: 'POST',
@@ -104,10 +104,10 @@ async function visionViaWorker({ imageBase64, mimeType = 'image/jpeg', prompt, m
     clearTimeout(guard);
     const aborted = !!(err && (err.name === 'AbortError' || /abort/i.test(String(err.message || err))));
     const e = new Error(aborted
-      ? 'The server took longer than three minutes. Try again, and if it repeats use a sharper image.'
+      ? 'The server took longer than a minute and a quarter. Try again, and if it repeats use a sharper image.'
       : 'Could not reach the app server. Check your connection and try again.');
     e.route = 'worker';
-    e.detail = (aborted ? 'client timeout 180s · ' : 'worker unreachable · ') + String((err && err.message) || err);
+    e.detail = (aborted ? 'client timeout 75s · ' : 'worker unreachable · ') + String((err && err.message) || err);
     throw e;
   }
   clearTimeout(guard);
