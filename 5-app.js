@@ -5,6 +5,7 @@ import { PROMPTS } from './8-prompts.js';
 import { loadICD, loadDrugs, searchICD, searchDrugs, icdCount, drugCount, drugMeta } from './10-search.js';
 import { renderRx, renderLabs, renderImg } from './9-render.js';
 import { ingredientsOf, lookupIngredient, dailymedUrl, fmtLabelDate, LABEL_SOURCE } from './15-label.js';
+import { loadTests, searchTests, testMeta, testCount, TEST_FILTERS } from './16-tests.js';
 
 const OCR = {
   rx:   { title: 'Prescription', icon: '📝', hint: 'Photograph the whole prescription in good light', render: renderRx, placeholder: 'e.g. Augmentin 1g — one tablet every 12 hours' },
@@ -20,6 +21,7 @@ const ICONS = {
   img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h2l1.5-3 2 6L14 12h3"/></svg>',
   icd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>',
   drugs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M9 9l6 6"/></svg>',
+  tests: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.2"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',
   cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.1-1.6a1 1 0 0 1 .8-.4h5.8a1 1 0 0 1 .8.4L16.8 6h1.7A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5Z"/><circle cx="12" cy="12.5" r="3.2"/></svg>',
 };
@@ -32,6 +34,7 @@ function setView(name) {
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (name === 'icd') initIcd();
   if (name === 'drugs') initDrugs();
+  if (name === 'tests') initTests();
   if (name === 'settings') renderSettings();
 }
 $$('.tab').forEach(t => t.addEventListener('click', () => { setView(t.dataset.view); if (OCR[t.dataset.view]) store.set('last_ocr', t.dataset.view); }));
@@ -703,6 +706,86 @@ async function renderIngredient(slot, ing) {
     c.append(el('div', { class: 'callout bad', text: 'Could not reach the label source for ' + ing + ' (' + (e && e.message ? e.message : 'network error') + '). Check the connection and try again.' }));
     slot.append(c);
   }
+}
+
+/* ---------- Tests & Imaging ---------- */
+let testsInited = false;
+
+async function initTests() {
+  if (testsInited) return;
+  testsInited = true;
+  const host = $('#view-tests');
+  host.innerHTML = '';
+  const card = el('div', { class: 'card' });
+  card.append(el('div', { class: 'card-title' },
+    el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.tests}</span> Imaging studies` }),
+    el('span', { class: 'hint', id: 'test-count', text: 'Loading\u2026' })));
+  const bar = el('div', { class: 'searchbar' });
+  const input = el('input', { type: 'search', id: 'test-q', placeholder: 'MRI brain, CT abdomen, ultrasound\u2026', autocomplete: 'off' });
+  bar.append(el('span', { class: 'si', text: '\ud83d\udd0d' }), input);
+  card.append(bar);
+  const chips = el('div', { class: 'chips', id: 'test-chips' });
+  card.append(chips);
+  const src = el('div', { class: 'callout info tiny', id: 'test-source', style: 'margin:6px 0 0' });
+  card.append(src);
+  host.append(card);
+  const out = el('div', { id: 'test-out' });
+  host.append(out);
+
+  let filter = 'All';
+  const paintChips = () => {
+    chips.innerHTML = '';
+    for (const f of TEST_FILTERS) {
+      const b = el('button', { class: 'chip' + (f === filter ? ' is-active' : ''), type: 'button', text: f });
+      if (f === filter) b.style.background = '#e6f4f8', b.style.color = '#0e7490', b.style.borderColor = '#bfe3ec';
+      b.addEventListener('click', () => { filter = f; paintChips(); run(); });
+      chips.append(b);
+    }
+  };
+  const run = () => renderTests(out, input.value, filter);
+  paintChips();
+
+  try {
+    const n = await loadTests();
+    const meta = testMeta();
+    $('#test-count').textContent = n.toLocaleString('en-US') + ' studies';
+    src.append(document.createTextNode('Names are the official ' + (meta.source || 'ICD-10-PCS') + ' procedure descriptions (' + (meta.version || '') + '), ' + (meta.license || '') + '. '));
+    src.append(el('a', { href: meta.source_url || 'https://www.cms.gov/medicare/coding-billing/icd-10-codes', target: '_blank', rel: 'noopener', text: 'cms.gov' }));
+    src.append(document.createTextNode('. English only for now: the Arabic names and the LOINC codes are coming, and the list is built to take them. No preparation instructions, no advice, and no description of what a study shows \u2014 those are not in this source and I will not invent them.'));
+  } catch {
+    $('#test-count').textContent = 'Failed to load';
+  }
+  let t;
+  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 140); });
+  renderTests(out, '', filter);
+}
+
+function renderTests(out, query, filter) {
+  const q = String(query || '').trim();
+  const rows = searchTests(q, filter, 60);
+  out.innerHTML = '';
+  const card = el('div', { class: 'card' });
+  if (!rows.length) {
+    card.append(el('div', { class: 'empty', text: q ? 'Nothing in this list matches \u201c' + q + '\u201d. The list holds official US procedure names, so an Egyptian wording such as \u201cMRI lumbosacral spine\u201d may not appear here.' : 'No entries.' }));
+    out.append(card);
+    return;
+  }
+  card.append(el('div', { class: 'tiny', style: 'margin:0 0 8px', text: (rows.length === 60 ? 'First 60 matches \u2014 keep typing to narrow it down' : rows.length + (rows.length === 1 ? ' match' : ' matches')) + (q ? '' : ' \u00b7 showing the first of the list') }));
+  for (const r of rows) {
+    const item = el('div', { class: 'row-item' });
+    const main = el('div', { class: 'row-main' });
+    main.append(el('div', { class: 't en', text: r.en }));
+    const bits = [r.mod, r.body, r.contrast !== 'None' ? r.contrast : ''].filter(Boolean).join(' \u00b7 ');
+    if (bits) main.append(el('div', { class: 's', text: bits }));
+    if (r.ar) main.append(el('div', { class: 'tiny', dir: 'auto', text: r.ar }));
+    item.append(main);
+    const side = el('div', { style: 'display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto' });
+    side.append(el('span', { class: 'badge soft', text: r.mod }));
+    side.append(el('span', { class: 'tiny', style: 'opacity:.6;font-variant-numeric:tabular-nums', text: r.code }));
+    item.append(side);
+    card.append(item);
+  }
+  out.append(card);
 }
 
 /* ---------- Settings ---------- */
