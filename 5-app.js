@@ -9,6 +9,7 @@ import { loadTests, searchTests, testMeta, testCount, TEST_FILTERS, countBySourc
 import { canScan, scanBarcode } from './19-barcode.js';
 import { loadDoses, doseMeta, doseRows, findDose, calculate } from './20-dose.js';
 import { initRangesView, loadRanges } from './21-ranges.js';
+import { initBodyView, loadBody } from './22-body.js';
 import { visualLines, wordsFromOcr } from './17-labs.js';
 
 const OCR = {
@@ -35,7 +36,7 @@ const ICONS = {
 /* Three tabs now: Read, Search, Drugs. Read owns all document reading; Search owns the test
    catalogue and ICD-10 behind a segmented switch; Drugs is unchanged. */
 const TAB_VIEW = { read: 'rx', search: 'tests', drugs: 'drugs', doses: 'doses', ranges: 'ranges' };
-const SEARCH_PANES = ['tests', 'icd'];
+const SEARCH_PANES = ['tests', 'icd', 'body'];
 
 function showView(id) {
   $$('.view').forEach(v => v.classList.toggle('is-active', v.id === 'view-' + id));
@@ -48,13 +49,15 @@ function showView(id) {
   if (id === 'tests') initTests();
   if (id === 'doses') initDoses();
   if (id === 'ranges') initRanges();
+  if (id === 'body') initBody();
   if (id === 'settings') renderSettings();
 }
 
 function setView(name) {
   const target = TAB_VIEW[name] || name;
   showView(target);
-  $$('.tab').forEach(t => t.classList.toggle('is-active', t.dataset.view === name));
+  const activeTab = name === 'body' ? 'search' : name;
+  $$('.tab').forEach(t => t.classList.toggle('is-active', t.dataset.view === activeTab));
   if (OCR[name]) store.set('last_ocr', name);
 }
 
@@ -654,6 +657,23 @@ async function runLocal(kind, btn) {
   } finally { btn.disabled = false; }
 }
 
+
+/* ---------- body map ---------- */
+let bodyInited = false;
+async function initBody() {
+  if (bodyInited) return;
+  bodyInited = true;
+  const host = $('#view-body');
+  if (!host) return;
+  host.append(el('div', { class: 'hint', text: 'Loading\u2026' }));
+  try {
+    await loadBody();
+  } catch (e) {
+    host.textContent = 'Could not load the body map file.';
+    return;
+  }
+  initBodyView(host);
+}
 
 /* ---------- lab reference ranges ---------- */
 let rangesInited = false;

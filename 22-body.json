@@ -1,0 +1,2937 @@
+{
+ "meta": {
+  "title": "خريطة الجسم",
+  "note": "هذه نظرة تشريحية سريعة على مجموعة أكواد ICD-10-CM، وليست مرجعًا للترميز ولا بديلًا عن التحقق من الكود قبل استخدامه.",
+  "mapping": "مجموعة ICD-10-CM مرتبة بالفصول لا بالتشريح. وضع الأكواد على مناطق الجسم ترتيبنا نحن، والكود الذي يخص أكثر من منطقة يظهر في كل منها.",
+  "codesSource": "ICD-10-CM, US Centers for Medicare & Medicaid Services (CMS) code set, as already shipped in the app's ICD-10 data file.",
+  "accessed": "2026-12-16",
+  "regionCount": 18,
+  "codeCount": 667
+ },
+ "regions": [
+  {
+   "id": "head",
+   "ar": "الرأس",
+   "en": "Head",
+   "prefixes": [
+    "R51",
+    "G43",
+    "R42",
+    "G44",
+    "S00",
+    "G40"
+   ],
+   "codes": [
+    {
+     "code": "G40",
+     "desc": "Epilepsy"
+    },
+    {
+     "code": "G43",
+     "desc": "Migraine"
+    },
+    {
+     "code": "G44",
+     "desc": "Other headache syndromes"
+    },
+    {
+     "code": "R42",
+     "desc": "Dizziness and giddiness"
+    },
+    {
+     "code": "R51",
+     "desc": "Headache"
+    },
+    {
+     "code": "S00",
+     "desc": "Superficial injury of head"
+    },
+    {
+     "code": "G40.0",
+     "desc": "Localization-related (focal)(partial) idiopathic epilepsy and epileptic syndromes with seizures of localized onset"
+    },
+    {
+     "code": "G40.1",
+     "desc": "Localization-related (focal)(partial) symptomatic epilepsy and epileptic syndromes with simple partial seizures"
+    },
+    {
+     "code": "G40.2",
+     "desc": "Localization-related (focal)(partial) symptomatic epilepsy and epileptic syndromes with simple complex seizures"
+    },
+    {
+     "code": "G40.3",
+     "desc": "Generalized idiopathic epilepsy and epileptic syndromes"
+    },
+    {
+     "code": "G40.4",
+     "desc": "Other generalized epilepsy and epileptic syndromes"
+    },
+    {
+     "code": "G40.5",
+     "desc": "Special epileptic syndromes"
+    },
+    {
+     "code": "G40.6",
+     "desc": "Grand mal seizures, unspecified (with or without petit mal)"
+    },
+    {
+     "code": "G40.7",
+     "desc": "Petit mal, unspecified, without grand mal seizures"
+    },
+    {
+     "code": "G40.8",
+     "desc": "Other epilepsy"
+    },
+    {
+     "code": "G40.9",
+     "desc": "Epilepsy, unspecified"
+    },
+    {
+     "code": "G43.0",
+     "desc": "Migraine without aura [common migraine]"
+    },
+    {
+     "code": "G43.1",
+     "desc": "Migraine with aura [classical migraine]"
+    },
+    {
+     "code": "G43.2",
+     "desc": "Status migrainosus"
+    },
+    {
+     "code": "G43.3",
+     "desc": "Complicated migraine"
+    },
+    {
+     "code": "G43.8",
+     "desc": "Other migraine"
+    },
+    {
+     "code": "G43.9",
+     "desc": "Migraine, unspecified"
+    },
+    {
+     "code": "G44.0",
+     "desc": "Cluster headache syndrome"
+    },
+    {
+     "code": "G44.1",
+     "desc": "Vascular headache, not elsewhere classified"
+    },
+    {
+     "code": "G44.2",
+     "desc": "Tension-type headache"
+    },
+    {
+     "code": "G44.3",
+     "desc": "Chronic post-traumatic headache"
+    },
+    {
+     "code": "G44.4",
+     "desc": "Drug-induced headache, not elsewhere classified"
+    },
+    {
+     "code": "G44.8",
+     "desc": "Other specified headache syndromes"
+    },
+    {
+     "code": "S00.0",
+     "desc": "Superficial injury of scalp"
+    },
+    {
+     "code": "S00.1",
+     "desc": "Contusion of eyelid and periocular area"
+    },
+    {
+     "code": "S00.2",
+     "desc": "Other superficial injuries of eyelid and periocular area"
+    },
+    {
+     "code": "S00.3",
+     "desc": "Superficial injury of nose"
+    },
+    {
+     "code": "S00.4",
+     "desc": "Superficial injury of ear"
+    },
+    {
+     "code": "S00.5",
+     "desc": "Superficial injury of lip and oral cavity"
+    },
+    {
+     "code": "S00.7",
+     "desc": "Multiple superficial injuries of head"
+    },
+    {
+     "code": "S00.8",
+     "desc": "Superficial injury of other parts of head"
+    },
+    {
+     "code": "S00.9",
+     "desc": "Superficial injury of head, part unspecified"
+    }
+   ]
+  },
+  {
+   "id": "eye",
+   "ar": "العين",
+   "en": "Eye",
+   "prefixes": [
+    "H25",
+    "H40",
+    "H10",
+    "H52",
+    "H53",
+    "H04"
+   ],
+   "codes": [
+    {
+     "code": "H04",
+     "desc": "Disorders of lacrimal system"
+    },
+    {
+     "code": "H10",
+     "desc": "Conjunctivitis"
+    },
+    {
+     "code": "H25",
+     "desc": "Senile cataract"
+    },
+    {
+     "code": "H40",
+     "desc": "Glaucoma"
+    },
+    {
+     "code": "H52",
+     "desc": "Disorders of refraction and accommodation"
+    },
+    {
+     "code": "H53",
+     "desc": "Visual disturbances"
+    },
+    {
+     "code": "H04.0",
+     "desc": "Dacryoadenitis"
+    },
+    {
+     "code": "H04.1",
+     "desc": "Other disorders of lacrimal gland"
+    },
+    {
+     "code": "H04.2",
+     "desc": "Epiphora"
+    },
+    {
+     "code": "H04.3",
+     "desc": "Acute and unspecified inflammation of lacrimal passages"
+    },
+    {
+     "code": "H04.4",
+     "desc": "Chronic inflammation of lacrimal passages"
+    },
+    {
+     "code": "H04.5",
+     "desc": "Stenosis and insufficiency of lacrimal passages"
+    },
+    {
+     "code": "H04.6",
+     "desc": "Other changes in lacrimal passages"
+    },
+    {
+     "code": "H04.8",
+     "desc": "Other disorders of lacrimal system"
+    },
+    {
+     "code": "H04.9",
+     "desc": "Disorder of lacrimal system, unspecified"
+    },
+    {
+     "code": "H10.0",
+     "desc": "Mucopurulent conjunctivitis"
+    },
+    {
+     "code": "H10.1",
+     "desc": "Acute atopic conjunctivitis"
+    },
+    {
+     "code": "H10.2",
+     "desc": "Other acute conjunctivitis"
+    },
+    {
+     "code": "H10.3",
+     "desc": "Acute conjunctivitis, unspecified"
+    },
+    {
+     "code": "H10.4",
+     "desc": "Chronic conjunctivitis"
+    },
+    {
+     "code": "H10.5",
+     "desc": "Blepharoconjunctivitis"
+    },
+    {
+     "code": "H10.8",
+     "desc": "Other conjunctivitis"
+    },
+    {
+     "code": "H10.9",
+     "desc": "Conjunctivitis, unspecified"
+    },
+    {
+     "code": "H25.0",
+     "desc": "Senile incipient cataract"
+    },
+    {
+     "code": "H25.1",
+     "desc": "Senile nuclear cataract"
+    },
+    {
+     "code": "H25.2",
+     "desc": "Senile cataract, morgagnian type"
+    },
+    {
+     "code": "H25.8",
+     "desc": "Other senile cataract"
+    },
+    {
+     "code": "H25.9",
+     "desc": "Senile cataract, unspecified"
+    },
+    {
+     "code": "H40.0",
+     "desc": "Glaucoma suspect"
+    },
+    {
+     "code": "H40.1",
+     "desc": "Primary open-angle glaucoma"
+    },
+    {
+     "code": "H40.2",
+     "desc": "Primary angle-closure glaucoma"
+    },
+    {
+     "code": "H40.3",
+     "desc": "Glaucoma secondary to eye trauma"
+    },
+    {
+     "code": "H40.4",
+     "desc": "Glaucoma secondary to eye inflammation"
+    },
+    {
+     "code": "H40.5",
+     "desc": "Glaucoma secondary to other eye disorders"
+    },
+    {
+     "code": "H40.6",
+     "desc": "Glaucoma secondary to drugs"
+    },
+    {
+     "code": "H40.8",
+     "desc": "Other glaucoma"
+    },
+    {
+     "code": "H40.9",
+     "desc": "Glaucoma, unspecified"
+    },
+    {
+     "code": "H52.0",
+     "desc": "Hypermetropia"
+    },
+    {
+     "code": "H52.1",
+     "desc": "Myopia"
+    },
+    {
+     "code": "H52.2",
+     "desc": "Astigmatism"
+    },
+    {
+     "code": "H52.3",
+     "desc": "Anisometropia and aniseikonia"
+    },
+    {
+     "code": "H52.4",
+     "desc": "Presbyopia"
+    },
+    {
+     "code": "H52.5",
+     "desc": "Disorders of accommodation"
+    },
+    {
+     "code": "H52.6",
+     "desc": "Other disorders of refraction"
+    },
+    {
+     "code": "H52.7",
+     "desc": "Disorder of refraction, unspecified"
+    },
+    {
+     "code": "H53.0",
+     "desc": "Amblyopia ex anopsia"
+    },
+    {
+     "code": "H53.1",
+     "desc": "Subjective visual disturbances"
+    },
+    {
+     "code": "H53.2",
+     "desc": "Diplopia"
+    },
+    {
+     "code": "H53.3",
+     "desc": "Other disorders of binocular vision"
+    },
+    {
+     "code": "H53.4",
+     "desc": "Visual field defects"
+    },
+    {
+     "code": "H53.5",
+     "desc": "Colour vision deficiencies"
+    },
+    {
+     "code": "H53.6",
+     "desc": "Night blindness"
+    },
+    {
+     "code": "H53.8",
+     "desc": "Other visual disturbances"
+    },
+    {
+     "code": "H53.9",
+     "desc": "Visual disturbance, unspecified"
+    }
+   ]
+  },
+  {
+   "id": "ear",
+   "ar": "الأذن",
+   "en": "Ear",
+   "prefixes": [
+    "H66",
+    "H91",
+    "H81",
+    "H65",
+    "H72"
+   ],
+   "codes": [
+    {
+     "code": "H65",
+     "desc": "Nonsuppurative otitis media"
+    },
+    {
+     "code": "H66",
+     "desc": "Suppurative and unspecified otitis media"
+    },
+    {
+     "code": "H72",
+     "desc": "Perforation of tympanic membrane"
+    },
+    {
+     "code": "H81",
+     "desc": "Disorders of vestibular function"
+    },
+    {
+     "code": "H91",
+     "desc": "Other hearing loss"
+    },
+    {
+     "code": "H65.0",
+     "desc": "Acute serous otitis media"
+    },
+    {
+     "code": "H65.1",
+     "desc": "Other acute nonsuppurative otitis media"
+    },
+    {
+     "code": "H65.2",
+     "desc": "Chronic serous otitis media"
+    },
+    {
+     "code": "H65.3",
+     "desc": "Chronic mucoid otitis media"
+    },
+    {
+     "code": "H65.4",
+     "desc": "Other chronic nonsuppurative otitis media"
+    },
+    {
+     "code": "H65.9",
+     "desc": "Nonsuppurative otitis media, unspecified"
+    },
+    {
+     "code": "H66.0",
+     "desc": "Acute suppurative otitis media"
+    },
+    {
+     "code": "H66.1",
+     "desc": "Chronic tubotympanic suppurative otitis media"
+    },
+    {
+     "code": "H66.2",
+     "desc": "Chronic atticoantral suppurative otitis media"
+    },
+    {
+     "code": "H66.3",
+     "desc": "Other chronic suppurative otitis media"
+    },
+    {
+     "code": "H66.4",
+     "desc": "Suppurative otitis media, unspecified"
+    },
+    {
+     "code": "H66.9",
+     "desc": "Otitis media, unspecified"
+    },
+    {
+     "code": "H72.0",
+     "desc": "Central perforation of tympanic membrane"
+    },
+    {
+     "code": "H72.1",
+     "desc": "Attic perforation of tympanic membrane"
+    },
+    {
+     "code": "H72.2",
+     "desc": "Other marginal perforations of tympanic membrane"
+    },
+    {
+     "code": "H72.8",
+     "desc": "Other perforations of tympanic membrane"
+    },
+    {
+     "code": "H72.9",
+     "desc": "Perforation of tympanic membrane, unspecified"
+    },
+    {
+     "code": "H81.0",
+     "desc": "Meniere's disease"
+    },
+    {
+     "code": "H81.1",
+     "desc": "Benign paroxysmal vertigo"
+    },
+    {
+     "code": "H81.2",
+     "desc": "Vestibular neuronitis"
+    },
+    {
+     "code": "H81.3",
+     "desc": "Other peripheral vertigo"
+    },
+    {
+     "code": "H81.4",
+     "desc": "Vertigo of central origin"
+    },
+    {
+     "code": "H81.8",
+     "desc": "Other disorders of vestibular function"
+    },
+    {
+     "code": "H81.9",
+     "desc": "Disorder of vestibular function, unspecified"
+    },
+    {
+     "code": "H91.0",
+     "desc": "Ototoxic hearing loss"
+    },
+    {
+     "code": "H91.1",
+     "desc": "Presbycusis"
+    },
+    {
+     "code": "H91.2",
+     "desc": "Sudden idiopathic hearing loss"
+    },
+    {
+     "code": "H91.3",
+     "desc": "Deaf mutism, not elsewhere classified"
+    },
+    {
+     "code": "H91.8",
+     "desc": "Other specified hearing loss"
+    },
+    {
+     "code": "H91.9",
+     "desc": "Hearing loss, unspecified"
+    }
+   ]
+  },
+  {
+   "id": "nose",
+   "ar": "الأنف والجيوب",
+   "en": "Nose and sinuses",
+   "prefixes": [
+    "J32",
+    "J30",
+    "J34",
+    "J31",
+    "R06"
+   ],
+   "codes": [
+    {
+     "code": "J30",
+     "desc": "Vasomotor and allergic rhinitis"
+    },
+    {
+     "code": "J31",
+     "desc": "Chronic rhinitis, nasopharyngitis and pharyngitis"
+    },
+    {
+     "code": "J32",
+     "desc": "Chronic sinusitis"
+    },
+    {
+     "code": "J34",
+     "desc": "Other disorders of nose and nasal sinuses"
+    },
+    {
+     "code": "R06",
+     "desc": "Abnormalities of breathing"
+    },
+    {
+     "code": "J30.0",
+     "desc": "Vasomotor rhinitis"
+    },
+    {
+     "code": "J30.1",
+     "desc": "Allergic rhinitis due to pollen"
+    },
+    {
+     "code": "J30.2",
+     "desc": "Other seasonal allergic rhinitis"
+    },
+    {
+     "code": "J30.3",
+     "desc": "Other allergic rhinitis"
+    },
+    {
+     "code": "J30.4",
+     "desc": "Allergic rhinitis, unspecified"
+    },
+    {
+     "code": "J31.0",
+     "desc": "Chronic rhinitis"
+    },
+    {
+     "code": "J31.1",
+     "desc": "Chronic nasopharyngitis"
+    },
+    {
+     "code": "J31.2",
+     "desc": "Chronic pharyngitis"
+    },
+    {
+     "code": "J32.0",
+     "desc": "Chronic maxillary sinusitis"
+    },
+    {
+     "code": "J32.1",
+     "desc": "Chronic frontal sinusitis"
+    },
+    {
+     "code": "J32.2",
+     "desc": "Chronic ethmoidal sinusitis"
+    },
+    {
+     "code": "J32.3",
+     "desc": "Chronic sphenoidal sinusitis"
+    },
+    {
+     "code": "J32.4",
+     "desc": "Chronic pansinusitis"
+    },
+    {
+     "code": "J32.8",
+     "desc": "Other chronic sinusitis"
+    },
+    {
+     "code": "J32.9",
+     "desc": "Chronic sinusitis, unspecified"
+    },
+    {
+     "code": "J34.0",
+     "desc": "Abscess, furuncle and carbuncle of nose"
+    },
+    {
+     "code": "J34.1",
+     "desc": "Cyst and mucocele of nasal sinus"
+    },
+    {
+     "code": "J34.2",
+     "desc": "Deviated nasal septum"
+    },
+    {
+     "code": "J34.3",
+     "desc": "Hypertrophy of nasal turbinates"
+    },
+    {
+     "code": "J34.8",
+     "desc": "Other specified disorders of nose and nasal sinuses"
+    },
+    {
+     "code": "R06.0",
+     "desc": "Dyspnoea"
+    },
+    {
+     "code": "R06.1",
+     "desc": "Stridor"
+    },
+    {
+     "code": "R06.2",
+     "desc": "Wheezing"
+    },
+    {
+     "code": "R06.3",
+     "desc": "Periodic breathing"
+    },
+    {
+     "code": "R06.4",
+     "desc": "Hyperventilation"
+    },
+    {
+     "code": "R06.5",
+     "desc": "Mouth breathing"
+    },
+    {
+     "code": "R06.6",
+     "desc": "Hiccough"
+    },
+    {
+     "code": "R06.7",
+     "desc": "Sneezing"
+    },
+    {
+     "code": "R06.8",
+     "desc": "Other and unspecified abnormalities of breathing"
+    }
+   ]
+  },
+  {
+   "id": "throat",
+   "ar": "الحلق والرقبة",
+   "en": "Throat and neck",
+   "prefixes": [
+    "J02",
+    "J03",
+    "J35",
+    "J37",
+    "E04"
+   ],
+   "codes": [
+    {
+     "code": "E04",
+     "desc": "Other nontoxic goitre"
+    },
+    {
+     "code": "J02",
+     "desc": "Acute pharyngitis"
+    },
+    {
+     "code": "J03",
+     "desc": "Acute tonsillitis"
+    },
+    {
+     "code": "J35",
+     "desc": "Chronic diseases of tonsils and adenoids"
+    },
+    {
+     "code": "J37",
+     "desc": "Chronic laryngitis and laryngotracheitis"
+    },
+    {
+     "code": "E04.0",
+     "desc": "Nontoxic diffuse goitre"
+    },
+    {
+     "code": "E04.1",
+     "desc": "Nontoxic single thyroid nodule"
+    },
+    {
+     "code": "E04.2",
+     "desc": "Nontoxic multinodular goitre"
+    },
+    {
+     "code": "E04.8",
+     "desc": "Other specified nontoxic goitre"
+    },
+    {
+     "code": "E04.9",
+     "desc": "Nontoxic goitre, unspecified"
+    },
+    {
+     "code": "J02.0",
+     "desc": "Streptococcal pharyngitis"
+    },
+    {
+     "code": "J02.8",
+     "desc": "Acute pharyngitis due to other specified organisms"
+    },
+    {
+     "code": "J02.9",
+     "desc": "Acute pharyngitis, unspecified"
+    },
+    {
+     "code": "J03.0",
+     "desc": "Streptococcal tonsillitis"
+    },
+    {
+     "code": "J03.8",
+     "desc": "Acute tonsillitis due to other specified organisms"
+    },
+    {
+     "code": "J03.9",
+     "desc": "Acute tonsillitis, unspecified"
+    },
+    {
+     "code": "J35.0",
+     "desc": "Chronic tonsillitis"
+    },
+    {
+     "code": "J35.1",
+     "desc": "Hypertrophy of tonsils"
+    },
+    {
+     "code": "J35.2",
+     "desc": "Hypertrophy of adenoids"
+    },
+    {
+     "code": "J35.3",
+     "desc": "Hypertrophy of tonsils with hypertrophy of adenoids"
+    },
+    {
+     "code": "J35.8",
+     "desc": "Other chronic diseases of tonsils and adenoids"
+    },
+    {
+     "code": "J35.9",
+     "desc": "Chronic disease of tonsils and adenoids, unspecified"
+    },
+    {
+     "code": "J37.0",
+     "desc": "Chronic laryngitis"
+    },
+    {
+     "code": "J37.1",
+     "desc": "Chronic laryngotracheitis"
+    }
+   ]
+  },
+  {
+   "id": "chest",
+   "ar": "الصدر والرئة",
+   "en": "Chest and lungs",
+   "prefixes": [
+    "J18",
+    "J44",
+    "J45",
+    "J20",
+    "J90",
+    "R05"
+   ],
+   "codes": [
+    {
+     "code": "J18",
+     "desc": "Pneumonia, organism unspecified"
+    },
+    {
+     "code": "J20",
+     "desc": "Acute bronchitis"
+    },
+    {
+     "code": "J44",
+     "desc": "Other chronic obstructive pulmonary disease"
+    },
+    {
+     "code": "J45",
+     "desc": "Asthma"
+    },
+    {
+     "code": "J90",
+     "desc": "Pleural effusion, not elsewhere classified"
+    },
+    {
+     "code": "R05",
+     "desc": "Cough"
+    },
+    {
+     "code": "J18.0",
+     "desc": "Bronchopneumonia, unspecified"
+    },
+    {
+     "code": "J18.1",
+     "desc": "Lobar pneumonia, unspecified"
+    },
+    {
+     "code": "J18.2",
+     "desc": "Hypostatic pneumonia, unspecified"
+    },
+    {
+     "code": "J18.8",
+     "desc": "Other pneumonia, organism unspecified"
+    },
+    {
+     "code": "J18.9",
+     "desc": "Pneumonia, unspecified"
+    },
+    {
+     "code": "J20.0",
+     "desc": "Acute bronchitis due to Mycoplasma pneumoniae"
+    },
+    {
+     "code": "J20.1",
+     "desc": "Acute bronchitis due to Haemophilus influenzae"
+    },
+    {
+     "code": "J20.2",
+     "desc": "Acute bronchitis due to streptococcus"
+    },
+    {
+     "code": "J20.3",
+     "desc": "Acute bronchitis due to coxsackie virus"
+    },
+    {
+     "code": "J20.4",
+     "desc": "Acute bronchitis due to parainfluenza virus"
+    },
+    {
+     "code": "J20.5",
+     "desc": "Acute bronchitis due to respiratory syncytial virus"
+    },
+    {
+     "code": "J20.6",
+     "desc": "Acute bronchitis due to rhinovirus"
+    },
+    {
+     "code": "J20.7",
+     "desc": "Acute bronchitis due to echovirus"
+    },
+    {
+     "code": "J20.8",
+     "desc": "Acute bronchitis due to other specified organisms"
+    },
+    {
+     "code": "J20.9",
+     "desc": "Acute bronchitis, unspecified"
+    },
+    {
+     "code": "J44.0",
+     "desc": "Chronic obstructive pulmonary disease with acute lower respiratory infection"
+    },
+    {
+     "code": "J44.1",
+     "desc": "Chronic obstructive pulmonary disease with acute exacerbation, unspecified"
+    },
+    {
+     "code": "J44.8",
+     "desc": "Other specified chronic obstructive pulmonary disease"
+    },
+    {
+     "code": "J44.9",
+     "desc": "Chronic obstructive pulmonary disease, unspecified"
+    },
+    {
+     "code": "J45.0",
+     "desc": "Predominantly allergic asthma"
+    },
+    {
+     "code": "J45.1",
+     "desc": "Nonallergic asthma"
+    },
+    {
+     "code": "J45.8",
+     "desc": "Mixed asthma"
+    },
+    {
+     "code": "J45.9",
+     "desc": "Asthma, unspecified"
+    }
+   ]
+  },
+  {
+   "id": "heart",
+   "ar": "القلب",
+   "en": "Heart",
+   "prefixes": [
+    "I10",
+    "I25",
+    "I50",
+    "I48",
+    "I20",
+    "R07"
+   ],
+   "codes": [
+    {
+     "code": "I10",
+     "desc": "Essential (primary) hypertension"
+    },
+    {
+     "code": "I20",
+     "desc": "Angina pectoris"
+    },
+    {
+     "code": "I25",
+     "desc": "Chronic ischaemic heart disease"
+    },
+    {
+     "code": "I48",
+     "desc": "Atrial fibrillation and atrial flutter"
+    },
+    {
+     "code": "I50",
+     "desc": "Heart failure"
+    },
+    {
+     "code": "R07",
+     "desc": "Pain in throat and chest"
+    },
+    {
+     "code": "I20.0",
+     "desc": "Unstable angina"
+    },
+    {
+     "code": "I20.1",
+     "desc": "Angina pectoris with documented spasm"
+    },
+    {
+     "code": "I20.8",
+     "desc": "Other forms of angina pectoris"
+    },
+    {
+     "code": "I20.9",
+     "desc": "Angina pectoris, unspecified"
+    },
+    {
+     "code": "I25.0",
+     "desc": "Atherosclerotic cardiovascular disease, so described"
+    },
+    {
+     "code": "I25.1",
+     "desc": "Atherosclerotic heart disease"
+    },
+    {
+     "code": "I25.2",
+     "desc": "Old myocardial infarction"
+    },
+    {
+     "code": "I25.3",
+     "desc": "Aneurysm of heart"
+    },
+    {
+     "code": "I25.4",
+     "desc": "Coronary artery aneurysm"
+    },
+    {
+     "code": "I25.5",
+     "desc": "Ischaemic cardiomyopathy"
+    },
+    {
+     "code": "I25.6",
+     "desc": "Silent myocardial ischaemia"
+    },
+    {
+     "code": "I25.8",
+     "desc": "Other forms of chronic ischaemic heart disease"
+    },
+    {
+     "code": "I25.9",
+     "desc": "Chronic ischaemic heart disease, unspecified"
+    },
+    {
+     "code": "I48.0",
+     "desc": "Paroxysmal atrial fibrillation"
+    },
+    {
+     "code": "I48.1",
+     "desc": "Persistent atrial fibrillation"
+    },
+    {
+     "code": "I48.2",
+     "desc": "Chronic atrial fibrillation"
+    },
+    {
+     "code": "I48.3",
+     "desc": "Typical (Type I) atrial flutter"
+    },
+    {
+     "code": "I48.4",
+     "desc": "Atypical (Type II) atrial flutter"
+    },
+    {
+     "code": "I48.9",
+     "desc": "Atrial fibrillation and atrial flutter, unspecified"
+    },
+    {
+     "code": "I50.0",
+     "desc": "Congestive heart failure"
+    },
+    {
+     "code": "I50.1",
+     "desc": "Left ventricular failure"
+    },
+    {
+     "code": "I50.9",
+     "desc": "Heart failure, unspecified"
+    },
+    {
+     "code": "R07.0",
+     "desc": "Pain in throat"
+    },
+    {
+     "code": "R07.1",
+     "desc": "Chest pain on breathing"
+    },
+    {
+     "code": "R07.2",
+     "desc": "Precordial pain"
+    },
+    {
+     "code": "R07.3",
+     "desc": "Other chest pain"
+    },
+    {
+     "code": "R07.4",
+     "desc": "Chest pain, unspecified"
+    }
+   ]
+  },
+  {
+   "id": "breast",
+   "ar": "الثدي",
+   "en": "Breast",
+   "prefixes": [
+    "N63",
+    "C50",
+    "N60",
+    "N61"
+   ],
+   "codes": [
+    {
+     "code": "C50",
+     "desc": "Malignant neoplasm of breast"
+    },
+    {
+     "code": "N60",
+     "desc": "Benign mammary dysplasia"
+    },
+    {
+     "code": "N61",
+     "desc": "Inflammatory disorders of breast"
+    },
+    {
+     "code": "N63",
+     "desc": "Unspecified lump in breast"
+    },
+    {
+     "code": "C50.0",
+     "desc": "Malignant neoplasm of breast, nipple and areola"
+    },
+    {
+     "code": "C50.1",
+     "desc": "Malignant neoplasm of central portion of breast"
+    },
+    {
+     "code": "C50.2",
+     "desc": "Malignant neoplasm of upper-inner quadrant of breast"
+    },
+    {
+     "code": "C50.3",
+     "desc": "Malignant neoplasm of lower-inner quadrant of breast"
+    },
+    {
+     "code": "C50.4",
+     "desc": "Malignant neoplasm of upper-outer quadrant of breast"
+    },
+    {
+     "code": "C50.5",
+     "desc": "Malignant neoplasm of lower-outer quadrant of breast"
+    },
+    {
+     "code": "C50.6",
+     "desc": "Malignant neoplasm of axillary tail of breast"
+    },
+    {
+     "code": "C50.8",
+     "desc": "Malignant neoplasm of overlapping lesion of breast"
+    },
+    {
+     "code": "C50.9",
+     "desc": "Malignant neoplasm of breast, unspecified"
+    },
+    {
+     "code": "N60.0",
+     "desc": "Solitary cyst of breast"
+    },
+    {
+     "code": "N60.1",
+     "desc": "Diffuse cystic mastopathy"
+    },
+    {
+     "code": "N60.2",
+     "desc": "Fibroadenosis of breast"
+    },
+    {
+     "code": "N60.3",
+     "desc": "Fibrosclerosis of breast"
+    },
+    {
+     "code": "N60.4",
+     "desc": "Mammary duct ectasia"
+    },
+    {
+     "code": "N60.8",
+     "desc": "Other benign mammary dysplasias"
+    },
+    {
+     "code": "N60.9",
+     "desc": "Benign mammary dysplasia, unspecified"
+    }
+   ]
+  },
+  {
+   "id": "upper_abdomen",
+   "ar": "أعلى البطن",
+   "en": "Upper abdomen",
+   "prefixes": [
+    "K29",
+    "K21",
+    "K59",
+    "K31",
+    "R10"
+   ],
+   "codes": [
+    {
+     "code": "K21",
+     "desc": "Gastro-oesophageal reflux disease"
+    },
+    {
+     "code": "K29",
+     "desc": "Gastritis and duodenitis"
+    },
+    {
+     "code": "K31",
+     "desc": "Other diseases of stomach and duodenum"
+    },
+    {
+     "code": "K59",
+     "desc": "Other functional intestinal disorders"
+    },
+    {
+     "code": "R10",
+     "desc": "Abdominal and pelvic pain"
+    },
+    {
+     "code": "K21.0",
+     "desc": "Gastro-oesophageal reflux disease with oesophagitis"
+    },
+    {
+     "code": "K21.9",
+     "desc": "Gastro-oesophageal reflux disease without oesophagitis"
+    },
+    {
+     "code": "K29.0",
+     "desc": "Acute haemorrhagic gastritis"
+    },
+    {
+     "code": "K29.1",
+     "desc": "Other acute gastritis"
+    },
+    {
+     "code": "K29.2",
+     "desc": "Alcoholic gastritis"
+    },
+    {
+     "code": "K29.3",
+     "desc": "Chronic superficial gastritis"
+    },
+    {
+     "code": "K29.4",
+     "desc": "Chronic atrophic gastritis"
+    },
+    {
+     "code": "K29.5",
+     "desc": "Chronic gastritis, unspecified"
+    },
+    {
+     "code": "K29.6",
+     "desc": "Other gastritis"
+    },
+    {
+     "code": "K29.7",
+     "desc": "Gastritis, unspecified"
+    },
+    {
+     "code": "K29.8",
+     "desc": "Duodenitis"
+    },
+    {
+     "code": "K29.9",
+     "desc": "Gastroduodenitis, unspecified"
+    },
+    {
+     "code": "K31.0",
+     "desc": "Acute dilatation of stomach"
+    },
+    {
+     "code": "K31.1",
+     "desc": "Adult hypertrophic pyloric stenosis"
+    },
+    {
+     "code": "K31.2",
+     "desc": "Hourglass stricture and stenosis of stomach"
+    },
+    {
+     "code": "K31.3",
+     "desc": "Pylorospasm, not elsewhere classified"
+    },
+    {
+     "code": "K31.4",
+     "desc": "Gastric diverticulum"
+    },
+    {
+     "code": "K31.5",
+     "desc": "Obstruction of duodenum"
+    },
+    {
+     "code": "K31.6",
+     "desc": "Fistula of stomach and duodenum"
+    },
+    {
+     "code": "K31.7",
+     "desc": "Polyp of stomach and duodenum"
+    },
+    {
+     "code": "K31.8",
+     "desc": "Other specified diseases of stomach and duodenum"
+    },
+    {
+     "code": "K31.9",
+     "desc": "Disease of stomach and duodenum, unspecified"
+    },
+    {
+     "code": "K59.0",
+     "desc": "Constipation"
+    },
+    {
+     "code": "K59.1",
+     "desc": "Functional diarrhoea"
+    },
+    {
+     "code": "K59.2",
+     "desc": "Neurogenic bowel, not elsewhere classified"
+    },
+    {
+     "code": "K59.3",
+     "desc": "Megacolon, not elsewhere classified"
+    },
+    {
+     "code": "K59.4",
+     "desc": "Anal spasm"
+    },
+    {
+     "code": "K59.8",
+     "desc": "Other specified functional disorders of intestine"
+    },
+    {
+     "code": "K59.9",
+     "desc": "Functional intestinal disorder, unspecified"
+    },
+    {
+     "code": "R10.0",
+     "desc": "Acute abdomen"
+    },
+    {
+     "code": "R10.1",
+     "desc": "Pain localized to upper abdomen"
+    },
+    {
+     "code": "R10.2",
+     "desc": "Pelvic and perineal pain"
+    },
+    {
+     "code": "R10.3",
+     "desc": "Pain localized to other parts of lower abdomen"
+    },
+    {
+     "code": "R10.4",
+     "desc": "Other and unspecified abdominal pain"
+    }
+   ]
+  },
+  {
+   "id": "lower_abdomen",
+   "ar": "أسفل البطن والأمعاء",
+   "en": "Lower abdomen and bowel",
+   "prefixes": [
+    "K35",
+    "K57",
+    "K51",
+    "K50",
+    "K58"
+   ],
+   "codes": [
+    {
+     "code": "K35",
+     "desc": "Acute appendicitis"
+    },
+    {
+     "code": "K50",
+     "desc": "Crohn's disease [regional enteritis]"
+    },
+    {
+     "code": "K51",
+     "desc": "Ulcerative colitis"
+    },
+    {
+     "code": "K57",
+     "desc": "Diverticular disease of intestine"
+    },
+    {
+     "code": "K58",
+     "desc": "Irritable bowel syndrome"
+    },
+    {
+     "code": "K35.2",
+     "desc": "Acute appendicitis with generalized peritonitis"
+    },
+    {
+     "code": "K35.3",
+     "desc": "Acute appendicitis with localized peritonitis"
+    },
+    {
+     "code": "K35.8",
+     "desc": "Acute appendicitis, other and unspecified"
+    },
+    {
+     "code": "K50.0",
+     "desc": "Crohn's disease of small intestine"
+    },
+    {
+     "code": "K50.1",
+     "desc": "Crohn's disease of large intestine"
+    },
+    {
+     "code": "K50.8",
+     "desc": "Other Crohn's disease"
+    },
+    {
+     "code": "K50.9",
+     "desc": "Crohn's disease, unspecified"
+    },
+    {
+     "code": "K51.0",
+     "desc": "Ulcerative (chronic) enterocolitis"
+    },
+    {
+     "code": "K51.2",
+     "desc": "Ulcerative (chronic) proctitis"
+    },
+    {
+     "code": "K51.3",
+     "desc": "Ulcerative (chronic) rectosigmoiditis"
+    },
+    {
+     "code": "K51.4",
+     "desc": "Pseudopolyposis of colon"
+    },
+    {
+     "code": "K51.5",
+     "desc": "Mucosal proctocolitis"
+    },
+    {
+     "code": "K51.8",
+     "desc": "Other ulcerative colitis"
+    },
+    {
+     "code": "K51.9",
+     "desc": "Ulcerative colitis, unspecified"
+    },
+    {
+     "code": "K57.0",
+     "desc": "Diverticular disease of small intestine with perforation and abscess"
+    },
+    {
+     "code": "K57.1",
+     "desc": "Diverticular disease of small intestine without perforation or abscess"
+    },
+    {
+     "code": "K57.2",
+     "desc": "Diverticular disease of large intestine with perforation and abscess"
+    },
+    {
+     "code": "K57.3",
+     "desc": "Diverticular disease of large intestine without perforation or abscess"
+    },
+    {
+     "code": "K57.4",
+     "desc": "Diverticular disease of both small and large intestine with perforation and abscess"
+    },
+    {
+     "code": "K57.5",
+     "desc": "Diverticular disease of both small and large intestine without perforation or abscess"
+    },
+    {
+     "code": "K57.8",
+     "desc": "Diverticular disease of intestine, part unspecified, with perforation and abscess"
+    },
+    {
+     "code": "K57.9",
+     "desc": "Diverticular disease of intestine, part unspecified, without perforation or abscess"
+    },
+    {
+     "code": "K58.0",
+     "desc": "Irritable bowel syndrome with diarrhoea"
+    },
+    {
+     "code": "K58.9",
+     "desc": "Irritable bowel syndrome without diarrhoea"
+    }
+   ]
+  },
+  {
+   "id": "liver",
+   "ar": "الكبد والمرارة",
+   "en": "Liver and biliary",
+   "prefixes": [
+    "K80",
+    "K76",
+    "K74",
+    "K85",
+    "K82"
+   ],
+   "codes": [
+    {
+     "code": "K74",
+     "desc": "Fibrosis and cirrhosis of liver"
+    },
+    {
+     "code": "K76",
+     "desc": "Other diseases of liver"
+    },
+    {
+     "code": "K80",
+     "desc": "Cholelithiasis"
+    },
+    {
+     "code": "K82",
+     "desc": "Other diseases of gallbladder"
+    },
+    {
+     "code": "K85",
+     "desc": "Acute pancreatitis"
+    },
+    {
+     "code": "K74.0",
+     "desc": "Hepatic fibrosis"
+    },
+    {
+     "code": "K74.1",
+     "desc": "Hepatic sclerosis"
+    },
+    {
+     "code": "K74.2",
+     "desc": "Hepatic fibrosis with hepatic sclerosis"
+    },
+    {
+     "code": "K74.3",
+     "desc": "Primary biliary cirrhosis"
+    },
+    {
+     "code": "K74.4",
+     "desc": "Secondary biliary cirrhosis"
+    },
+    {
+     "code": "K74.5",
+     "desc": "Biliary cirrhosis, unspecified"
+    },
+    {
+     "code": "K74.6",
+     "desc": "Other and unspecified cirrhosis of liver"
+    },
+    {
+     "code": "K76.0",
+     "desc": "Fatty (change of) liver, not elsewhere classified"
+    },
+    {
+     "code": "K76.1",
+     "desc": "Chronic passive congestion of liver"
+    },
+    {
+     "code": "K76.2",
+     "desc": "Central haemorrhagic necrosis of liver"
+    },
+    {
+     "code": "K76.3",
+     "desc": "Infarction of liver"
+    },
+    {
+     "code": "K76.4",
+     "desc": "Peliosis hepatis"
+    },
+    {
+     "code": "K76.5",
+     "desc": "Hepatic veno-occlusive disease"
+    },
+    {
+     "code": "K76.6",
+     "desc": "Portal hypertension"
+    },
+    {
+     "code": "K76.7",
+     "desc": "Hepatorenal syndrome"
+    },
+    {
+     "code": "K76.8",
+     "desc": "Other specified diseases of liver"
+    },
+    {
+     "code": "K76.9",
+     "desc": "Liver disease, unspecified"
+    },
+    {
+     "code": "K80.0",
+     "desc": "Calculus of gallbladder with acute cholecystitis"
+    },
+    {
+     "code": "K80.1",
+     "desc": "Calculus of gallbladder with other cholecystitis"
+    },
+    {
+     "code": "K80.2",
+     "desc": "Calculus of gallbladder without cholecystitis"
+    },
+    {
+     "code": "K80.3",
+     "desc": "Calculus of bile duct with cholangitis"
+    },
+    {
+     "code": "K80.4",
+     "desc": "Calculus of bile duct with cholecystitis"
+    },
+    {
+     "code": "K80.5",
+     "desc": "Calculus of bile duct without cholangitis or cholecystitis"
+    },
+    {
+     "code": "K80.8",
+     "desc": "Other cholelithiasis"
+    },
+    {
+     "code": "K82.0",
+     "desc": "Obstruction of gallbladder"
+    },
+    {
+     "code": "K82.1",
+     "desc": "Hydrops of gallbladder"
+    },
+    {
+     "code": "K82.2",
+     "desc": "Perforation of gallbladder"
+    },
+    {
+     "code": "K82.3",
+     "desc": "Fistula of gallbladder"
+    },
+    {
+     "code": "K82.4",
+     "desc": "Cholesterolosis of gallbladder"
+    },
+    {
+     "code": "K82.8",
+     "desc": "Other specified diseases of gallbladder"
+    },
+    {
+     "code": "K82.9",
+     "desc": "Disease of gallbladder, unspecified"
+    },
+    {
+     "code": "K85.0",
+     "desc": "Idiopathic acute pancreatitis"
+    },
+    {
+     "code": "K85.1",
+     "desc": "Biliary acute pancreatitis"
+    },
+    {
+     "code": "K85.2",
+     "desc": "Alcohol-induced acute pancreatitis"
+    },
+    {
+     "code": "K85.3",
+     "desc": "Drug-induced acute pancreatitis"
+    },
+    {
+     "code": "K85.8",
+     "desc": "Other acute pancreatitis"
+    },
+    {
+     "code": "K85.9",
+     "desc": "Acute pancreatitis, unspecified"
+    }
+   ]
+  },
+  {
+   "id": "urinary",
+   "ar": "الكلى والمسالك",
+   "en": "Kidney and urinary",
+   "prefixes": [
+    "N39",
+    "N20",
+    "N18",
+    "N30",
+    "N13"
+   ],
+   "codes": [
+    {
+     "code": "N13",
+     "desc": "Obstructive and reflux uropathy"
+    },
+    {
+     "code": "N18",
+     "desc": "Chronic renal failure"
+    },
+    {
+     "code": "N20",
+     "desc": "Calculus of kidney and ureter"
+    },
+    {
+     "code": "N30",
+     "desc": "Cystitis"
+    },
+    {
+     "code": "N39",
+     "desc": "Other disorders of urinary system"
+    },
+    {
+     "code": "N13.0",
+     "desc": "Hydronephrosis with ureteropelvic junction obstruction"
+    },
+    {
+     "code": "N13.1",
+     "desc": "Hydronephrosis with ureteral stricture, not elsewhere classified"
+    },
+    {
+     "code": "N13.2",
+     "desc": "Hydronephrosis with renal and ureteral calculous obstruction"
+    },
+    {
+     "code": "N13.3",
+     "desc": "Other and unspecified hydronephrosis"
+    },
+    {
+     "code": "N13.4",
+     "desc": "Hydroureter"
+    },
+    {
+     "code": "N13.5",
+     "desc": "Kinking and stricture of ureter without hydronephrosis"
+    },
+    {
+     "code": "N13.6",
+     "desc": "Pyonephrosis"
+    },
+    {
+     "code": "N13.7",
+     "desc": "Vesicoureteral-reflux-associated uropathy"
+    },
+    {
+     "code": "N13.8",
+     "desc": "Other obstructive and reflux uropathy"
+    },
+    {
+     "code": "N13.9",
+     "desc": "Obstructive and reflux uropathy, unspecified"
+    },
+    {
+     "code": "N18.1",
+     "desc": "Chronic kidney disease, stage 1"
+    },
+    {
+     "code": "N18.2",
+     "desc": "Chronic kidney disease, stage 2"
+    },
+    {
+     "code": "N18.3",
+     "desc": "Chronic kidney disease, stage 3"
+    },
+    {
+     "code": "N18.4",
+     "desc": "Chronic kidney disease, stage 4"
+    },
+    {
+     "code": "N18.5",
+     "desc": "Chronic kidney disease, stage 5"
+    },
+    {
+     "code": "N18.9",
+     "desc": "Chronic renal failure, unspecified"
+    },
+    {
+     "code": "N20.0",
+     "desc": "Calculus of kidney"
+    },
+    {
+     "code": "N20.1",
+     "desc": "Calculus of ureter"
+    },
+    {
+     "code": "N20.2",
+     "desc": "Calculus of kidney with calculus of ureter"
+    },
+    {
+     "code": "N20.9",
+     "desc": "Urinary calculus, unspecified"
+    },
+    {
+     "code": "N30.0",
+     "desc": "Acute cystitis"
+    },
+    {
+     "code": "N30.1",
+     "desc": "Interstitial cystitis (chronic)"
+    },
+    {
+     "code": "N30.2",
+     "desc": "Other chronic cystitis"
+    },
+    {
+     "code": "N30.3",
+     "desc": "Trigonitis"
+    },
+    {
+     "code": "N30.4",
+     "desc": "Irradiation cystitis"
+    },
+    {
+     "code": "N30.8",
+     "desc": "Other cystitis"
+    },
+    {
+     "code": "N30.9",
+     "desc": "Cystitis, unspecified"
+    },
+    {
+     "code": "N39.0",
+     "desc": "Urinary tract infection, site not specified"
+    },
+    {
+     "code": "N39.1",
+     "desc": "Persistent proteinuria, unspecified"
+    },
+    {
+     "code": "N39.2",
+     "desc": "Orthostatic proteinuria, unspecified"
+    },
+    {
+     "code": "N39.3",
+     "desc": "Stress incontinence"
+    },
+    {
+     "code": "N39.4",
+     "desc": "Other specified urinary incontinence"
+    },
+    {
+     "code": "N39.8",
+     "desc": "Other specified disorders of urinary system"
+    },
+    {
+     "code": "N39.9",
+     "desc": "Disorder of urinary system, unspecified"
+    }
+   ]
+  },
+  {
+   "id": "pelvis",
+   "ar": "الحوض والأعضاء التناسلية",
+   "en": "Pelvis and genital",
+   "prefixes": [
+    "N40",
+    "N83",
+    "N80",
+    "N92",
+    "N41"
+   ],
+   "codes": [
+    {
+     "code": "N40",
+     "desc": "Hyperplasia of prostate"
+    },
+    {
+     "code": "N41",
+     "desc": "Inflammatory diseases of prostate"
+    },
+    {
+     "code": "N80",
+     "desc": "Endometriosis"
+    },
+    {
+     "code": "N83",
+     "desc": "Noninflammatory disorders of ovary, fallopian tube and broad ligament"
+    },
+    {
+     "code": "N92",
+     "desc": "Excessive, frequent and irregular menstruation"
+    },
+    {
+     "code": "N41.0",
+     "desc": "Acute prostatitis"
+    },
+    {
+     "code": "N41.1",
+     "desc": "Chronic prostatitis"
+    },
+    {
+     "code": "N41.2",
+     "desc": "Abscess of prostate"
+    },
+    {
+     "code": "N41.3",
+     "desc": "Prostatocystitis"
+    },
+    {
+     "code": "N41.8",
+     "desc": "Other inflammatory diseases of prostate"
+    },
+    {
+     "code": "N41.9",
+     "desc": "Inflammatory disease of prostate, unspecified"
+    },
+    {
+     "code": "N80.0",
+     "desc": "Endometriosis of uterus"
+    },
+    {
+     "code": "N80.1",
+     "desc": "Endometriosis of ovary"
+    },
+    {
+     "code": "N80.2",
+     "desc": "Endometriosis of fallopian tube"
+    },
+    {
+     "code": "N80.3",
+     "desc": "Endometriosis of pelvic peritoneum"
+    },
+    {
+     "code": "N80.4",
+     "desc": "Endometriosis of rectovaginal septum and vagina"
+    },
+    {
+     "code": "N80.5",
+     "desc": "Endometriosis of intestine"
+    },
+    {
+     "code": "N80.6",
+     "desc": "Endometriosis in cutaneous scar"
+    },
+    {
+     "code": "N80.8",
+     "desc": "Other endometriosis"
+    },
+    {
+     "code": "N80.9",
+     "desc": "Endometriosis, unspecified"
+    },
+    {
+     "code": "N83.0",
+     "desc": "Follicular cyst of ovary"
+    },
+    {
+     "code": "N83.1",
+     "desc": "Corpus luteum cyst"
+    },
+    {
+     "code": "N83.2",
+     "desc": "Other and unspecified ovarian cysts"
+    },
+    {
+     "code": "N83.3",
+     "desc": "Acquired atrophy of ovary and fallopian tube"
+    },
+    {
+     "code": "N83.4",
+     "desc": "Prolapse and hernia of ovary and fallopian tube"
+    },
+    {
+     "code": "N83.5",
+     "desc": "Torsion of ovary, ovarian pedicle and fallopian tube"
+    },
+    {
+     "code": "N83.6",
+     "desc": "Haematosalpinx"
+    },
+    {
+     "code": "N83.7",
+     "desc": "Haematoma of broad ligament"
+    },
+    {
+     "code": "N83.8",
+     "desc": "Other noninflammatory disorders of ovary, fallopian tube and broad ligament"
+    },
+    {
+     "code": "N83.9",
+     "desc": "Noninflammatory disorder of ovary, fallopian tube and broad ligament, unspecified"
+    },
+    {
+     "code": "N92.0",
+     "desc": "Excessive and frequent menstruation with regular cycle"
+    },
+    {
+     "code": "N92.1",
+     "desc": "Excessive and frequent menstruation with irregular cycle"
+    },
+    {
+     "code": "N92.2",
+     "desc": "Excessive menstruation at puberty"
+    },
+    {
+     "code": "N92.3",
+     "desc": "Ovulation bleeding"
+    },
+    {
+     "code": "N92.4",
+     "desc": "Excessive bleeding in the premenopausal period"
+    },
+    {
+     "code": "N92.5",
+     "desc": "Other specified irregular menstruation"
+    },
+    {
+     "code": "N92.6",
+     "desc": "Irregular menstruation, unspecified"
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "ar": "الظهر والعمود الفقري",
+   "en": "Back and spine",
+   "prefixes": [
+    "M54",
+    "M51",
+    "M48",
+    "M43",
+    "M47"
+   ],
+   "codes": [
+    {
+     "code": "M43",
+     "desc": "Other deforming dorsopathies"
+    },
+    {
+     "code": "M47",
+     "desc": "Spondylosis"
+    },
+    {
+     "code": "M48",
+     "desc": "Other spondylopathies"
+    },
+    {
+     "code": "M51",
+     "desc": "Other intervertebral disc disorders"
+    },
+    {
+     "code": "M54",
+     "desc": "Dorsalgia"
+    },
+    {
+     "code": "M43.0",
+     "desc": "Spondylolysis"
+    },
+    {
+     "code": "M43.1",
+     "desc": "Spondylolisthesis"
+    },
+    {
+     "code": "M43.2",
+     "desc": "Other fusion of spine"
+    },
+    {
+     "code": "M43.3",
+     "desc": "Recurrent atlantoaxial subluxation with myelopathy"
+    },
+    {
+     "code": "M43.4",
+     "desc": "Other recurrent atlantoaxial subluxation"
+    },
+    {
+     "code": "M43.5",
+     "desc": "Other recurrent vertebral subluxation"
+    },
+    {
+     "code": "M43.6",
+     "desc": "Torticollis"
+    },
+    {
+     "code": "M43.8",
+     "desc": "Other specified deforming dorsopathies"
+    },
+    {
+     "code": "M43.9",
+     "desc": "Deforming dorsopathy, unspecified"
+    },
+    {
+     "code": "M47.0",
+     "desc": "Anterior spinal and vertebral artery compression syndromes (G99.2*)"
+    },
+    {
+     "code": "M47.1",
+     "desc": "Other spondylosis with myelopathy"
+    },
+    {
+     "code": "M47.2",
+     "desc": "Other spondylosis with radiculopathy"
+    },
+    {
+     "code": "M47.8",
+     "desc": "Other spondylosis"
+    },
+    {
+     "code": "M47.9",
+     "desc": "Spondylosis, unspecified"
+    },
+    {
+     "code": "M48.0",
+     "desc": "Spinal stenosis"
+    },
+    {
+     "code": "M48.1",
+     "desc": "Ankylosing hyperostosis [Forestier]"
+    },
+    {
+     "code": "M48.2",
+     "desc": "Kissing spine"
+    },
+    {
+     "code": "M48.3",
+     "desc": "Traumatic spondylopathy"
+    },
+    {
+     "code": "M48.4",
+     "desc": "Fatigue fracture of vertebra"
+    },
+    {
+     "code": "M48.5",
+     "desc": "Collapsed vertebra, not elsewhere classified"
+    },
+    {
+     "code": "M48.8",
+     "desc": "Other specified spondylopathies"
+    },
+    {
+     "code": "M48.9",
+     "desc": "Spondylopathy, unspecified"
+    },
+    {
+     "code": "M51.0",
+     "desc": "Lumbar and other intervertebral disc disorders with myelopathy (G99.2*)"
+    },
+    {
+     "code": "M51.1",
+     "desc": "Lumbar and other intervertebral disc disorders with radiculopathy"
+    },
+    {
+     "code": "M51.2",
+     "desc": "Other specified intervertebral disc displacement"
+    },
+    {
+     "code": "M51.3",
+     "desc": "Other specified intervertebral disc degeneration"
+    },
+    {
+     "code": "M51.4",
+     "desc": "Schmorl's nodes"
+    },
+    {
+     "code": "M51.8",
+     "desc": "Other specified intervertebral disc disorders"
+    },
+    {
+     "code": "M51.9",
+     "desc": "Intervertebral disc disorder, unspecified"
+    },
+    {
+     "code": "M54.0",
+     "desc": "Panniculitis affecting regions of neck and back"
+    },
+    {
+     "code": "M54.1",
+     "desc": "Radiculopathy"
+    },
+    {
+     "code": "M54.2",
+     "desc": "Cervicalgia"
+    },
+    {
+     "code": "M54.3",
+     "desc": "Sciatica"
+    },
+    {
+     "code": "M54.4",
+     "desc": "Lumbago with sciatica"
+    },
+    {
+     "code": "M54.5",
+     "desc": "Low back pain"
+    },
+    {
+     "code": "M54.6",
+     "desc": "Pain in thoracic spine"
+    },
+    {
+     "code": "M54.8",
+     "desc": "Other dorsalgia"
+    },
+    {
+     "code": "M54.9",
+     "desc": "Dorsalgia, unspecified"
+    }
+   ]
+  },
+  {
+   "id": "upper_limb",
+   "ar": "الطرف العلوي",
+   "en": "Upper limb",
+   "prefixes": [
+    "M75",
+    "M77",
+    "S52",
+    "M65",
+    "G56"
+   ],
+   "codes": [
+    {
+     "code": "G56",
+     "desc": "Mononeuropathies of upper limb"
+    },
+    {
+     "code": "M65",
+     "desc": "Synovitis and tenosynovitis"
+    },
+    {
+     "code": "M75",
+     "desc": "Shoulder lesions"
+    },
+    {
+     "code": "M77",
+     "desc": "Other enthesopathies"
+    },
+    {
+     "code": "S52",
+     "desc": "Fracture of forearm"
+    },
+    {
+     "code": "G56.0",
+     "desc": "Carpal tunnel syndrome"
+    },
+    {
+     "code": "G56.1",
+     "desc": "Other lesions of median nerve"
+    },
+    {
+     "code": "G56.2",
+     "desc": "Lesion of ulnar nerve"
+    },
+    {
+     "code": "G56.3",
+     "desc": "Lesion of radial nerve"
+    },
+    {
+     "code": "G56.4",
+     "desc": "Causalgia"
+    },
+    {
+     "code": "G56.8",
+     "desc": "Other mononeuropathies of upper limb"
+    },
+    {
+     "code": "G56.9",
+     "desc": "Mononeuropathy of upper limb, unspecified"
+    },
+    {
+     "code": "M65.0",
+     "desc": "Abscess of tendon sheath"
+    },
+    {
+     "code": "M65.1",
+     "desc": "Other infective (teno)synovitis"
+    },
+    {
+     "code": "M65.2",
+     "desc": "Calcific tendinitis"
+    },
+    {
+     "code": "M65.3",
+     "desc": "Trigger finger"
+    },
+    {
+     "code": "M65.4",
+     "desc": "Radial styloid tenosynovitis [de Quervain]"
+    },
+    {
+     "code": "M65.8",
+     "desc": "Other synovitis and tenosynovitis"
+    },
+    {
+     "code": "M65.9",
+     "desc": "Synovitis and tenosynovitis, unspecified"
+    },
+    {
+     "code": "M75.0",
+     "desc": "Adhesive capsulitis of shoulder"
+    },
+    {
+     "code": "M75.1",
+     "desc": "Rotator cuff syndrome"
+    },
+    {
+     "code": "M75.2",
+     "desc": "Bicipital tendinitis"
+    },
+    {
+     "code": "M75.3",
+     "desc": "Calcific tendinitis of shoulder"
+    },
+    {
+     "code": "M75.4",
+     "desc": "Impingement syndrome of shoulder"
+    },
+    {
+     "code": "M75.5",
+     "desc": "Bursitis of shoulder"
+    },
+    {
+     "code": "M75.8",
+     "desc": "Other shoulder lesions"
+    },
+    {
+     "code": "M75.9",
+     "desc": "Shoulder lesion, unspecified"
+    },
+    {
+     "code": "M77.0",
+     "desc": "Medial epicondylitis"
+    },
+    {
+     "code": "M77.1",
+     "desc": "Lateral epicondylitis"
+    },
+    {
+     "code": "M77.2",
+     "desc": "Periarthritis of wrist"
+    },
+    {
+     "code": "M77.3",
+     "desc": "Calcaneal spur"
+    },
+    {
+     "code": "M77.4",
+     "desc": "Metatarsalgia"
+    },
+    {
+     "code": "M77.5",
+     "desc": "Other enthesopathy of foot"
+    },
+    {
+     "code": "M77.8",
+     "desc": "Other enthesopathies, not elsewhere classified"
+    },
+    {
+     "code": "M77.9",
+     "desc": "Enthesopathy, unspecified"
+    },
+    {
+     "code": "S52.0",
+     "desc": "Fracture of upper end of ulna"
+    },
+    {
+     "code": "S52.1",
+     "desc": "Fracture of upper end of radius"
+    },
+    {
+     "code": "S52.2",
+     "desc": "Fracture of shaft of ulna"
+    },
+    {
+     "code": "S52.3",
+     "desc": "Fracture of shaft of radius"
+    },
+    {
+     "code": "S52.4",
+     "desc": "Fracture of the shafts of both ulna and radius"
+    },
+    {
+     "code": "S52.5",
+     "desc": "Fracture of the lower end of radius"
+    },
+    {
+     "code": "S52.6",
+     "desc": "Fracture of the lower end of both ulna and radius"
+    },
+    {
+     "code": "S52.7",
+     "desc": "Multiple fractures of forearm"
+    },
+    {
+     "code": "S52.8",
+     "desc": "Fracture of other parts of forearm"
+    },
+    {
+     "code": "S52.9",
+     "desc": "Fracture of forearm, part unspecified"
+    }
+   ]
+  },
+  {
+   "id": "lower_limb",
+   "ar": "الطرف السفلي",
+   "en": "Lower limb",
+   "prefixes": [
+    "M17",
+    "M79",
+    "S82",
+    "I83",
+    "M20"
+   ],
+   "codes": [
+    {
+     "code": "I83",
+     "desc": "Varicose veins of lower extremities"
+    },
+    {
+     "code": "M17",
+     "desc": "Gonarthrosis [arthrosis of knee]"
+    },
+    {
+     "code": "M20",
+     "desc": "Acquired deformities of fingers and toes"
+    },
+    {
+     "code": "M79",
+     "desc": "Other soft tissue disorders, not elsewhere classified"
+    },
+    {
+     "code": "S82",
+     "desc": "Fracture of lower leg, including ankle"
+    },
+    {
+     "code": "I83.0",
+     "desc": "Varicose veins of lower extremities with ulcer"
+    },
+    {
+     "code": "I83.1",
+     "desc": "Varicose veins of lower extremities with inflammation"
+    },
+    {
+     "code": "I83.2",
+     "desc": "Varicose veins of lower extremities with both ulcer and inflammation"
+    },
+    {
+     "code": "I83.9",
+     "desc": "Varicose veins of lower extremities without ulcer or inflammation"
+    },
+    {
+     "code": "M17.0",
+     "desc": "Primary gonarthrosis, bilateral"
+    },
+    {
+     "code": "M17.1",
+     "desc": "Other primary gonarthrosis"
+    },
+    {
+     "code": "M17.2",
+     "desc": "Post-traumatic gonarthrosis, bilateral"
+    },
+    {
+     "code": "M17.3",
+     "desc": "Other post-traumatic gonarthrosis"
+    },
+    {
+     "code": "M17.4",
+     "desc": "Other secondary gonarthrosis, bilateral"
+    },
+    {
+     "code": "M17.5",
+     "desc": "Other secondary gonarthrosis"
+    },
+    {
+     "code": "M17.9",
+     "desc": "Gonarthrosis, unspecified"
+    },
+    {
+     "code": "M20.0",
+     "desc": "Deformity of finger(s)"
+    },
+    {
+     "code": "M20.1",
+     "desc": "Hallux valgus (acquired)"
+    },
+    {
+     "code": "M20.2",
+     "desc": "Hallux rigidus"
+    },
+    {
+     "code": "M20.3",
+     "desc": "Other deformity of hallux (acquired)"
+    },
+    {
+     "code": "M20.4",
+     "desc": "Other hammer toe(s) (acquired)"
+    },
+    {
+     "code": "M20.5",
+     "desc": "Other deformities of toe(s) (acquired)"
+    },
+    {
+     "code": "M20.6",
+     "desc": "Acquired deformity of toe(s), unspecified"
+    },
+    {
+     "code": "M79.0",
+     "desc": "Rheumatism, unspecified"
+    },
+    {
+     "code": "M79.1",
+     "desc": "Myalgia"
+    },
+    {
+     "code": "M79.2",
+     "desc": "Neuralgia and neuritis, unspecified"
+    },
+    {
+     "code": "M79.3",
+     "desc": "Panniculitis, unspecified"
+    },
+    {
+     "code": "M79.4",
+     "desc": "Hypertrophy of (infrapatellar) fat pad"
+    },
+    {
+     "code": "M79.5",
+     "desc": "Residual foreign body in soft tissue"
+    },
+    {
+     "code": "M79.6",
+     "desc": "Pain in limb"
+    },
+    {
+     "code": "M79.7",
+     "desc": "Fibromyalgia"
+    },
+    {
+     "code": "M79.8",
+     "desc": "Other specified soft tissue disorders"
+    },
+    {
+     "code": "M79.9",
+     "desc": "Soft tissue disorder, unspecified"
+    },
+    {
+     "code": "S82.0",
+     "desc": "Fracture of patella"
+    },
+    {
+     "code": "S82.1",
+     "desc": "Fracture of upper end of tibia"
+    },
+    {
+     "code": "S82.2",
+     "desc": "Fracture of the shaft of tibia"
+    },
+    {
+     "code": "S82.3",
+     "desc": "Fracture of lower end of tibia"
+    },
+    {
+     "code": "S82.4",
+     "desc": "Fracture of fibula alone"
+    },
+    {
+     "code": "S82.5",
+     "desc": "Fracture of medial malleolus"
+    },
+    {
+     "code": "S82.6",
+     "desc": "Fracture of lateral malleolus"
+    },
+    {
+     "code": "S82.7",
+     "desc": "Multiple fractures of lower leg"
+    },
+    {
+     "code": "S82.8",
+     "desc": "Fractures of other parts of lower leg"
+    },
+    {
+     "code": "S82.9",
+     "desc": "Fracture of lower leg, unspecified"
+    }
+   ]
+  },
+  {
+   "id": "skin",
+   "ar": "الجلد",
+   "en": "Skin",
+   "prefixes": [
+    "L40",
+    "L20",
+    "L03",
+    "B35",
+    "L30"
+   ],
+   "codes": [
+    {
+     "code": "B35",
+     "desc": "Dermatophytosis"
+    },
+    {
+     "code": "L03",
+     "desc": "Cellulitis"
+    },
+    {
+     "code": "L20",
+     "desc": "Atopic dermatitis"
+    },
+    {
+     "code": "L30",
+     "desc": "Other dermatitis"
+    },
+    {
+     "code": "L40",
+     "desc": "Psoriasis"
+    },
+    {
+     "code": "B35.0",
+     "desc": "Tinea barbae and tinea capitis"
+    },
+    {
+     "code": "B35.1",
+     "desc": "Tinea unguium"
+    },
+    {
+     "code": "B35.2",
+     "desc": "Tinea manuum"
+    },
+    {
+     "code": "B35.3",
+     "desc": "Tinea pedis"
+    },
+    {
+     "code": "B35.4",
+     "desc": "Tinea corporis"
+    },
+    {
+     "code": "B35.5",
+     "desc": "Tinea imbricata"
+    },
+    {
+     "code": "B35.6",
+     "desc": "Tinea cruris"
+    },
+    {
+     "code": "B35.8",
+     "desc": "Other dermatophytoses"
+    },
+    {
+     "code": "B35.9",
+     "desc": "Dermatophytosis, unspecified"
+    },
+    {
+     "code": "L03.0",
+     "desc": "Cellulitis of finger and toe"
+    },
+    {
+     "code": "L03.1",
+     "desc": "Cellulitis of other parts of limb"
+    },
+    {
+     "code": "L03.2",
+     "desc": "Cellulitis of face"
+    },
+    {
+     "code": "L03.3",
+     "desc": "Cellulitis of trunk"
+    },
+    {
+     "code": "L03.8",
+     "desc": "Cellulitis of other sites"
+    },
+    {
+     "code": "L03.9",
+     "desc": "Cellulitis, unspecified"
+    },
+    {
+     "code": "L20.0",
+     "desc": "Besnier's prurigo"
+    },
+    {
+     "code": "L20.8",
+     "desc": "Other atopic dermatitis"
+    },
+    {
+     "code": "L20.9",
+     "desc": "Atopic dermatitis, unspecified"
+    },
+    {
+     "code": "L30.0",
+     "desc": "Nummular dermatitis"
+    },
+    {
+     "code": "L30.1",
+     "desc": "Dyshidrosis [pompholyx]"
+    },
+    {
+     "code": "L30.2",
+     "desc": "Cutaneous autosensitization"
+    },
+    {
+     "code": "L30.3",
+     "desc": "Infective dermatitis"
+    },
+    {
+     "code": "L30.4",
+     "desc": "Erythema intertrigo"
+    },
+    {
+     "code": "L30.5",
+     "desc": "Pityriasis alba"
+    },
+    {
+     "code": "L30.8",
+     "desc": "Other specified dermatitis"
+    },
+    {
+     "code": "L30.9",
+     "desc": "Dermatitis, unspecified"
+    },
+    {
+     "code": "L40.0",
+     "desc": "Psoriasis vulgaris"
+    },
+    {
+     "code": "L40.1",
+     "desc": "Generalized pustular psoriasis"
+    },
+    {
+     "code": "L40.2",
+     "desc": "Acrodermatitis continua"
+    },
+    {
+     "code": "L40.3",
+     "desc": "Pustulosis palmaris et plantaris"
+    },
+    {
+     "code": "L40.4",
+     "desc": "Guttate psoriasis"
+    },
+    {
+     "code": "L40.5",
+     "desc": "Arthropathic psoriasis (M07.0 - M07.3*, M09.0*)"
+    },
+    {
+     "code": "L40.8",
+     "desc": "Other psoriasis"
+    },
+    {
+     "code": "L40.9",
+     "desc": "Psoriasis, unspecified"
+    }
+   ]
+  },
+  {
+   "id": "general",
+   "ar": "عام / أجهزة متعددة",
+   "en": "General and systemic",
+   "prefixes": [
+    "E11",
+    "E78",
+    "E03",
+    "D50",
+    "Z00",
+    "R53"
+   ],
+   "codes": [
+    {
+     "code": "D50",
+     "desc": "Iron deficiency anaemia"
+    },
+    {
+     "code": "E03",
+     "desc": "Other hypothyroidism"
+    },
+    {
+     "code": "E11",
+     "desc": "Type 2 diabetes mellitus"
+    },
+    {
+     "code": "E78",
+     "desc": "Disorders of lipoprotein metabolism and other lipidaemias"
+    },
+    {
+     "code": "R53",
+     "desc": "Malaise and fatigue"
+    },
+    {
+     "code": "Z00",
+     "desc": "General examination and investigation of persons without complaint or reported diagnosis"
+    },
+    {
+     "code": "D50.0",
+     "desc": "Iron deficiency anaemia secondary to blood loss (chronic)"
+    },
+    {
+     "code": "D50.1",
+     "desc": "Sideropenic dysphagia"
+    },
+    {
+     "code": "D50.8",
+     "desc": "Other iron deficiency anaemias"
+    },
+    {
+     "code": "D50.9",
+     "desc": "Iron deficiency anaemia, unspecified"
+    },
+    {
+     "code": "E03.0",
+     "desc": "Congenital hypothyroidism with diffuse goitre"
+    },
+    {
+     "code": "E03.1",
+     "desc": "Congenital hypothyroidism without goitre"
+    },
+    {
+     "code": "E03.2",
+     "desc": "Hypothyroidism due to medicaments and other exogenous substances"
+    },
+    {
+     "code": "E03.3",
+     "desc": "Postinfectious hypothyroidism"
+    },
+    {
+     "code": "E03.4",
+     "desc": "Atrophy of thyroid (acquired)"
+    },
+    {
+     "code": "E03.5",
+     "desc": "Myxoedema coma"
+    },
+    {
+     "code": "E03.8",
+     "desc": "Other specified hypothyroidism"
+    },
+    {
+     "code": "E03.9",
+     "desc": "Hypothyroidism, unspecified"
+    },
+    {
+     "code": "E11.0",
+     "desc": "Type 2 diabetes mellitus, with coma"
+    },
+    {
+     "code": "E11.1",
+     "desc": "Type 2 diabetes mellitus, with ketoacidosis"
+    },
+    {
+     "code": "E11.2",
+     "desc": "Type 2 diabetes mellitus, with renal complications"
+    },
+    {
+     "code": "E11.3",
+     "desc": "Type 2 diabetes mellitus, with ophthalmic complications"
+    },
+    {
+     "code": "E11.4",
+     "desc": "Type 2 diabetes mellitus, with neurological complications"
+    },
+    {
+     "code": "E11.5",
+     "desc": "Type 2 diabetes mellitus, with peripherl circulatory complications"
+    },
+    {
+     "code": "E11.6",
+     "desc": "Type 2 diabetes mellitus, with other specified complications"
+    },
+    {
+     "code": "E11.7",
+     "desc": "Type 2 diabetes mellitus, with multiple complications"
+    },
+    {
+     "code": "E11.8",
+     "desc": "Type 2 diabetes mellitus, with unspecified complications"
+    },
+    {
+     "code": "E11.9",
+     "desc": "Type 2 diabetes mellitus, without complications"
+    },
+    {
+     "code": "E78.0",
+     "desc": "Pure hypercholesterolaemia"
+    },
+    {
+     "code": "E78.1",
+     "desc": "Pure hyperglyceridaemia"
+    },
+    {
+     "code": "E78.2",
+     "desc": "Mixed hyperlipidaemia"
+    },
+    {
+     "code": "E78.3",
+     "desc": "Hyperchylomicronaemia"
+    },
+    {
+     "code": "E78.4",
+     "desc": "Other hyperlipidaemia"
+    },
+    {
+     "code": "E78.5",
+     "desc": "Hyperlipidaemia, unspecified"
+    },
+    {
+     "code": "E78.6",
+     "desc": "Lipoprotein deficiency"
+    },
+    {
+     "code": "E78.8",
+     "desc": "Other disorders of lipoprotein metabolism"
+    },
+    {
+     "code": "E78.9",
+     "desc": "Disorder of lipoprotein metabolism, unspecified"
+    },
+    {
+     "code": "Z00.0",
+     "desc": "General medical examination"
+    },
+    {
+     "code": "Z00.1",
+     "desc": "Routine child health examination"
+    },
+    {
+     "code": "Z00.2",
+     "desc": "Examination for period of rapid growth in childhood"
+    },
+    {
+     "code": "Z00.3",
+     "desc": "Examination for adolescent development state"
+    },
+    {
+     "code": "Z00.4",
+     "desc": "General psychiatric examination, not elsewhere classified"
+    },
+    {
+     "code": "Z00.5",
+     "desc": "Examination of potential donor of organ and tissue"
+    },
+    {
+     "code": "Z00.6",
+     "desc": "Examination for normal comparison and control in clinical research programme"
+    },
+    {
+     "code": "Z00.8",
+     "desc": "Other general examinations"
+    }
+   ]
+  }
+ ]
+}
