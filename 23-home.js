@@ -6,6 +6,7 @@
 import { el, esc, toast } from './6-core.js';
 import { loadDrugs, searchDrugs, drugCount, loadICD, searchICD, icdCount } from './10-search.js';
 import { loadTests, searchTests, testCount, isLab } from './16-tests.js';
+import { icon } from './25-icons.js';
 
 const RECENT_KEY = 'medlens:recent.v1';
 const FAV_KEY = 'medlens:favs.v1';
@@ -68,7 +69,7 @@ export function favsCard(type, openIn, title) {
 
 function favRow(f, openIn) {
   const row = el('div', { class: 'row-item', style: 'cursor:pointer' });
-  const main = el('div', { class: 'row-main' });
+  const main = el('div', { class: 'row-main', 'data-no-i18n': '1' });
   main.append(el('div', { class: 't', text: f.label }));
   if (f.sub) main.append(el('div', { class: 's', text: f.sub }));
   row.append(main);
@@ -82,28 +83,28 @@ export const SECTIONS = [
   {
     group: 'Read & search',
     items: [
-      { go: 'read', icon: '📄', title: 'Read a prescription', sub: 'Handwritten or printed — the app works out which' },
-      { go: 'labs', icon: '🧪', title: 'Read a lab report', sub: 'Photograph the results page' },
-      { go: 'img', icon: '🩻', title: 'Read an imaging report', sub: 'CT, MRI, ultrasound and X-ray reports' },
-      { go: 'search', icon: '🔎', title: 'Tests & imaging', sub: 'ICD-10-PCS names and LOINC lab tests' },
-      { go: 'icd', icon: '🔖', title: 'ICD-10 codes', sub: 'Arabic, Egyptian Arabic, English or a code' },
-      { go: 'body', icon: '🧍', title: 'Body map', sub: 'Tap a region, see its ICD-10-CM codes' },
+      { go: 'read', ico: 'doc', title: 'Read a prescription', sub: 'Handwritten or printed — the app works out which' },
+      { go: 'labs', ico: 'flask', title: 'Read a lab report', sub: 'Photograph the results page' },
+      { go: 'img', ico: 'scan', title: 'Read an imaging report', sub: 'CT, MRI, ultrasound and X-ray reports' },
+      { go: 'search', ico: 'search', title: 'Tests & imaging', sub: 'ICD-10-PCS names and LOINC lab tests' },
+      { go: 'icd', ico: 'tag', title: 'ICD-10 codes', sub: 'Arabic, Egyptian Arabic, English or a code' },
+      { go: 'body', ico: 'body', title: 'Body map', sub: 'Tap a region, see its ICD-10-CM codes' },
     ],
   },
   {
     group: 'Reference',
     items: [
-      { go: 'doses', icon: '💉', title: 'Dose check', sub: 'Paediatric and renal, with the working shown' },
-      { go: 'ranges', icon: '📊', title: 'Lab reference ranges', sub: 'Unit, age band and source on every row' },
-      { go: 'drugs', icon: '💊', title: 'Egyptian drug guide', sub: '27,617 products, approximate prices' },
+      { go: 'doses', ico: 'syringe', title: 'Dose check', sub: 'Paediatric and renal, with the working shown' },
+      { go: 'ranges', ico: 'chart', title: 'Lab reference ranges', sub: 'Unit, age band and source on every row' },
+      { go: 'drugs', ico: 'pill', title: 'Egyptian drug guide', sub: '27,617 products, approximate prices' },
     ],
   },
   {
     group: 'App',
     items: [
-      { go: 'settings', icon: '⚙️', title: 'Settings', sub: 'Model, key, sources and licences' },
-      { go: 'settings', focus: 'install', icon: '📲', title: 'Install the app', sub: 'Add it to your home screen' },
-      { go: 'settings', focus: 'about-app', icon: 'ℹ️', title: 'About & privacy', sub: 'What is sent where, and what is kept' },
+      { go: 'settings', ico: 'gear', title: 'Settings', sub: 'Model, key, sources and licences' },
+      { go: 'settings', focus: 'install', ico: 'install', title: 'Install the app', sub: 'Add it to your home screen' },
+      { go: 'settings', focus: 'about-app', ico: 'info', title: 'About & privacy', sub: 'What is sent where, and what is kept' },
     ],
   },
 ];
@@ -141,7 +142,7 @@ export function renderHome(host, ctx) {
     card.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:15px', text: 'Recent' }), el('span', { class: 'hint', text: 'Last ' + recents.length })));
     for (const r of recents) {
       const row = el('div', { class: 'row-item', style: 'cursor:pointer' });
-      const main = el('div', { class: 'row-main' });
+      const main = el('div', { class: 'row-main', 'data-no-i18n': '1' });
       main.append(el('div', { class: 't', text: r.label }));
       if (r.sub) main.append(el('div', { class: 's', text: r.sub }));
       row.append(main);
@@ -158,7 +159,7 @@ export function renderHome(host, ctx) {
     const grid = el('div', { class: 'hm-grid' });
     for (const s of g.items) {
       const b = el('button', { class: 'hm-card', type: 'button' });
-      b.append(el('span', { class: 'hm-ic', text: s.icon }));
+      b.append(el('span', { class: 'hm-ic', html: icon(s.ico) }));
       const txt = el('span', { style: 'min-width:0' });
       txt.append(el('div', { class: 'hm-t', text: s.title }));
       txt.append(el('div', { class: 'hm-s', text: s.sub }));
@@ -252,10 +253,10 @@ function ensureData(paintCounts, runSearch) {
 function resultRow(type, r, ctx) {
   const wrap = el('div', { class: 'hm-hit' });
   const row = el('div', { class: 'row-item', style: 'cursor:pointer' });
-  const main = el('div', { class: 'row-main' });
+  const main = el('div', { class: 'row-main', 'data-no-i18n': '1' });
   if (type === 'icd') {
-    main.append(el('div', { class: 't', text: (r.ar || r.title) + '  ' }));
-    main.append(el('div', { class: 's', text: r.code + ' · ' + r.title }));
+    main.append(el('div', { class: 't', text: r.ar || r.title }));
+    main.append(el('div', { class: 's', text: r.ar ? r.code + ' · ' + r.title : r.code }));
   } else if (type === 'drug') {
     main.append(el('div', { class: 't en', text: r.en }));
     const sub = [r.ar, r.ing].filter(Boolean).join(' · ');

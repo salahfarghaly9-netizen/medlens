@@ -11,6 +11,8 @@ import { loadDoses, doseMeta, doseRows, findDose, calculate } from './20-dose.js
 import { initRangesView, loadRanges } from './21-ranges.js';
 import { initBodyView, loadBody } from './22-body.js';
 import { renderHome, addRecent, favStar, favsCard } from './23-home.js';
+import { initPrefs, setLang, lang, setTheme, currentTheme, setSize, currentSize, translateDom } from './24-i18n.js';
+import { icon, fillIcons } from './25-icons.js';
 import { visualLines, wordsFromOcr } from './17-labs.js';
 
 const OCR = {
@@ -52,7 +54,7 @@ function showView(id) {
   if (id === 'ranges') initRanges();
   if (id === 'body') initBody();
   if (id === 'settings') renderSettings();
-  if (id === 'home') renderHome($('#view-home'), HOME_CTX);
+  if (id === 'home') { renderHome($('#view-home'), HOME_CTX); fillIcons($('#view-home')); }
 }
 
 function setView(name) {
@@ -847,7 +849,7 @@ function doIcd(q) {
   for (const r of rows) {
     const item = el('div', { class: 'row-item' });
     item.append(el('span', { class: 'code', text: r.code }));
-    const main = el('div', { class: 'row-main' });
+    const main = el('div', { class: 'row-main', 'data-no-i18n': '1' });
     main.append(el('div', { class: 't', text: r.ar || r.title }));
     if (r.ar) main.append(el('div', { class: 's en', text: r.title }));
     item.append(main);
@@ -939,7 +941,7 @@ function doDrugs(q) {
   card.append(el('div', { class: 'tiny', style: 'margin:0 0 8px', text: rows.length === 40 ? 'First 40 matches — keep typing to narrow it down' : rows.length + (rows.length === 1 ? ' match' : ' matches') }));
   for (const r of rows) {
     const item = el('div', { class: 'row-item' });
-    const main = el('div', { class: 'row-main' });
+    const main = el('div', { class: 'row-main', 'data-no-i18n': '1' });
     main.append(el('div', { class: 't en', text: r.en }));
     if (r.ar) main.append(el('div', { class: 's', dir: 'auto', style: 'text-align:left;unicode-bidi:isolate', text: r.ar }));
     if (r.ing) main.append(el('div', { class: 'tiny', text: r.ing }));
@@ -1131,7 +1133,7 @@ function renderTests(out, query, filter) {
   card.append(el('div', { class: 'tiny', style: 'margin:0 0 8px', text: (rows.length === 60 ? 'First 60 matches \u2014 keep typing to narrow it down' : rows.length + (rows.length === 1 ? ' match' : ' matches')) + (q ? '' : ' \u00b7 showing the first of the list') }));
   for (const r of rows) {
     const item = el('div', { class: 'row-item' });
-    const main = el('div', { class: 'row-main' });
+    const main = el('div', { class: 'row-main', 'data-no-i18n': '1' });
     main.append(el('div', { class: 't en', text: r.en }));
     const lab = /^LOINC/.test(r.source || '');
     const bits = [r.mod, r.body, (!lab && r.contrast !== 'None') ? r.contrast : ''].filter(Boolean).join(' \u00b7 ');
@@ -1193,18 +1195,63 @@ window.addEventListener('appinstalled', () => {
   if (document.querySelector('#view-settings')) renderSettings();
 });
 
+function clearAppCache() {
+  return (async () => {
+    try { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
+    try { for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+  })();
+}
+
+function settingsTitle(iconName, text) {
+  return el('div', { class: 'card-title' }, el('h2', { class: 'with-ico', html: `<span class="hi">${icon(iconName)}</span> ${esc(text)}` }));
+}
+
 function renderSettings() {
   const host = $('#view-settings');
   host.innerHTML = '';
-  host.append(installCard());
-  const card = el('div', { class: 'card' });
-  card.append(el('div', { class: 'card-title' }, el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.gear}</span> Settings` })));
+  host.append(el('div', { class: 'view-head' }, el('h2', { text: 'Settings' }), el('span', { class: 'hint', text: 'Language, display, key, data' })));
 
+  /* language */
+  const lc = el('div', { class: 'card' });
+  lc.append(settingsTitle('globe', 'Language'));
+  const seg = el('div', { class: 'seg2' });
+  for (const [code, label] of [['en', 'English'], ['ar', 'العربية']]) {
+    const b = el('button', { class: 'seg2-btn' + (lang() === code ? ' is-on' : ''), type: 'button', text: label });
+    b.addEventListener('click', () => {
+      if (lang() === code) return;
+      setLang(code);
+      setTimeout(() => location.reload(), 240);
+    });
+    seg.append(b);
+  }
+  lc.append(seg);
+  lc.append(el('div', { class: 'tiny', style: 'margin-top:8px', text: 'The whole interface switches. Drug names, ICD-10 titles and LOINC test names stay in the language their source publishes.' }));
+  host.append(lc);
+
+  /* display */
+  const dc = el('div', { class: 'card' });
+  dc.append(settingsTitle('type', 'Display'));
+  const sizeSeg = el('div', { class: 'seg2 small' });
+  for (const [v, l] of [['sm', 'Small'], ['md', 'Default'], ['lg', 'Large']]) {
+    const b = el('button', { class: 'seg2-btn' + (currentSize() === v ? ' is-on' : ''), type: 'button', text: l });
+    b.addEventListener('click', () => { setSize(v); renderSettings(); });
+    sizeSeg.append(b);
+  }
+  dc.append(el('div', { class: 'set-row' }, el('span', { class: 'set-k', text: 'Text size' }), sizeSeg));
+  const sw = el('button', { class: 'switch' + (currentTheme() === 'dark' ? ' is-on' : ''), type: 'button', role: 'switch', 'aria-checked': currentTheme() === 'dark' ? 'true' : 'false' }, el('span', { class: 'knob' }));
+  sw.addEventListener('click', () => { setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); renderSettings(); });
+  dc.append(el('div', { class: 'set-row' }, el('span', { class: 'set-k', text: 'Dark mode' }), sw));
+  dc.append(el('div', { class: 'tiny', text: 'Text size and dark mode apply to every section and are remembered on this device.' }));
+  host.append(dc);
+
+  /* AI reads */
+  const card = el('div', { class: 'card' });
+  card.append(settingsTitle('key', 'AI reads'));
   const f1 = el('div', { class: 'field' });
   f1.append(el('label', { text: 'Gemini API key (optional)' }));
   const input = el('input', { type: 'password', id: 'key-in', placeholder: 'AIza…', value: key.get(), autocomplete: 'off', spellcheck: 'false' });
   f1.append(input);
-  f1.append(el('div', { class: 'tiny', style: 'margin-top:6px', html: 'Optional: your own key instead of the app server. Stored on this device only.' }));
+  f1.append(el('div', { class: 'tiny', style: 'margin-top:6px', text: 'Optional: your own key instead of the app server. Stored on this device only.' }));
   card.append(f1);
 
   const row = el('div', { class: 'btn-row' });
@@ -1230,26 +1277,43 @@ function renderSettings() {
   f2.append(el('div', { class: 'tiny', style: 'margin-top:6px', text: 'Tap "Save and test" to load the models your key can use.' }));
   sel.addEventListener('change', () => { model.set(sel.value); toast('Model changed'); });
   card.append(f2);
-
   host.append(card);
 
+  /* data */
+  const dcard = el('div', { class: 'card' });
+  dcard.append(settingsTitle('trash', 'Data & offline'));
+  const clr = el('button', { class: 'btn btn-ghost btn-block', type: 'button', text: 'Clear cache' });
+  clr.addEventListener('click', async () => {
+    clr.disabled = true;
+    clr.textContent = 'Clearing…';
+    await clearAppCache();
+    toast('Cache cleared');
+    setTimeout(() => location.reload(), 420);
+  });
+  dcard.append(clr);
+  dcard.append(el('div', { class: 'tiny', style: 'margin-top:8px', text: 'Clears the saved copy of the app and the data files, then reloads. Your favourites and settings stay.' }));
+  host.append(dcard);
+
+  const ic = installCard();
+  ic.id = 'install';
+  host.append(ic);
+
+  /* about */
   const about = el('div', { class: 'card' });
-  about.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:15px', text: 'Sources and limits' })));
+  about.append(settingsTitle('info', 'Sources and limits'));
   about.append(el('div', { class: 'kv' }, el('span', { class: 'k', text: 'ICD-10' }), el('span', { class: 'v', text: 'WHO ICD-10 2019 — ' + (icdCount() || 14368).toLocaleString('en-US') + ' codes' })));
   about.append(el('div', { class: 'kv' }, el('span', { class: 'k', text: 'Drugs' }), el('span', { class: 'v', text: 'Egyptian drug guide — ' + (drugCount() || 27617).toLocaleString('en-US') + ' products' })));
   about.append(el('div', { class: 'kv' }, el('span', { class: 'k', text: 'Engine' }), el('span', { class: 'v', text: 'Gemini · ' + model.get() })));
   about.append(el('div', { class: 'callout warn', style: 'margin-top:12px', text: 'A helper for reading and searching. Not a substitute for the original document or a clinical decision. Check every number and every name before you rely on it.' }));
-  about.append(el('div', { class: 'tiny', style: 'margin-top:10px', text: 'MedLens · v1.0 · ' + fmtDate() }));
   host.append(about);
 
-  /* حول التطبيق — حقوق الملكية */
   const own = el('div', { class: 'card', id: 'about-app' });
   own.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:15px', text: 'About' })));
-  own.append(el('div', { style: 'font-size:18px;font-weight:800;color:#0e7490;margin-bottom:6px', html: '<span dir="ltr" style="unicode-bidi:isolate">MedLens<span style="font-size:.5em;vertical-align:super;font-weight:600">™</span></span>' }));
+  own.append(el('div', { style: 'font-size:19px;font-weight:800;color:var(--primary);margin-bottom:6px', html: '<span dir="ltr" style="unicode-bidi:isolate">MedLens<span style="font-size:.5em;vertical-align:super;font-weight:600">™</span></span>' }));
   own.append(el('div', { class: 'tiny', text: 'Reads prescriptions, lab results and imaging reports, with ICD-10 search and the Egyptian drug guide.' }));
-  const dev = el('div', { dir: 'ltr', style: 'margin-top:12px;padding-top:10px;border-top:1px solid #e3eaee;color:#41535c;font-size:12.5px;line-height:1.8;text-align:right' });
+  const dev = el('div', { class: 'dev-line', dir: 'ltr' });
   dev.append(el('div', {}, 'Developer: ', el('strong', { text: 'Salah Farghaly' }), ' · ',
-    el('a', { href: 'https://www.linkedin.com/in/salah-farghaly-5a0a9b147', target: '_blank', rel: 'noopener', style: 'color:#0e7490;text-decoration:none;font-weight:600', text: 'LinkedIn' })));
+    el('a', { href: 'https://www.linkedin.com/in/salah-farghaly-5a0a9b147', target: '_blank', rel: 'noopener', text: 'LinkedIn' })));
   dev.append(el('div', { text: '2026 · All rights reserved' }));
   own.append(dev);
   own.append(el('div', { class: 'tiny', style: 'margin-top:8px', text: 'Version 1.0' }));
@@ -1286,6 +1350,8 @@ const HOME_CTX = {
 
 /* ---------- boot ---------- */
 for (const kind of Object.keys(OCR)) buildOcr(kind);
+initPrefs();
+fillIcons(document);
 setView('home');
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   /* When a new service worker takes over, reload once so an already-installed app shows the
