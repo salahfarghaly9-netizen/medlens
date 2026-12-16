@@ -6,6 +6,7 @@ import { loadICD, loadDrugs, searchICD, searchDrugs, icdCount, drugCount, drugMe
 import { renderRx, renderLabs, renderImg } from './9-render.js';
 import { ingredientsOf, lookupIngredient, dailymedUrl, fmtLabelDate, LABEL_SOURCE } from './15-label.js';
 import { loadTests, searchTests, testMeta, testCount, TEST_FILTERS, countBySource } from './16-tests.js';
+import { canScan, scanBarcode } from './19-barcode.js';
 import { visualLines, wordsFromOcr } from './17-labs.js';
 
 const OCR = {
@@ -566,6 +567,17 @@ async function initDrugs() {
   const input = el('input', { type: 'search', id: 'drug-q', placeholder: 'Name, active ingredient or barcode — Arabic or English', autocomplete: 'off' });
   bar.append(el('span', { class: 'si', text: '🔍' }), input);
   card.append(bar);
+  /* الماسح بيظهر بس لو المتصفح بيدعم قراءة الباركود وبيعرف يفتح الكاميرا */
+  if (canScan()) {
+    const scan = el('button', { class: 'btn btn-ghost btn-block', type: 'button', style: 'margin-top:8px', text: 'Scan the pack barcode' });
+    scan.addEventListener('click', () => {
+      scanBarcode({
+        onCode: code => { input.value = code; doDrugs(code); toast('Barcode ' + code); },
+      });
+    });
+    card.append(scan);
+    card.append(el('div', { class: 'tiny', style: 'margin-top:6px;text-align:center', text: 'The camera stays on this device. Nothing is uploaded.' }));
+  }
   card.append(el('div', { class: 'tiny', id: 'drug-meta', style: 'margin-top:8px', text: 'Loading prices…' }));
   const src = el('div', { class: 'callout info tiny', id: 'drug-source', style: 'margin:10px 0 0' });
   card.append(src);
