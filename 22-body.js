@@ -41,7 +41,7 @@ const BODY = '<g fill="#e3edf2" stroke="#a9c3d2" stroke-width="2" stroke-linejoi
 const ZONES = [
   ['head', '<ellipse cx="130" cy="54" rx="27" ry="37"/>'],
   ['eye', '<circle cx="140" cy="50" r="5"/>'],
-  ['ear', '<ellipse cx="101" cy="56" rx="5" ry="10"/><ellipse cx="159" cy="56" rx="5" ry="10"/>'],
+  ['ear', '<ellipse cx="106" cy="56" rx="4.5" ry="9"/><ellipse cx="154" cy="56" rx="4.5" ry="9"/>'],
   ['nose', '<path d="M130 52 l-7 14 h14 z"/>'],
   ['throat', '<rect x="117" y="80" width="26" height="32" rx="9"/>'],
   ['chest', '<path d="M96 128 q34 -7 68 0 l-5 42 q-29 5 -58 0 z"/>'],
@@ -56,6 +56,7 @@ const ZONES = [
   ['lower_limb', '<rect x="98" y="314" width="24" height="180" rx="12"/><rect x="138" y="314" width="24" height="180" rx="12"/>'],
   ['back', '<rect x="125" y="126" width="10" height="180" rx="5"/>']
 ];
+
 
 
 export function initBodyView(host) {
