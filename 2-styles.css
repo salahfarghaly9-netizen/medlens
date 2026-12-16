@@ -297,3 +297,21 @@ main{padding:16px 14px 10px}
 .detect-chip{display:inline-flex;align-items:center;gap:7px;background:#e7f4f8;color:#0e5f6e;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;margin:0 0 10px}
 .detect-chip .dot{width:7px;height:7px;border-radius:50%;background:#0e9aa7}
 body.menu-open{overflow:hidden}
+
+/* ---------- dose check ---------- */
+.dose-warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin:0 0 12px}
+.dose-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.dose-field{display:flex;flex-direction:column;gap:5px}
+.dose-field.wide{margin-top:10px}
+.dose-field .lbl{font-size:12.5px;font-weight:600;color:#41536a}
+.dose-field input,.dose-field select{font:inherit;font-size:15px;padding:11px 12px;border:1px solid #cdd9e3;border-radius:11px;background:#fff;color:#12313d;min-height:46px}
+.dose-field input:focus,.dose-field select:focus{outline:2px solid #7cc4d8;outline-offset:1px;border-color:#7cc4d8}
+.dose-result .dose-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dose-result .dose-big b{font-size:28px;color:#0e5f6e;letter-spacing:-.3px}
+.dose-result .dose-big span{font-size:14px;color:#41536a}
+.dose-sub{font-size:14px;color:#12313d;margin-top:2px}
+.dose-work{margin-top:12px;background:#f4f8fb;border-radius:12px;padding:10px 12px}
+.dose-work-title{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5b6b7c;margin-bottom:6px}
+.dose-step{font-size:13px;line-height:1.6;color:#12313d;font-variant-numeric:tabular-nums}
+.dose-src{margin-top:12px;border-top:1px solid #e6eef3;padding-top:10px}
+.dose-src blockquote{margin:6px 0 6px;padding-left:10px;border-left:3px solid #cdd9e3;color:#41536a;line-height:1.55}

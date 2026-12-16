@@ -7,6 +7,7 @@ import { renderRx, renderLabs, renderImg } from './9-render.js';
 import { ingredientsOf, lookupIngredient, dailymedUrl, fmtLabelDate, LABEL_SOURCE } from './15-label.js';
 import { loadTests, searchTests, testMeta, testCount, TEST_FILTERS, countBySource } from './16-tests.js';
 import { canScan, scanBarcode } from './19-barcode.js';
+import { loadDoses, doseMeta, doseRows, findDose, calculate } from './20-dose.js';
 import { visualLines, wordsFromOcr } from './17-labs.js';
 
 const OCR = {
@@ -32,7 +33,7 @@ const ICONS = {
 /* ---------- tabs ---------- */
 /* Three tabs now: Read, Search, Drugs. Read owns all document reading; Search owns the test
    catalogue and ICD-10 behind a segmented switch; Drugs is unchanged. */
-const TAB_VIEW = { read: 'rx', search: 'tests', drugs: 'drugs' };
+const TAB_VIEW = { read: 'rx', search: 'tests', drugs: 'drugs', doses: 'doses' };
 const SEARCH_PANES = ['tests', 'icd'];
 
 function showView(id) {
@@ -44,6 +45,7 @@ function showView(id) {
   if (id === 'icd') initIcd();
   if (id === 'drugs') initDrugs();
   if (id === 'tests') initTests();
+  if (id === 'doses') initDoses();
   if (id === 'settings') renderSettings();
 }
 
@@ -648,6 +650,110 @@ async function runLocal(kind, btn) {
     addTechDetails(card, e);
     out.append(card);
   } finally { btn.disabled = false; }
+}
+
+
+/* ---------- dose check ---------- */
+let dosesInited = false;
+async function initDoses() {
+  if (dosesInited) return;
+  dosesInited = true;
+  const host = $('#view-doses');
+  host.innerHTML = '';
+
+  const warn = el('div', { class: 'dose-warn', text: 'A quick check for a professional, not a prescribing decision. The prescriber confirms the final dose.' });
+  host.append(warn);
+
+  const card = el('div', { class: 'card' });
+  card.append(el('div', { class: 'card-title' },
+    el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.doses || ''}</span> Paediatric and renal dose check` }),
+    el('span', { class: 'hint', id: 'dose-count', text: 'Loading\u2026' })));
+
+  const grid = el('div', { class: 'dose-grid' });
+  const mk = (label, attrs, hint) => {
+    const wrap = el('label', { class: 'dose-field' });
+    wrap.append(el('span', { class: 'lbl', text: label }));
+    const inp = el('input', Object.assign({ type: 'number', inputmode: 'decimal', step: 'any' }, attrs));
+    wrap.append(inp);
+    if (hint) wrap.append(el('span', { class: 'tiny', text: hint }));
+    grid.append(wrap);
+    return inp;
+  };
+  const ageIn = mk('Age (years)', { id: 'd-age', placeholder: 'e.g. 4' });
+  const wtIn = mk('Weight (kg)', { id: 'd-wt', placeholder: 'e.g. 16' });
+  const crIn = mk('Serum creatinine (mg/dL)', { id: 'd-cr', placeholder: 'e.g. 0.6' }, 'Used for CrCl, adults only');
+  const egfrIn = mk('or eGFR (mL/min/1.73m²)', { id: 'd-egfr', placeholder: 'from the lab report' });
+  const sexWrap = el('label', { class: 'dose-field' });
+  sexWrap.append(el('span', { class: 'lbl', text: 'Sex' }));
+  const sexSel = el('select', { id: 'd-sex' }, el('option', { value: 'f', text: 'Female' }), el('option', { value: 'm', text: 'Male' }));
+  sexWrap.append(sexSel);
+  grid.append(sexWrap);
+  card.append(grid);
+
+  const drugWrap = el('label', { class: 'dose-field wide' });
+  drugWrap.append(el('span', { class: 'lbl', text: 'Drug' }));
+  const drugSel = el('select', { id: 'd-drug' });
+  drugWrap.append(drugSel);
+  card.append(drugWrap);
+
+  const go = el('button', { class: 'btn btn-primary btn-block', type: 'button', style: 'margin-top:12px', text: 'Work out the dose' });
+  card.append(go);
+  host.append(card);
+  const out = el('div', { id: 'dose-out' });
+  host.append(out);
+
+  try {
+    const n = await loadDoses();
+    const meta = doseMeta();
+    $('#dose-count').textContent = n + ' verified drugs';
+    for (const r of doseRows()) drugSel.append(el('option', { value: r.key, text: r.name }));
+    const refused = (meta.refused || []).map(x => x.drug).join(', ');
+    host.append(el('div', { class: 'callout info tiny', style: 'margin-top:10px', text: 'Every dose comes from the Dosage and Administration section of the named product label, quoted on screen. Not included because no verified entry: ' + (refused || 'none') + '.' }));
+  } catch (e) {
+    $('#dose-count').textContent = 'Failed to load';
+  }
+
+  const run = () => {
+    const row = findDose(drugSel.value);
+    const ageYears = parseFloat(ageIn.value);
+    const weight = parseFloat(wtIn.value);
+    const creatinine = parseFloat(crIn.value);
+    const egfr = parseFloat(egfrIn.value);
+    out.innerHTML = '';
+    if (!row) return;
+    if (!(ageYears >= 0) || !(weight > 0)) {
+      out.append(el('div', { class: 'callout warn', text: 'Enter an age and a weight in kg first.' }));
+      return;
+    }
+    const r = calculate(row, { ageYears, weight, creatinine, egfr, female: sexSel.value === 'f' });
+
+    const res = el('div', { class: 'card dose-result' });
+    res.append(el('div', { class: 'dose-big' }, el('b', { text: r.perDose + ' mg' }), el('span', { text: ' per dose · ' + r.frequency })));
+    res.append(el('div', { class: 'dose-sub', text: r.perDay + ' mg per day in total' }));
+    res.append(el('div', { class: 'tiny', style: 'margin-top:6px', text: r.regimen }));
+
+    const work = el('div', { class: 'dose-work' });
+    work.append(el('div', { class: 'dose-work-title', text: 'The working' }));
+    for (const s of r.steps) work.append(el('div', { class: 'dose-step', text: s }));
+    if (r.renalMetric) work.append(el('div', { class: 'dose-step', text: r.renalMetric + ': ' + r.renalValue + ' mL/min' }));
+    res.append(work);
+
+    for (const f of r.flags) res.append(el('div', { class: 'callout warn', style: 'margin-top:8px', text: f }));
+    for (const t of r.renal) res.append(el('div', { class: 'callout info', style: 'margin-top:8px', text: t }));
+
+    if (row.note) res.append(el('div', { class: 'tiny', style: 'margin-top:10px', text: row.note }));
+
+    const src = el('div', { class: 'dose-src' });
+    src.append(el('div', { class: 'tiny', text: 'Source: ' + row.source.label + (row.source.manufacturer ? ' · ' + row.source.manufacturer : '') + ' · label effective ' + row.source.effective }));
+    src.append(el('blockquote', { class: 'tiny', text: '\u201c' + row.source.quote + '\u201d' }));
+    if (row.source.url) src.append(el('a', { class: 'tiny', href: row.source.url, target: '_blank', rel: 'noopener', text: 'Open the label on DailyMed' }));
+    res.append(src);
+
+    out.append(res);
+    out.append(el('div', { class: 'dose-warn', style: 'margin-top:10px', text: 'A quick check for a professional, not a prescribing decision. The prescriber confirms the final dose.' }));
+  };
+  go.addEventListener('click', run);
+  drugSel.addEventListener('change', () => { if (ageIn.value && wtIn.value) run(); });
 }
 
 /* ---------- ICD ---------- */

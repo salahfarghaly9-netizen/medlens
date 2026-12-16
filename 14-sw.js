@@ -1,5 +1,5 @@
 /* MedLens service worker — التطبيق والبيانات محفوظين للعمل من غير نت، وكمان استقبال الصور المشاركة */
-const VERSION = 'medlens-v36';
+const VERSION = 'medlens-v37';
 
 const SHELL = [
   './',
@@ -15,7 +15,7 @@ const SHELL = [
   '10-search.js',
   '15-label.js',
   '16-tests.js',
-  '17-labs.js', '19-barcode.js',
+  '17-labs.js', '19-barcode.js', '20-dose.js',
   '1-15-icon-192.png',
   '2-16-icon-512.png',
   '3-17-icon-maskable-512.png',
@@ -23,7 +23,7 @@ const SHELL = [
 ];
 
 /* بيانات ICD-10 والأدوية — بتتحفظ مرة واحدة وتشتغل أوفلاين بعد كده */
-const DATA = ['11-icd10_ar.json', '12-icd10_en.json', '13-drugs.json', '16-tests.json'];
+const DATA = ['11-icd10_ar.json', '12-icd10_en.json', '13-drugs.json', '16-tests.json', '20-doses.json'];
 
 /* محرك القراءة — بيتحفظ أول مرة يتستخدم وبعد كده بيشتغل أوفلاين */
 const TESS = ['1-tess.js', '2-tess-worker.js', '3-tess-core.wasm.js', '4-ara.traineddata.gz', '5-eng.traineddata.gz'];

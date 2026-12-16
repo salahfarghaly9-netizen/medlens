@@ -1,0 +1,285 @@
+{
+ "meta": {
+  "title": "Paediatric and renal dose check",
+  "compiled": "2026-12-16",
+  "source_note": "Every dose below is copied from the Dosage and Administration section of the named US product label (DailyMed), with the label's own wording quoted on screen. Nothing is averaged, interpolated or carried over from a similar drug.",
+  "refused": [
+   {
+    "drug": "Omeprazole",
+    "why": "The paediatric mg/kg regimen was not in the section I could verify today, so no entry."
+   },
+   {
+    "drug": "Metformin",
+    "why": "Only a fixed-dose combination label surfaced in the search; the plain metformin renal rules were not verified, so no entry."
+   },
+   {
+    "drug": "Enoxaparin",
+    "why": "The CrCl-based dose reduction sits in a table I could not read in full, and paediatric dosing was not verified, so no entry."
+   },
+   {
+    "drug": "Salbutamol (nebulised)",
+    "why": "Nebulised doses are not weight-based in the label, so a mg/kg calculator entry would be misleading."
+   }
+  ],
+  "disclaimer": "A quick check for a professional, not a prescribing decision. The prescriber confirms the final dose."
+ },
+ "rows": [
+  {
+   "key": "paracetamol_iv",
+   "name": "Paracetamol (IV)",
+   "ingredient": "acetaminophen",
+   "route": "Intravenous infusion over 15 minutes",
+   "regimen": "Children 2–12 years: 15 mg/kg every 6 hours, or 12.5 mg/kg every 4 hours, to a maximum of 75 mg/kg per day",
+   "mgkg": 15,
+   "basis": "dose",
+   "doses_per_day": 4,
+   "frequency": "every 6 hours",
+   "max_single_mg": 1000,
+   "max_daily_mg": 4000,
+   "max_mgkg_day": 75,
+   "age_min_months": 24,
+   "age_max_months": 144,
+   "note": "Infants 29 days–2 years: 15 mg/kg every 6 hours, maximum 60 mg/kg/day. Neonates ≥32 weeks: 12.5 mg/kg every 6 hours, maximum 50 mg/kg/day.",
+   "renal": [],
+   "source": {
+    "label": "Acetaminophen injection, Baxter Healthcare Corporation",
+    "manufacturer": "Baxter Healthcare Corporation",
+    "effective": "2024-05-06",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0f67c1bd-915b-4681-88dd-22f5154a80b3",
+    "setid": "0f67c1bd-915b-4681-88dd-22f5154a80b3",
+    "quote": "Children 2 to 12 years of age: 15 mg/kg every 6 hours or 12.5 mg/kg every 4 hours to a maximum of 75 mg/kg per day. Minimum dosing interval of 4 hours. Adults and Adolescents Weighing 50 kg and Over: 1000 mg every 6 hours or 650 mg every 4 hours to a maximum of 4000 mg per day."
+   }
+  },
+  {
+   "key": "ibuprofen",
+   "name": "Ibuprofen (oral suspension)",
+   "ingredient": "ibuprofen",
+   "route": "By mouth",
+   "regimen": "Children 6 months–2 years, fever: 5 mg/kg if baseline temperature is below 102.5°F, or 10 mg/kg if 102.5°F or above; maximum 40 mg/kg per day",
+   "mgkg": 10,
+   "basis": "dose",
+   "doses_per_day": 4,
+   "frequency": "every 6 to 8 hours",
+   "max_single_mg": 400,
+   "max_daily_mg": 1200,
+   "max_mgkg_day": 40,
+   "age_min_months": 6,
+   "age_max_months": 24,
+   "note": "For mild to moderate pain in the same age group the label gives 10 mg/kg every 6 to 8 hours.",
+   "renal": [
+    {
+     "metric": "egfr",
+     "max": 30,
+     "action": "NSAIDs are avoided in severe renal impairment; the label lists renal warnings rather than a reduced mg/kg dose. Treat the calculated dose as not applicable and check the prescriber's decision."
+    }
+   ],
+   "source": {
+    "label": "Ibuprofen oral suspension, NuCare Pharmaceuticals",
+    "manufacturer": "NuCare Pharmaceuticals, Inc.",
+    "effective": "2024-03-20",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=141b7964-cce6-74e4-e063-6294a90af746",
+    "setid": "141b7964-cce6-74e4-e063-6294a90af746",
+    "quote": "The recommended dose is 5 mg/kg if the baseline temperature is less than 102.5ºF, or 10 mg/kg if the baseline temperature is 102.5ºF or greater. The duration of fever reduction is generally 6 to 8 hours. The recommended maximum daily dose is 40 mg/kg."
+   }
+  },
+  {
+   "key": "amoxclav",
+   "name": "Amoxicillin/clavulanate (600/42.9 per 5 mL)",
+   "ingredient": "amoxicillin + clavulanic acid",
+   "route": "By mouth, at the start of a meal",
+   "regimen": "Children 3 months–12 years weighing 40 kg or less: 90 mg/kg per day of the amoxicillin component, divided every 12 hours, for 10 days",
+   "mgkg": 45,
+   "basis": "dose",
+   "doses_per_day": 2,
+   "frequency": "every 12 hours",
+   "max_single_mg": 2000,
+   "max_daily_mg": 4000,
+   "max_mgkg_day": 90,
+   "age_min_months": 3,
+   "age_max_months": 144,
+   "note": "Dose is stated on the amoxicillin component. The label gives no separate paediatric renal dosing for this suspension.",
+   "renal": [],
+   "source": {
+    "label": "Amoxicillin and clavulanate potassium for oral suspension 600 mg/42.9 mg per 5 mL, Chartwell RX",
+    "manufacturer": "Chartwell RX, LLC",
+    "effective": "2026-07-23",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00b86913-50c8-443f-8467-f4f499d358af",
+    "setid": "00b86913-50c8-443f-8467-f4f499d358af",
+    "quote": "Pediatric patients aged 3 months to 12 years weighing less than or equal to 40 kg: Based on the amoxicillin component (600 mg/5 mL), the recommended dose ... is 90 mg/kg/day divided every 12 hours, administered for 10 days."
+   }
+  },
+  {
+   "key": "amoxicillin",
+   "name": "Amoxicillin (oral)",
+   "ingredient": "amoxicillin",
+   "route": "By mouth",
+   "regimen": "Children over 3 months, mild to moderate infection: 25 mg/kg per day in divided doses every 12 hours",
+   "mgkg": 25,
+   "basis": "day",
+   "doses_per_day": 2,
+   "frequency": "every 12 hours",
+   "max_single_mg": 875,
+   "max_daily_mg": 3000,
+   "max_mgkg_day": 25,
+   "age_min_months": 3,
+   "age_max_months": 144,
+   "note": "In neonates and young infants the label's upper dose is 30 mg/kg/day divided every 12 hours.",
+   "renal": [
+    {
+     "metric": "egfr",
+     "min": 10,
+     "max": 30,
+     "action": "Label: patients with a glomerular filtration rate of 10 to 30 mL/min should receive 500 mg or 250 mg every 12 hours, depending on the severity of the infection. The mg/kg calculation does not apply in this band."
+    },
+    {
+     "metric": "egfr",
+     "max": 10,
+     "action": "Label: patients with a glomerular filtration rate under 10 mL/min should receive 500 mg, with the interval extended. Follow the label and the prescriber."
+    }
+   ],
+   "source": {
+    "label": "Amoxicillin oral suspension (Amoxil), DirectRx",
+    "manufacturer": "DirectRx",
+    "effective": "2025-01-22",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ec7dd735-dc92-3d29-e053-2a95a90af549",
+    "setid": "ec7dd735-dc92-3d29-e053-2a95a90af549",
+    "quote": "Usual Dose for Children > 3 Months ... 25 mg/kg/day in divided doses every 12 hours. Patients with a glomerular filtration rate of 10 to 30 mL/min should receive 500 mg or 250 mg every 12 hours, depending on the severity of the infection."
+   }
+  },
+  {
+   "key": "azithromycin",
+   "name": "Azithromycin (oral)",
+   "ingredient": "azithromycin",
+   "route": "By mouth",
+   "regimen": "Children 6 months and older, acute otitis media: 10 mg/kg once daily for 3 days",
+   "mgkg": 10,
+   "basis": "dose",
+   "doses_per_day": 1,
+   "frequency": "once daily for 3 days",
+   "max_single_mg": 500,
+   "max_daily_mg": 500,
+   "max_mgkg_day": 30,
+   "age_min_months": 6,
+   "age_max_months": 216,
+   "note": "The same label gives alternatives: 30 mg/kg as a single dose, or 10 mg/kg on day 1 then 5 mg/kg/day on days 2 to 5.",
+   "renal": [],
+   "source": {
+    "label": "Azithromycin (oral suspension and tablets)",
+    "manufacturer": "—",
+    "effective": "2026-03-16",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=003307c5-3f73-4a5d-a704-bfdea3c656e8",
+    "setid": "003307c5-3f73-4a5d-a704-bfdea3c656e8",
+    "quote": "Pediatric Patients ... Acute otitis media (6 months of age and older) 30 mg/kg as a single dose or 10 mg/kg once daily for 3 days or 10 mg/kg as a single dose on Day 1 followed by 5 mg/kg/day on Days 2 through 5."
+   }
+  },
+  {
+   "key": "ceftriaxone",
+   "name": "Ceftriaxone (IV or IM)",
+   "ingredient": "ceftriaxone",
+   "route": "Intravenous or intramuscular",
+   "regimen": "Children, serious infection other than meningitis: 50 to 75 mg/kg per day, given in divided doses every 12 hours",
+   "mgkg": 75,
+   "basis": "day",
+   "doses_per_day": 2,
+   "frequency": "every 12 hours",
+   "max_single_mg": 2000,
+   "max_daily_mg": 4000,
+   "max_mgkg_day": 100,
+   "age_min_months": 0,
+   "age_max_months": 216,
+   "note": "Meningitis: 100 mg/kg/day, not to exceed 4 g daily. Acute otitis media: a single intramuscular dose of 50 mg/kg, not to exceed 1 g.",
+   "renal": [],
+   "source": {
+    "label": "Ceftriaxone sodium for injection, Hospira",
+    "manufacturer": "Hospira, Inc.",
+    "effective": "2026-01-19",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03283208-8616-4117-9d2b-aa8046017a4f",
+    "setid": "03283208-8616-4117-9d2b-aa8046017a4f",
+    "quote": "For the treatment of serious miscellaneous infections other than meningitis, the recommended total daily dose is 50 to 75 mg/kg, given in divided doses every 12 hours. In the treatment of meningitis ... the initial therapeutic dose be 100 mg/kg (not to exceed 4 grams)."
+   }
+  },
+  {
+   "key": "gentamicin",
+   "name": "Gentamicin (IV or IM)",
+   "ingredient": "gentamicin",
+   "route": "Intravenous or intramuscular",
+   "regimen": "Children: 6 to 7.5 mg/kg per day (2 to 2.5 mg/kg every 8 hours)",
+   "mgkg": 2.5,
+   "basis": "dose",
+   "doses_per_day": 3,
+   "frequency": "every 8 hours",
+   "max_single_mg": 240,
+   "max_daily_mg": 720,
+   "max_mgkg_day": 7.5,
+   "age_min_months": 1,
+   "age_max_months": 216,
+   "note": "Infants and neonates: 7.5 mg/kg/day (2.5 mg/kg every 8 hours). Adults with normal renal function: 3 mg/kg/day in three divided doses.",
+   "renal": [
+    {
+     "metric": "any",
+     "action": "The label has a separate dosage table for impaired renal function and requires peak and trough levels. No mg/kg formula is applied here: the dose and interval must be taken from that table and the levels, so this calculator stops at the unadjusted figure."
+    }
+   ],
+   "source": {
+    "label": "Gentamicin injection, Medical Purchasing Solutions",
+    "manufacturer": "Medical Purchasing Solutions, LLC",
+    "effective": "2023-11-10",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09cf88af-59da-f147-e063-6294a90aac99",
+    "setid": "09cf88af-59da-f147-e063-6294a90aac99",
+    "quote": "Children 6 to 7.5 mg/kg/day (2 to 2.5 mg/kg administered every eight hours). Infants and Neonates 7.5 mg/kg/day (2.5 mg/kg administered every eight hours). ... It is desirable to measure both peak and trough serum concentrations of gentamicin to determine the adequacy and safety of the dosage."
+   }
+  },
+  {
+   "key": "prednisolone",
+   "name": "Prednisolone (oral)",
+   "ingredient": "prednisolone",
+   "route": "By mouth",
+   "regimen": "Children: 1 to 2 mg/kg per day in a single dose or divided doses for an asthma burst",
+   "mgkg": 2,
+   "basis": "day",
+   "doses_per_day": 1,
+   "frequency": "once daily",
+   "max_single_mg": 60,
+   "max_daily_mg": 60,
+   "max_mgkg_day": 2,
+   "age_min_months": 0,
+   "age_max_months": 216,
+   "note": "The label's general initial range is 0.14 to 2 mg/kg/day in three or four divided doses.",
+   "renal": [],
+   "source": {
+    "label": "Prednisolone sodium phosphate oral solution, Proficient Rx",
+    "manufacturer": "Proficient Rx LP",
+    "effective": "2021-01-01",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=14b7f41b-4df1-42cb-bd1b-c74b28de2670",
+    "setid": "14b7f41b-4df1-42cb-bd1b-c74b28de2670",
+    "quote": "The range of initial doses is 0.14 to 2 mg/kg/day in three or four divided doses ... The National Heart, Lung, and Blood Institute (NHLBI) recommended dosing ... in children whose asthma is uncontrolled ... is 1-2 mg/kg/day in single ... doses."
+   }
+  },
+  {
+   "key": "ondansetron",
+   "name": "Ondansetron (IV)",
+   "ingredient": "ondansetron",
+   "route": "Intravenous",
+   "regimen": "Children 6 months and older, chemotherapy-induced nausea and vomiting: 0.15 mg/kg per dose for 3 doses, maximum 16 mg per dose",
+   "mgkg": 0.15,
+   "basis": "dose",
+   "doses_per_day": 3,
+   "frequency": "3 doses, as scheduled",
+   "max_single_mg": 16,
+   "max_daily_mg": 48,
+   "max_mgkg_day": 0.45,
+   "age_min_months": 6,
+   "age_max_months": 216,
+   "note": "This is the label's chemotherapy-induced nausea regimen. It is not a general paediatric antiemetic dose for gastroenteritis.",
+   "renal": [],
+   "source": {
+    "label": "Ondansetron injection, Henry Schein",
+    "manufacturer": "Henry Schein, Inc.",
+    "effective": "2026-10-19",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a44601b-c31c-4779-a688-28cc4cc75e8b",
+    "setid": "1a44601b-c31c-4779-a688-28cc4cc75e8b",
+    "quote": "The recommended dosage for adult and pediatric patients 6 months of age and older for prevention of nausea and vomiting associated with emetogenic chemotherapy is 0.15 mg/kg per dose for 3 doses (maximum of 16 mg per dose)."
+   }
+  }
+ ]
+}
