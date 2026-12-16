@@ -1,5 +1,5 @@
 /* MedLens service worker — التطبيق والبيانات محفوظين للعمل من غير نت، وكمان استقبال الصور المشاركة */
-const VERSION = 'medlens-v43';
+const VERSION = 'medlens-v44';
 
 const SHELL = [
   './',

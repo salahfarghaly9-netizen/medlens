@@ -40,18 +40,24 @@ const LIMBS = '<path d="M74 108 C63 120 57 146 55 176 C53 204 54 230 57 250"/>'
   + '<path d="M94 248 C92 286 92 326 94 364 C95 394 96 414 97 428"/>'
   + '<path d="M126 248 C128 286 128 326 126 364 C125 394 124 414 123 428"/>';
 
-const BODY = '<g fill="none" stroke-linecap="round"><path d="M74 108 C63 120 57 146 55 176 C53 204 54 230 57 250"/>'
+const BODY = '<g fill="none" stroke-linecap="round" stroke="#b6ccd8" stroke-width="25">'
+  + '<path d="M74 108 C63 120 57 146 55 176 C53 204 54 230 57 250"/>'
   + '<path d="M146 108 C157 120 163 146 165 176 C167 204 166 230 163 250"/>'
   + '<path d="M94 248 C92 286 92 326 94 364 C95 394 96 414 97 428"/>'
   + '<path d="M126 248 C128 286 128 326 126 364 C125 394 124 414 123 428"/></g>'
-  + '<g fill="#e8eef2" stroke="#c2d5df" stroke-width="1.6" stroke-linejoin="round">'
+  + '<g fill="none" stroke-linecap="round" stroke="#e3edf2" stroke-width="22.6">'
+  + '<path d="M74 108 C63 120 57 146 55 176 C53 204 54 230 57 250"/>'
+  + '<path d="M146 108 C157 120 163 146 165 176 C167 204 166 230 163 250"/>'
+  + '<path d="M94 248 C92 286 92 326 94 364 C95 394 96 414 97 428"/>'
+  + '<path d="M126 248 C128 286 128 326 126 364 C125 394 124 414 123 428"/></g>'
+  + '<g fill="#e3edf2" stroke="#b6ccd8" stroke-width="1.6" stroke-linejoin="round">'
   + '<path d="M110 92 C98 92 86 96 78 101 C69 106 66 117 65 131 C64 153 68 175 72 195 C75 209 76 222 76 234 C76 242 78 248 82 252 C86 256 92 258 96 258 C100 258 104 254 108 250 L112 250 C116 254 120 258 124 258 C128 258 134 256 138 252 C142 248 144 242 144 234 C144 222 145 209 148 195 C152 175 156 153 155 131 C154 117 151 106 142 101 C134 96 122 92 110 92 Z"/>'
   + '<rect x="101" y="68" width="18" height="28" rx="9"/>'
   + '<path d="M110 14 C96 14 85 27 85 45 C85 61 92 73 102 79 C106 81 114 81 118 79 C128 73 135 61 135 45 C135 27 124 14 110 14 Z"/>'
   + '<ellipse cx="84" cy="48" rx="4" ry="8"/><ellipse cx="136" cy="48" rx="4" ry="8"/>'
   + '<ellipse cx="57" cy="260" rx="9" ry="11"/><ellipse cx="163" cy="260" rx="9" ry="11"/>'
   + '<ellipse cx="92" cy="438" rx="13" ry="8"/><ellipse cx="128" cy="438" rx="13" ry="8"/></g>'
-  + '<g fill="none" stroke="#c2d5df" stroke-width="1.2" stroke-linecap="round" opacity=".85">'
+  + '<g fill="none" stroke="#b6ccd8" stroke-width="1.2" stroke-linecap="round" opacity=".9">'
   + '<path d="M92 112 q18 -6 36 0"/><path d="M86 126 q10 6 18 3"/><path d="M134 126 q-10 6 -18 3"/>'
   + '<path d="M84 142 q12 8 24 4"/><path d="M136 142 q-12 8 -24 4"/><path d="M86 158 q11 8 22 4"/>'
   + '<path d="M134 158 q-11 8 -22 4"/><path d="M88 176 q10 7 20 3"/><path d="M132 176 q-10 7 -20 3"/>'
@@ -59,7 +65,7 @@ const BODY = '<g fill="none" stroke-linecap="round"><path d="M74 108 C63 120 57 
   + '<ellipse cx="92" cy="352" rx="6" ry="5"/><ellipse cx="128" cy="352" rx="6" ry="5"/>'
   + '<path d="M88 414 q7 5 13 0"/><path d="M119 414 q7 5 13 0"/>'
   + '<path d="M59 188 q7 5 0 9"/><path d="M161 188 q-7 5 0 9"/></g>'
-  + '<circle cx="110" cy="218" r="2.3" fill="#c2d5df"/>';
+  + '<circle cx="110" cy="218" r="2.3" fill="#b6ccd8"/>';
 
 const ZONES = [
   ['head', '<circle cx="110" cy="46" r="31"/>'],

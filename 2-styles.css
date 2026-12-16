@@ -355,7 +355,7 @@ body.menu-open{overflow:hidden}
 .bm-zone{fill:#0e7490;fill-opacity:0;stroke:none;cursor:pointer;pointer-events:all;transition:fill-opacity .12s}
 .bm-zone:hover,.bm-zone:focus{fill-opacity:.45;outline:none}
 .bm-zone.is-on{fill-opacity:.85}
-.bm-zone.bm-body{fill:#e8eef2;fill-opacity:1;stroke:#c9d9e2;stroke-width:1.5}
+.bm-zone.bm-body{fill:#e3edf2;fill-opacity:1;stroke:#b6ccd8;stroke-width:1.5}
 .bm-zone.bm-body:hover{fill:#cfe3ee}
 .bm-zone.bm-body.is-on{fill:#0e7490;stroke:#0b5f76}
 .bm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px}
