@@ -74,7 +74,12 @@ function score(r, ing) {
 export async function lookupIngredient(ing) {
   const cache = readCache();
   const hit = cache[ing];
-  if (hit) return hit;
+  if (hit) return { ...hit, fromCache: true };
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    const e = new Error('offline');
+    e.offline = true;
+    throw e;
+  }
 
   const q = API + '?search=openfda.generic_name:"' + encodeURIComponent(ing) +
     '"+AND+_exists_:dosage_and_administration&limit=6';

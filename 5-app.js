@@ -697,7 +697,7 @@ async function renderIngredient(slot, ing) {
     const c = el('div', { class: 'card', style: 'margin-top:10px' });
     c.append(el('div', { class: 'card-title' },
       el('h2', { style: 'font-size:14px;text-transform:capitalize', text: ing }),
-      el('span', { class: 'hint', text: entry.label ? 'US FDA label' : 'no label found' })));
+      el('span', { class: 'hint', text: entry.label ? (entry.fromCache ? 'US FDA label \u00b7 saved on this device' : 'US FDA label') : 'no label found' })));
     if (!entry.label) {
       c.append(el('div', { class: 'callout warn', text: 'No US FDA label was found for this ingredient, so there is no reference text to show. That is a gap in the source, not a statement that the drug is simple.' }));
       slot.append(c);
@@ -741,7 +741,9 @@ async function renderIngredient(slot, ing) {
   } catch (e) {
     slot.innerHTML = '';
     const c = el('div', { class: 'card', style: 'margin-top:10px' });
-    c.append(el('div', { class: 'callout bad', text: 'Could not reach the label source for ' + ing + ' (' + (e && e.message ? e.message : 'network error') + '). Check the connection and try again.' }));
+    c.append(el('div', { class: 'callout ' + (e && e.offline ? 'warn' : 'bad'), text: e && e.offline
+      ? 'You are offline and this label has not been saved on this device yet. Open it once with a connection and it stays available offline afterwards.'
+      : 'Could not reach the label source for ' + ing + ' (' + (e && e.message ? e.message : 'network error') + '). Check the connection and try again.' }));
     slot.append(c);
   }
 }
