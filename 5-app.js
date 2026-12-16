@@ -77,6 +77,34 @@ $$('.menu-item').forEach(b => b.addEventListener('click', () => {
 }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') openMenu(false); });
 
+/* ---------- saved reads: the same photo is never sent twice ---------- */
+const READ_CACHE_KEY = 'medlens.reads.v1';
+const READ_CACHE_MAX = 30;
+
+function readCacheAll() {
+  try { const v = store.get(READ_CACHE_KEY, {}); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+}
+function readCacheGet(hash) {
+  const all = readCacheAll();
+  return all[hash] || null;
+}
+function readCachePut(hash, json, raw) {
+  const all = readCacheAll();
+  all[hash] = { json, raw: String(raw || '').slice(0, 4000), at: Date.now() };
+  const keys = Object.keys(all).sort((a, b) => (all[b].at || 0) - (all[a].at || 0));
+  for (const k of keys.slice(READ_CACHE_MAX)) delete all[k];
+  try { store.set(READ_CACHE_KEY, all); } catch (e) { /* full: keep the newest few */ }
+}
+async function imageHash(b64) {
+  try {
+    const bin = atob(String(b64 || ''));
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const d = await crypto.subtle.digest('SHA-256', u8);
+    return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+  } catch (e) { return ''; }
+}
+
 /* ---------- what did the model just read? ---------- */
 function detectKind(j) {
   if (!j) return 'rx';
@@ -100,7 +128,7 @@ function detectKindFromText(txt) {
   return 'rx';
 }
 
-const KIND_LABEL = { rx: 'Prescription', labs: 'Lab report', img: 'Imaging report' };
+const KIND_LABEL = { rx: 'Prescription', labs: 'Lab report', img: 'Imaging report', text: 'Text only' };
 
 /* ---------- OCR views ---------- */
 function buildOcr(kind) {
@@ -227,7 +255,15 @@ async function run(kind, btn) {
   out.querySelector('.preview')?.append(loader);
   try {
     const payload = await shrinkForUpload(img);
-    const res = await vision({ imageBase64: payload.imageBase64, mimeType: payload.mimeType, prompt: kind === 'rx' ? PROMPTS.auto : PROMPTS[kind] });
+    const hash = await imageHash(payload.imageBase64);
+    const saved = hash ? readCacheGet(hash) : null;
+    let res;
+    if (saved && saved.json) {
+      res = { json: saved.json, raw: saved.raw || '', route: 'cache', sent: payload };
+    } else {
+      res = await vision({ imageBase64: payload.imageBase64, mimeType: payload.mimeType, prompt: kind === 'rx' ? PROMPTS.auto : PROMPTS[kind] });
+      if (hash && res && res.json) readCachePut(hash, res.json, res.raw);
+    }
     res.sent = payload;
     clearInterval(tick);
     loader.remove();
@@ -242,7 +278,7 @@ async function run(kind, btn) {
       out.append(el('pre', { class: 'raw', style: 'white-space:pre-wrap;font-size:12.5px;background:#f8fafc;padding:10px;border-radius:10px', text: res.raw }));
     } else {
       OCR[got].render(out, res.json);
-      out.insertBefore(el('div', { class: 'detect-chip' }, el('span', { class: 'dot' }), 'Read as ' + KIND_LABEL[got]), out.firstChild);
+      out.insertBefore(el('div', { class: 'detect-chip' }, el('span', { class: 'dot' }), 'Read as ' + KIND_LABEL[got] + (res.route === 'cache' ? ' · saved on this device, not sent again' : '')), out.firstChild);
     }
     addRouteDetails(out, res);
     toast('Read complete');
@@ -254,9 +290,16 @@ async function run(kind, btn) {
     if (viaServer) {
       btn.disabled = false;
       /* التنبيه بيتحط بعد ما القراية على الجهاز تخلص، لأنها بتفضّي المخرجات وتمسحه */
-      const note = el('div', { class: 'callout warn', style: 'margin:0 0 10px', text: kind === 'rx'
-        ? 'The app server did not answer in time, so this was read on the device instead. Handwriting reads poorly this way, so check every line against the prescription.'
-        : 'The app server did not answer in time, so this was read on the device instead. Check the numbers against the original report.' });
+      const quota = e && (e.status === 429 || /quota|limit|exceed/i.test(String(e.message || '')));
+      const why = quota
+        ? 'The free server reads for today are used up, so this was read on the device instead.'
+        : (e && e.offline)
+          ? 'You are offline, so this was read on the device instead.'
+          : 'The app server did not answer in time, so this was read on the device instead.';
+      const tail = kind === 'rx'
+        ? ' Handwriting reads poorly this way, so check every line against the prescription.'
+        : ' Check the numbers against the original report.';
+      const note = el('div', { class: 'callout warn', style: 'margin:0 0 10px', text: why + tail });
       runLocal(kind, btn).catch(() => {}).finally(() => { if (!out.contains(note)) out.prepend(note); });
       return;
     }
@@ -542,7 +585,7 @@ async function runLocal(kind, btn) {
     }
     if (outKind === 'labs' && (parsed.results || []).length < 2) {
       /* the table did not parse: show the plain text rather than an empty lab table */
-      outKind = 'img';
+      outKind = 'text';
       parsed = { document_type: 'unknown', modality: '', body_part: '', patient: {}, date: '', center: '', technique: '', findings: text, impression: '', recommendation: '', raw_text: text };
     }
     loader.remove();
@@ -550,7 +593,7 @@ async function runLocal(kind, btn) {
     state[outKind] = state[outKind] || {};
     state[outKind].data = parsed;
     store.set('last_' + outKind, { data: parsed, at: Date.now() });
-    OCR[outKind].render(out, parsed);
+    OCR[outKind === 'text' ? 'img' : outKind].render(out, parsed);
     out.insertBefore(el('div', { class: 'detect-chip' }, el('span', { class: 'dot' }), 'Read as ' + KIND_LABEL[outKind] + ' · on this device'), out.firstChild);
     out.insertBefore(el('div', { class: 'callout info', text: 'Read with the Tesseract engine locally on this device — printed text only. Numbers and ranges got a second pass tuned for digits, and a range that did not read as two ascending numbers is dropped. High/low flags are not computed here; check the original report.' }), out.firstChild);
     toast('Local read complete');
