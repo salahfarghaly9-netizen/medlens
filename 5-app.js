@@ -988,7 +988,8 @@ function drugGroupsView(out) {
     el('h2', { style: 'font-size:15px', text: 'Browse by group' }),
     el('span', { class: 'hint', text: groups.length.toLocaleString('en-US') + ' groups' })));
   const grid = el('div', { class: 'grp-grid' });
-  for (const g of groups) {
+  const TOP = 60;
+  for (const g of groups.slice(0, TOP)) {
     const b = el('button', { class: 'grp-chip', type: 'button', 'data-no-i18n': '1' });
     b.append(el('span', { class: 'grp-n', text: g.name }));
     b.append(el('span', { class: 'grp-c', text: g.n.toLocaleString('en-US') }));
@@ -1001,6 +1002,9 @@ function drugGroupsView(out) {
     grid.append(b);
   }
   card.append(grid);
+  if (groups.length > TOP) {
+    card.append(el('div', { class: 'tiny', style: 'margin-top:10px', text: 'Showing the ' + TOP + ' largest of ' + groups.length.toLocaleString('en-US') + ' groups. The search box covers every product, so a group not listed here is still one search away.' }));
+  }
   out.append(card);
 }
 
