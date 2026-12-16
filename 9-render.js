@@ -27,9 +27,21 @@ function rawBlock(text) {
   );
 }
 
+function tsvToCsv(tsv) {
+  const cell = v => {
+    let t = String(v == null ? '' : v);
+    if (/^".*"$/.test(t)) t = t.slice(1, -1).replace(/""/g, '"');
+    return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  };
+  const lines = String(tsv || '').replace(/\r/g, '').split('\n').filter(l => l.length);
+  return '\ufeff' + lines.map(l => l.split('\t').map(cell).join(',')).join('\r\n') + '\r\n';
+}
+
 function actions(data, name, summary) {
   const row = el('div', { class: 'btn-row' });
   row.append(el('button', { class: 'btn btn-primary', type: 'button', onclick: () => copyText(summary) }, 'Copy table (Excel)'));
+  /* ملف CSV بيفتح في إكسل على طول، وبـBOM عشان العربي ما يطلعش رموز */
+  row.append(el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => download(name + '.csv', tsvToCsv(summary), 'text/csv;charset=utf-8') }, 'Download table (CSV)'));
   if (data && data.raw_text) {
     row.append(el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => copyText(data.raw_text) }, 'Copy written text'));
   }
