@@ -36,25 +36,27 @@ const el = (tag, attrs, ...kids) => {
 // The figure is drawn once in a 260 x 520 box: tapered limbs, a torso with chest and abdominal
 // contours, and a neck that fills into the shoulders. It is a schematic body, not a medical
 // illustration.
-const BODY = '<g fill="#e3edf2" stroke="#a9c3d2" stroke-width="2" stroke-linejoin="round">' + '<path d="M101,296 C93,330 91,364 92,396 C94,428 96,452 97,466 C92,476 91,490 93,502 C101,506 112,505 117,498 C117,488 116,470 117,452 C119,428 120,396 122,364 Z"/><path d="M159,296 C167,330 169,364 168,396 C166,428 164,452 163,466 C168,476 169,490 167,502 C159,506 148,505 143,498 C143,488 144,470 143,452 C141,428 140,396 138,364 Z"/>' + '<path d="M85,133 C72,146 66,178 61,214 C57,252 55,292 54,320 C53,336 51,348 52,357 C58,361 67,361 74,355 C76,345 76,333 77,319 C78,297 81,259 86,215 C92,177 98,147 101,130 Z"/><path d="M175,133 C188,146 194,178 199,214 C203,252 205,292 206,320 C207,336 209,348 208,357 C202,361 193,361 186,355 C184,345 184,333 183,319 C182,297 179,259 174,215 C168,177 162,147 159,130 Z"/>' + '<path d="M114,82 L114,112 C114,118 118,122 124,122 L136,122 C142,122 146,118 146,112 L146,82 Z" stroke="none"/>' + '<path d="M114,114 C100,118 90,124 85,133 C80,141 78,153 78,167 C78,190 84,212 89,234 C91,248 93,264 93,280 C93,294 95,308 100,315 C106,322 118,324 130,324 C142,324 154,322 160,315 C165,308 167,294 167,280 C167,264 169,248 171,234 C176,212 182,190 182,166 C182,153 180,141 175,133 C170,124 160,118 146,114 Z"/>' + '<path d="M130,14 C113,14 102,30 102,52 C102,70 110,86 121,93 C126,96 134,96 139,93 C150,86 158,70 158,52 C158,30 147,14 130,14 Z"/></g>' + '<g fill="none" stroke="#a9c3d2" stroke-width="1.5" stroke-linecap="round" opacity=".8">' + '<path d="M110 132 q20 8 40 0"/><path d="M104 150 q26 12 52 0"/><path d="M101 186 q13 9 28 5"/><path d="M159 186 q-13 9 -28 5"/><path d="M103 208 q12 8 26 4"/><path d="M157 208 q-12 8 -26 4"/><path d="M130 152 v82"/><path d="M100 268 q16 10 30 4"/><path d="M160 268 q-16 10 -30 4"/><path d="M96 372 q11 6 21 0"/><path d="M164 372 q-11 6 -21 0"/></g>' + '<circle cx="130" cy="242" r="2.4" fill="#a9c3d2"/>';
+const BM_SKIN = 'M243,0 L272,2 L298,12 L314,20 L322,33 L329,38 L324,46 L329,70 L328,87 L344,117 L332,125 L334,145 L330,150 L328,166 L318,171 L297,173 L289,188 L349,219 L393,232 L405,243 L415,260 L427,312 L426,347 L436,404 L438,456 L448,500 L452,599 L458,641 L460,648 L484,680 L500,725 L498,729 L490,728 L471,702 L457,767 L448,769 L440,775 L435,768 L428,769 L425,762 L417,757 L404,701 L404,684 L414,635 L379,529 L376,505 L378,465 L369,401 L365,445 L359,474 L354,555 L369,626 L368,675 L374,733 L373,787 L367,834 L351,895 L348,932 L340,959 L340,1085 L319,1157 L311,1200 L313,1232 L322,1248 L344,1268 L350,1283 L344,1292 L338,1292 L333,1298 L304,1297 L298,1301 L281,1300 L268,1290 L266,1265 L261,1256 L264,1211 L271,1190 L271,1159 L261,1067 L261,1040 L272,961 L272,933 L257,825 L250,724 L242,827 L227,934 L228,964 L238,1037 L238,1072 L232,1108 L228,1186 L235,1210 L239,1255 L233,1268 L233,1287 L216,1301 L201,1301 L196,1297 L169,1299 L161,1292 L154,1291 L150,1284 L154,1270 L176,1250 L189,1225 L184,1173 L165,1110 L158,1076 L160,967 L151,928 L148,892 L133,837 L126,783 L126,718 L132,667 L130,629 L136,591 L146,554 L141,476 L134,440 L131,402 L121,473 L121,527 L85,636 L95,680 L96,699 L83,756 L75,761 L71,769 L65,768 L60,775 L54,773 L52,769 L45,769 L41,763 L34,719 L28,703 L10,728 L0,727 L6,703 L17,679 L42,645 L48,595 L51,507 L62,454 L64,401 L73,353 L73,309 L81,271 L89,251 L105,233 L136,225 L166,207 L186,201 L202,186 L209,169 L212,146 L206,142 L201,144 L195,135 L186,130 L182,120 L179,117 L175,118 L177,104 L173,100 L173,94 L176,88 L176,69 L187,37 L196,24 L221,7 L242,1 Z';
+const BODY = '<image class="bm-photo" x="0" y="0" width="501" height="1302" preserveAspectRatio="xMidYMid meet" href="body-figure.png"/>'
+  + '<path class="bm-skin" d="' + BM_SKIN + '"/>';
 
 const ZONES = [
-  ['head', '<ellipse cx="130" cy="54" rx="27" ry="37"/>'],
-  ['eye', '<circle cx="140" cy="50" r="5"/>'],
-  ['ear', '<ellipse cx="106" cy="56" rx="4.5" ry="9"/><ellipse cx="154" cy="56" rx="4.5" ry="9"/>'],
-  ['nose', '<path d="M130 52 l-7 14 h14 z"/>'],
-  ['throat', '<rect x="117" y="80" width="26" height="32" rx="9"/>'],
-  ['chest', '<path d="M96 128 q34 -7 68 0 l-5 42 q-29 5 -58 0 z"/>'],
-  ['heart', '<circle cx="121" cy="150" r="12"/>'],
-  ['breast', '<ellipse cx="110" cy="160" rx="11" ry="9"/><ellipse cx="150" cy="160" rx="11" ry="9"/>'],
-  ['upper_abdomen', '<rect x="97" y="176" width="66" height="36" rx="12"/>'],
-  ['liver', '<path d="M96 176 h36 a8 8 0 0 1 8 8 v22 h-44 z"/>'],
-  ['lower_abdomen', '<rect x="100" y="214" width="60" height="32" rx="12"/>'],
-  ['urinary', '<path d="M114 218 q16 -9 32 0 q5 17 -16 30 q-21 -13 -16 -30 z"/>'],
-  ['pelvis', '<rect x="99" y="248" width="62" height="28" rx="13"/>'],
-  ['upper_limb', '<rect x="60" y="132" width="26" height="176" rx="13"/><rect x="174" y="132" width="26" height="176" rx="13"/>'],
-  ['lower_limb', '<rect x="98" y="314" width="24" height="180" rx="12"/><rect x="138" y="314" width="24" height="180" rx="12"/>'],
-  ['back', '<rect x="125" y="126" width="10" height="180" rx="5"/>']
+  ['head', '<ellipse cx="262" cy="95" rx="90" ry="92"/>'],
+  ['eye', '<circle cx="312" cy="86" r="17"/>'],
+  ['ear', '<ellipse cx="230" cy="96" rx="15" ry="22"/>'],
+  ['nose', '<path d="M322 96 L346 118 L318 124 Z"/>'],
+  ['throat', '<rect x="246" y="180" width="78" height="66" rx="26"/>'],
+  ['chest', '<rect x="116" y="236" width="292" height="152" rx="60"/>'],
+  ['heart', '<circle cx="330" cy="302" r="32"/>'],
+  ['breast', '<ellipse cx="185" cy="342" rx="34" ry="28"/><ellipse cx="325" cy="342" rx="34" ry="28"/>'],
+  ['upper_abdomen', '<rect x="146" y="380" width="230" height="96" rx="40"/>'],
+  ['liver', '<rect x="146" y="380" width="134" height="88" rx="30"/>'],
+  ['lower_abdomen', '<rect x="156" y="476" width="210" height="124" rx="48"/>'],
+  ['urinary', '<rect x="190" y="486" width="140" height="140" rx="50"/>'],
+  ['pelvis', '<rect x="148" y="598" width="230" height="130" rx="52"/>'],
+  ['upper_limb', '<rect x="20" y="250" width="140" height="560" rx="60"/><rect x="342" y="250" width="140" height="560" rx="60"/>'],
+  ['lower_limb', '<rect x="110" y="745" width="150" height="545" rx="70"/><rect x="242" y="745" width="150" height="545" rx="70"/>'],
+  ['back', '<rect x="232" y="250" width="48" height="450" rx="24"/>']
 ];
 
 
@@ -76,16 +78,26 @@ export function initBodyView(host) {
   const fig = el('div', { class: 'bm-figure' });
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('viewBox', '0 0 260 520');
+  svg.setAttribute('viewBox', '0 0 501 1302');
   svg.setAttribute('class', 'bm-svg');
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', 'Body map');
+  const defs = document.createElementNS(svgNS, 'defs');
+  const cp = document.createElementNS(svgNS, 'clipPath');
+  cp.setAttribute('id', 'bm-clip');
+  const cpp = document.createElementNS(svgNS, 'path');
+  cpp.setAttribute('d', BM_SKIN);
+  cp.append(cpp);
+  defs.append(cp);
+  svg.append(defs);
+
   const mkZone = (id, shapes, extraClass) => {
     const g = document.createElementNS(svgNS, 'g');
     g.setAttribute('class', 'bm-zone' + (extraClass ? ' ' + extraClass : ''));
     g.setAttribute('data-region', id);
     g.setAttribute('tabindex', '0');
     g.setAttribute('role', 'button');
+    if (extraClass !== 'bm-body') g.setAttribute('clip-path', 'url(#bm-clip)');
     const reg = findRegion(id);
     g.setAttribute('aria-label', (reg ? reg.en : id) + ': ' + (reg ? reg.codes.length : 0) + ' codes');
     const tmp = document.createElementNS(svgNS, 'g');
@@ -96,6 +108,7 @@ export function initBodyView(host) {
   mkZone('skin', BODY, 'bm-body');
   for (const [id, shapes] of ZONES) mkZone(id, shapes, '');
   fig.append(svg);
+  fig.append(el('div', { class: 'bm-credit', dir: 'ltr', text: 'Body illustration: Servier Medical Art (smart.servier.com), CC BY 4.0' }));
   wrap.append(fig);
 
   const grid = el('div', { class: 'bm-grid', dir: 'ltr' });
