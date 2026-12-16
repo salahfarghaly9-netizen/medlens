@@ -8,6 +8,7 @@ import { ingredientsOf, lookupIngredient, dailymedUrl, fmtLabelDate, LABEL_SOURC
 import { loadTests, searchTests, testMeta, testCount, TEST_FILTERS, countBySource } from './16-tests.js';
 import { canScan, scanBarcode } from './19-barcode.js';
 import { loadDoses, doseMeta, doseRows, findDose, calculate } from './20-dose.js';
+import { initRangesView, loadRanges } from './21-ranges.js';
 import { visualLines, wordsFromOcr } from './17-labs.js';
 
 const OCR = {
@@ -33,7 +34,7 @@ const ICONS = {
 /* ---------- tabs ---------- */
 /* Three tabs now: Read, Search, Drugs. Read owns all document reading; Search owns the test
    catalogue and ICD-10 behind a segmented switch; Drugs is unchanged. */
-const TAB_VIEW = { read: 'rx', search: 'tests', drugs: 'drugs', doses: 'doses' };
+const TAB_VIEW = { read: 'rx', search: 'tests', drugs: 'drugs', doses: 'doses', ranges: 'ranges' };
 const SEARCH_PANES = ['tests', 'icd'];
 
 function showView(id) {
@@ -46,6 +47,7 @@ function showView(id) {
   if (id === 'drugs') initDrugs();
   if (id === 'tests') initTests();
   if (id === 'doses') initDoses();
+  if (id === 'ranges') initRanges();
   if (id === 'settings') renderSettings();
 }
 
@@ -652,6 +654,23 @@ async function runLocal(kind, btn) {
   } finally { btn.disabled = false; }
 }
 
+
+/* ---------- lab reference ranges ---------- */
+let rangesInited = false;
+async function initRanges() {
+  if (rangesInited) return;
+  rangesInited = true;
+  const host = $('#view-ranges');
+  if (!host) return;
+  host.append(el('div', { class: 'hint', text: 'Loading\u2026' }));
+  try {
+    await loadRanges();
+  } catch (e) {
+    host.textContent = 'Could not load the reference ranges file.';
+    return;
+  }
+  initRangesView(host);
+}
 
 /* ---------- dose check ---------- */
 let dosesInited = false;
