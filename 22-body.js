@@ -33,25 +33,32 @@ const el = (tag, attrs, ...kids) => {
   return n;
 };
 
-// Shapes are drawn once, in a 200 x 400 box. Each group is one tappable region.
+// Shapes are drawn once, in a 200 x 400 box. The body itself is the "skin" hotspot; the named
+// regions sit on top of it and are invisible until hovered or chosen.
+const BODY = '<circle cx="100" cy="40" r="27"/><rect x="91" y="64" width="18" height="22" rx="8"/>'
+  + '<path d="M78 86 h44 a16 16 0 0 1 16 16 v72 a14 14 0 0 1 -14 14 h-48 a14 14 0 0 1 -14 -14 v-72 a16 16 0 0 1 16 -16 z"/>'
+  + '<path d="M52 96 a10 10 0 0 1 20 0 v92 a10 10 0 0 1 -20 0 z"/>'
+  + '<path d="M128 96 a10 10 0 0 1 20 0 v92 a10 10 0 0 1 -20 0 z"/>'
+  + '<path d="M78 190 h20 v150 a10 10 0 0 1 -20 0 z"/>'
+  + '<path d="M102 190 h20 v150 a10 10 0 0 1 -20 0 z"/>';
+
 const ZONES = [
   ['head', '<circle cx="100" cy="40" r="27"/>'],
   ['eye', '<circle cx="112" cy="38" r="6"/>'],
   ['ear', '<ellipse cx="72" cy="44" rx="5" ry="10"/>'],
-  ['nose', '<path d="M100 44 l-6 12 h12 z"/>'],
-  ['throat', '<rect x="91" y="68" width="18" height="16" rx="5"/>'],
-  ['chest', '<rect x="62" y="86" width="76" height="46" rx="14"/>'],
+  ['nose', '<path d="M100 44 l-7 13 h14 z"/>'],
+  ['throat', '<rect x="91" y="66" width="18" height="20" rx="6"/>'],
+  ['chest', '<rect x="64" y="88" width="72" height="44" rx="14"/>'],
   ['heart', '<circle cx="100" cy="106" r="12"/>'],
-  ['breast', '<ellipse cx="79" cy="112" rx="10" ry="8"/><ellipse cx="121" cy="112" rx="10" ry="8"/>'],
-  ['upper_abdomen', '<rect x="64" y="136" width="72" height="32" rx="10"/>'],
-  ['liver', '<path d="M104 134 h30 a8 8 0 0 1 8 8 v18 h-38 z"/>'],
-  ['lower_abdomen', '<rect x="66" y="172" width="68" height="34" rx="10"/>'],
-  ['urinary', '<path d="M88 176 q12 -8 24 0 q4 16 -12 26 q-16 -10 -12 -26 z"/>'],
-  ['pelvis', '<rect x="70" y="210" width="60" height="30" rx="12"/>'],
-  ['upper_limb', '<rect x="34" y="88" width="18" height="118" rx="9"/><rect x="148" y="88" width="18" height="118" rx="9"/>'],
-  ['lower_limb', '<rect x="76" y="244" width="20" height="132" rx="10"/><rect x="104" y="244" width="20" height="132" rx="10"/>'],
-  ['back', '<rect x="95" y="88" width="10" height="120" rx="5"/>'],
-  ['skin', '<rect x="62" y="86" width="76" height="46" rx="14" class="bm-skin-stroke"/><rect x="64" y="136" width="72" height="70" rx="12" class="bm-skin-stroke"/><circle cx="100" cy="40" r="27" class="bm-skin-stroke"/>']
+  ['breast', '<ellipse cx="79" cy="118" rx="9" ry="7"/><ellipse cx="121" cy="118" rx="9" ry="7"/>'],
+  ['upper_abdomen', '<rect x="64" y="134" width="72" height="28" rx="10"/>'],
+  ['liver', '<path d="M104 134 h26 a8 8 0 0 1 8 8 v14 h-34 z"/>'],
+  ['lower_abdomen', '<rect x="66" y="166" width="68" height="22" rx="9"/>'],
+  ['urinary', '<path d="M88 172 q12 -8 24 0 q4 14 -12 24 q-16 -10 -12 -24 z"/>'],
+  ['pelvis', '<rect x="68" y="186" width="64" height="18" rx="9"/>'],
+  ['upper_limb', '<rect x="52" y="96" width="20" height="92" rx="10"/><rect x="128" y="96" width="20" height="92" rx="10"/>'],
+  ['lower_limb', '<rect x="78" y="190" width="20" height="150" rx="10"/><rect x="102" y="190" width="20" height="150" rx="10"/>'],
+  ['back', '<rect x="95" y="88" width="10" height="120" rx="5"/>']
 ];
 
 export function initBodyView(host) {
@@ -75,9 +82,9 @@ export function initBodyView(host) {
   svg.setAttribute('class', 'bm-svg');
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', 'Body map');
-  for (const [id, shapes] of ZONES) {
+  const mkZone = (id, shapes, extraClass) => {
     const g = document.createElementNS(svgNS, 'g');
-    g.setAttribute('class', 'bm-zone');
+    g.setAttribute('class', 'bm-zone' + (extraClass ? ' ' + extraClass : ''));
     g.setAttribute('data-region', id);
     g.setAttribute('tabindex', '0');
     g.setAttribute('role', 'button');
@@ -87,7 +94,9 @@ export function initBodyView(host) {
     tmp.innerHTML = shapes;
     while (tmp.firstChild) g.append(tmp.firstChild);
     svg.append(g);
-  }
+  };
+  mkZone('skin', BODY, 'bm-body');
+  for (const [id, shapes] of ZONES) mkZone(id, shapes, '');
   fig.append(svg);
   wrap.append(fig);
 
