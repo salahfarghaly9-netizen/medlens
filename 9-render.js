@@ -1,6 +1,6 @@
 // MedLens — result rendering
 import { el, esc, copyText, download, normEn } from './6-core.js';
-import { matchDrug, icdSuggest } from './10-search.js';
+import { matchDrug, icdSuggest, loadDrugs, drugCount } from './10-search.js';
 
 const confBadge = c => {
   const v = String(c || '').toLowerCase();
@@ -95,6 +95,11 @@ export function renderRx(host, data) {
     card.append(wrap);
   });
   host.append(card);
+
+  /* الدليل مش محمّل؟ بنحمّله ونعيد الرسم، وإلا كل دواء يطلع «مفيش تطابق» وهو موجود في الدليل */
+  if (!drugCount()) {
+    loadDrugs().then(() => { if (drugCount()) renderRx(host, d); }).catch(() => {});
+  }
 
   const dupes = [...ingredients.entries()].filter(([, names]) => new Set(names).size > 1);
   if (dupes.length) {
