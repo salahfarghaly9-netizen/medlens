@@ -351,7 +351,7 @@ body.menu-open{overflow:hidden}
 .bm-wrap{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start;margin-top:4px}
 @media (max-width:720px){.bm-wrap{grid-template-columns:1fr}}
 .bm-figure{background:#fff;border:1px solid #e2ebef;border-radius:16px;padding:10px;display:flex;justify-content:center}
-.bm-svg{width:100%;max-width:200px;height:auto;display:block}
+.bm-svg{width:100%;max-width:208px;height:auto;display:block}
 .bm-zone{fill:#0e7490;fill-opacity:0;stroke:none;cursor:pointer;pointer-events:all;transition:fill-opacity .12s}
 .bm-zone:hover,.bm-zone:focus{fill-opacity:.45;outline:none}
 .bm-zone.is-on{fill-opacity:.85}
@@ -359,7 +359,7 @@ body.menu-open{overflow:hidden}
 .bm-zone.bm-body:hover{fill:#cfe3ee}
 .bm-zone.bm-body.is-on{fill:#0e7490;stroke:#0b5f76}
 .bm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px}
-.bm-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #dde8ee;border-radius:11px;padding:9px 11px;font-family:inherit;font-size:12.5px;color:#17323d;cursor:pointer;text-align:right}
+.bm-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #dde8ee;border-radius:11px;padding:9px 11px;font-family:inherit;font-size:12.5px;color:#17323d;cursor:pointer;text-align:left}
 .bm-chip b{font-weight:700}
 .bm-chip span{font-size:11px;font-weight:700;color:#0b5f76;background:#e8f4f8;border-radius:7px;padding:2px 6px}
 .bm-chip:hover{border-color:#0891b2}

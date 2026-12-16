@@ -6,7 +6,12 @@
   "codesSource": "ICD-10-CM, US Centers for Medicare & Medicaid Services (CMS) code set, as already shipped in the app's ICD-10 data file.",
   "accessed": "2026-12-16",
   "regionCount": 18,
-  "codeCount": 667
+  "codeCount": 667,
+  "title_en": "Body map",
+  "note_en": "A quick anatomical view of the ICD-10-CM code set. It is not a coding authority and not a substitute for checking the code before you use it.",
+  "mapping_en": "The ICD-10-CM set is arranged by chapter, not by anatomy. Placing a code on a body region is our own arrangement, and a code that belongs to more than one region appears in each of them.",
+  "disclaimer_en": "This screen is a quick anatomical view of the code set, not a coding authority. Check the code before you use it.",
+  "figure_note_en": "The figure is a schematic body, not a medical illustration."
  },
  "regions": [
   {
