@@ -81,7 +81,7 @@ export function initBodyView(host) {
   const fig = el('div', { class: 'bm-figure' });
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('viewBox', '0 0 200 400');
+  svg.setAttribute('viewBox', '0 0 260 520');
   svg.setAttribute('class', 'bm-svg');
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', 'Body map');
