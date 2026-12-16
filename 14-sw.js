@@ -1,11 +1,11 @@
 /* MedLens service worker — التطبيق والبيانات محفوظين للعمل من غير نت، وكمان استقبال الصور المشاركة */
-const VERSION = 'medlens-v37';
+const VERSION = 'medlens-v38';
 
 const SHELL = [
   './',
   'index.html',
   '2-styles.css',
-  '3-icon.svg',
+  'medlens-icon.svg',
   '4-manifest.webmanifest',
   '5-app.js',
   '6-core.js',
@@ -16,10 +16,12 @@ const SHELL = [
   '15-label.js',
   '16-tests.js',
   '17-labs.js', '19-barcode.js', '20-dose.js',
-  '1-15-icon-192.png',
-  '2-16-icon-512.png',
-  '3-17-icon-maskable-512.png',
-  '4-18-apple-touch-icon.png',
+  'medlens-icon-192.png',
+  'medlens-icon-512.png',
+  'medlens-icon-maskable-512.png',
+  'medlens-apple-touch-180.png',
+  'medlens-favicon-32.png',
+  'medlens-favicon-16.png',
 ];
 
 /* بيانات ICD-10 والأدوية — بتتحفظ مرة واحدة وتشتغل أوفلاين بعد كده */

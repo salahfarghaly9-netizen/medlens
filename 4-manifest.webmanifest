@@ -10,25 +10,25 @@
   "theme_color": "#0e7490",
   "icons": [
     {
-      "src": "3-icon.svg",
+      "src": "medlens-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "1-15-icon-192.png",
+      "src": "medlens-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "2-16-icon-512.png",
+      "src": "medlens-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "3-17-icon-maskable-512.png",
+      "src": "medlens-icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
