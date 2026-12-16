@@ -67,18 +67,45 @@ export function cleanClassLabel(raw) {
   return s.replace(/\b([a-z])/g, (m, c) => c.toUpperCase());
 }
 
+/* Labels that are the same word twice ("Multivitamin" / "Multivitamins") collapse into one
+   group, and the spelling of the larger variant is the one shown. Display only: every
+   product keeps its own class string in the dataset. */
+const SPELL = { deriviatives: 'derivatives', antidiabetic: 'anti-diabetic', antiepileptic: 'anti-epileptic' };
+const singular = name => {
+  const low = name.toLowerCase().replace(/[^a-z0-9 \-]/g, '').trim();
+  const fixed = low.split(' ').map(w => SPELL[w] || w).join(' ');
+  return fixed.replace(/s$/, '');
+};
+
 export function drugGroups() {
   if (!drugs) return [];
   if (groupList) return groupList;
-  groupIdx = new Map();
+  const raw = new Map();
   for (let i = 0; i < drugs.length; i++) {
     const k = cleanClassLabel(topClass(drugs[i])) || 'Unclassified';
-    if (!groupIdx.has(k)) groupIdx.set(k, []);
-    groupIdx.get(k).push(i);
+    if (!raw.has(k)) raw.set(k, []);
+    raw.get(k).push(i);
   }
-  groupList = [...groupIdx.entries()].map(([name, ids]) => ({ name, n: ids.length }))
-    .filter(g => g.name !== 'Unclassified')
-    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  const merged = new Map();
+  for (const [name, ids] of raw) {
+    if (name === 'Unclassified') continue;
+    const key = singular(name);
+    const cur = merged.get(key);
+    if (!cur) merged.set(key, { name, ids: ids.slice(), n: ids.length });
+    else {
+      cur.ids.push(...ids);
+      cur.n += ids.length;
+      if (ids.length > (cur.best || 0)) { cur.best = ids.length; cur.name = name; }
+      else if (!cur.best) cur.best = Math.max(cur.n - ids.length, 0);
+    }
+  }
+  groupIdx = new Map();
+  groupList = [];
+  for (const g of merged.values()) {
+    groupIdx.set(g.name, g.ids);
+    groupList.push({ name: g.name, n: g.ids.length });
+  }
+  groupList.sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   return groupList;
 }
 
