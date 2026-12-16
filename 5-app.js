@@ -189,11 +189,12 @@ async function run(kind, btn) {
     const viaServer = e.route === 'worker';
     /* السيرفر ماردش في الوقت: بنقرا على الجهاز على طول بدل ما نعرض خطأ ونخلي المستخدم يضغط تاني */
     if (viaServer) {
-      out.append(el('div', { class: 'callout warn', text: kind === 'rx'
-        ? 'The app server did not answer in time, so this was read on the device instead. Handwriting reads poorly this way, so check every line against the prescription.'
-        : 'The app server did not answer in time, so this was read on the device instead. Check the numbers against the original report.' }));
       btn.disabled = false;
-      runLocal(kind, btn).catch(() => {});
+      /* التنبيه بيتحط بعد ما القراية على الجهاز تخلص، لأنها بتفضّي المخرجات وتمسحه */
+      const note = el('div', { class: 'callout warn', style: 'margin:0 0 10px', text: kind === 'rx'
+        ? 'The app server did not answer in time, so this was read on the device instead. Handwriting reads poorly this way, so check every line against the prescription.'
+        : 'The app server did not answer in time, so this was read on the device instead. Check the numbers against the original report.' });
+      runLocal(kind, btn).catch(() => {}).finally(() => { if (!out.contains(note)) out.prepend(note); });
       return;
     }
     const hint = viaServer
