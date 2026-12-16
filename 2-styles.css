@@ -375,3 +375,70 @@ body.menu-open{overflow:hidden}
 .bm-code{background:#fff;border:1px solid #e6eef2;border-radius:10px;padding:8px 10px;display:flex;gap:9px;align-items:baseline}
 .bm-code b{font-size:12.5px;color:#0b5f76;flex:0 0 auto}
 .bm-code span{font-size:12px;color:#3f5560;line-height:1.45}
+
+/* =====================================================================
+   Design pass — one palette with named roles, one type scale, one
+   spacing rhythm and one radius family, applied across every section.
+   Appended last so it overrides the earlier per-component values.
+   ===================================================================== */
+:root{
+  /* roles */
+  --surface:#eef3f7;
+  --card-surface:#ffffff;
+  --border:#dde6ee;
+  --border-strong:#cbdae4;
+  --primary:#0e7490;
+  --primary-2:#0891b2;
+  --primary-soft:#e8f4f8;
+  --primary-ink:#ffffff;
+  --success:#047857;
+  --warning:#b45309;
+  --danger:#b91c1c;
+  --muted:#5b6b7c;
+  --muted-2:#778692;
+  /* type scale */
+  --fs-11:11px; --fs-12:12px; --fs-13:13px; --fs-15:15px; --fs-16:16.5px; --fs-19:19px; --fs-23:23px;
+  --lh-tight:1.3; --lh-body:1.55;
+  /* spacing rhythm */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:22px;
+  /* shape */
+  --r-sm:10px; --r-md:14px; --r-lg:18px;
+}
+body{line-height:var(--lh-body)}
+h2{letter-spacing:-.01em;line-height:var(--lh-tight)}
+h3{letter-spacing:0;line-height:var(--lh-tight)}
+.card{border-radius:var(--r-lg);border-color:var(--border);padding:var(--s4)}
+.card-title{margin-bottom:var(--s3)}
+.tiny{line-height:1.5;color:var(--muted)}
+.code{border-radius:var(--r-sm)}
+.callout{border-radius:var(--r-md)}
+.row-item{gap:var(--s3)}
+.muted{color:var(--ink-2)}
+
+/* ---------- home ---------- */
+.hm-group h3{font-size:var(--fs-11);letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);margin:0 0 var(--s2);font-weight:800}
+.hm-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+@media (max-width:560px){.hm-grid{grid-template-columns:1fr}}
+.hm-card{display:flex;align-items:center;gap:var(--s3);width:100%;background:var(--card-surface);border:1px solid var(--border);border-radius:var(--r-md);padding:11px 12px;text-align:start;cursor:pointer;font-family:inherit;transition:border-color .15s,background-color .15s,transform .12s}
+.hm-card:hover{border-color:#bfe3ec;background:#fbfdfe}
+.hm-card:active{transform:scale(.995)}
+.hm-ic{width:34px;height:34px;border-radius:var(--r-sm);background:var(--primary-soft);display:grid;place-items:center;font-size:16px;flex:0 0 auto}
+.hm-t{font-size:13.5px;font-weight:700;color:var(--ink);line-height:var(--lh-tight)}
+.hm-s{font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+.hm-n{margin-inline-start:auto;font-size:11px;font-weight:700;color:#0b5f76;background:var(--primary-soft);border-radius:var(--r-sm);padding:3px 7px;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.hm-sec{display:flex;align-items:center;gap:var(--s2);margin:14px 0 2px;font-size:var(--fs-12);font-weight:700;color:var(--ink-2);letter-spacing:.02em}
+.hm-badge{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#eef3f7;color:#41535c;border:1px solid var(--border);flex:0 0 auto;white-space:nowrap}
+.hm-badge.drug{background:#e9f7f0;color:#0b5d3b;border-color:#c6e9d6}
+.hm-badge.icd{background:#eef2fb;color:#33406e;border-color:#d7dff4}
+.hm-badge.test{background:#fdf4e7;color:#8a4b0f;border-color:#f2ddc0}
+.hm-badge.section{background:#f1f5f9;color:#41536a}
+.hm-hit{border-bottom:1px solid #eef2f5}
+.hm-hit:last-child{border-bottom:0}
+.hm-hit .row-item{border-bottom:0;padding:10px 0}
+.hm-detail{padding:2px 0 12px}
+.hm-detail[hidden]{display:none}
+.star{border:0;background:none;font-size:17px;line-height:1;cursor:pointer;padding:2px 4px;color:#c3d0d9;flex:0 0 auto}
+.star.on,.star:hover{color:#f59e0b}
+.hm-dev{margin:16px 2px 0;text-align:center;font-size:var(--fs-12);color:var(--muted);line-height:1.9}
+.hm-dev a{color:var(--primary);text-decoration:none;font-weight:600}
+.hm-dev a:hover{text-decoration:underline}

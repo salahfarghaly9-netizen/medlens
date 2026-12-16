@@ -10,6 +10,7 @@ import { canScan, scanBarcode } from './19-barcode.js';
 import { loadDoses, doseMeta, doseRows, findDose, calculate } from './20-dose.js';
 import { initRangesView, loadRanges } from './21-ranges.js';
 import { initBodyView, loadBody } from './22-body.js';
+import { renderHome, addRecent, favStar, favsCard } from './23-home.js';
 import { visualLines, wordsFromOcr } from './17-labs.js';
 
 const OCR = {
@@ -35,7 +36,7 @@ const ICONS = {
 /* ---------- tabs ---------- */
 /* Three tabs now: Read, Search, Drugs. Read owns all document reading; Search owns the test
    catalogue and ICD-10 behind a segmented switch; Drugs is unchanged. */
-const TAB_VIEW = { read: 'rx', search: 'tests', drugs: 'drugs', doses: 'doses', ranges: 'ranges' };
+const TAB_VIEW = { home: 'home', read: 'rx', search: 'tests', drugs: 'drugs', doses: 'doses', ranges: 'ranges' };
 const SEARCH_PANES = ['tests', 'icd', 'body'];
 
 function showView(id) {
@@ -51,6 +52,7 @@ function showView(id) {
   if (id === 'ranges') initRanges();
   if (id === 'body') initBody();
   if (id === 'settings') renderSettings();
+  if (id === 'home') renderHome($('#view-home'), HOME_CTX);
 }
 
 function setView(name) {
@@ -832,7 +834,12 @@ async function initIcd() {
 function doIcd(q) {
   const out = $('#icd-out');
   if (!out) return;
-  if (!q || q.trim().length < 2) { out.innerHTML = ''; return; }
+  if (!q || q.trim().length < 2) {
+    out.innerHTML = '';
+    const fc = favsCard('icd', (t, k) => { const i = $('#icd-q'); if (i) { i.value = k; doIcd(k); } }, 'Pinned codes');
+    if (fc) out.append(fc);
+    return;
+  }
   const rows = searchICD(q, 40);
   out.innerHTML = '';
   const card = el('div', { class: 'card' });
@@ -844,7 +851,8 @@ function doIcd(q) {
     main.append(el('div', { class: 't', text: r.ar || r.title }));
     if (r.ar) main.append(el('div', { class: 's en', text: r.title }));
     item.append(main);
-    item.append(el('button', { class: 'copy', type: 'button', text: 'Copy', onclick: () => copyText(r.code) }));
+    item.append(favStar({ type: 'icd', key: r.code, label: r.code, sub: r.ar || r.title }));
+    item.append(el('button', { class: 'copy', type: 'button', text: 'Copy', onclick: () => { addRecent({ type: 'icd', key: r.code, label: r.code, sub: r.ar || r.title }); copyText(r.code); } }));
     card.append(item);
   }
   out.append(card);
@@ -912,6 +920,8 @@ function doDrugs(q) {
   if (query.length < 2) {
     out.innerHTML = '';
     if (!query) {
+      const fc = favsCard('drug', (t, k) => { const i = $('#drug-q'); if (i) { i.value = k; doDrugs(k); } }, 'Pinned drugs');
+      if (fc) out.append(fc);
       const hint = el('div', { class: 'card' });
       hint.append(el('div', { class: 'empty', text: 'Type at least two letters. Try “panadol”, “بانادول”, “paracetamol”, or a barcode.' }));
       out.append(hint);
@@ -951,8 +961,9 @@ function doDrugs(q) {
       side.append(el('span', { class: 'badge soft', text: 'price n/a' }));
     }
     item.append(side);
+    item.append(favStar({ type: 'drug', key: r.en, label: r.en, sub: r.ar || r.ing || '' }));
     const refBtn = el('button', { class: 'btn btn-ghost', type: 'button', style: 'margin-top:6px;padding:5px 10px;font-size:12px', text: 'Dose & interactions' });
-    refBtn.addEventListener('click', () => showDrugRef(r));
+    refBtn.addEventListener('click', () => { addRecent({ type: 'drug', key: r.en, label: r.en, sub: r.ar || r.ing || '' }); showDrugRef(r); });
     main.append(refBtn);
     card.append(item);
   }
@@ -1237,7 +1248,8 @@ function renderSettings() {
   own.append(el('div', { style: 'font-size:18px;font-weight:800;color:#0e7490;margin-bottom:6px', html: '<span dir="ltr" style="unicode-bidi:isolate">MedLens<span style="font-size:.5em;vertical-align:super;font-weight:600">™</span></span>' }));
   own.append(el('div', { class: 'tiny', text: 'Reads prescriptions, lab results and imaging reports, with ICD-10 search and the Egyptian drug guide.' }));
   const dev = el('div', { dir: 'ltr', style: 'margin-top:12px;padding-top:10px;border-top:1px solid #e3eaee;color:#41535c;font-size:12.5px;line-height:1.8;text-align:right' });
-  dev.append(el('div', { text: 'Developed by Salah Farghaly' }));
+  dev.append(el('div', {}, 'Developer: ', el('strong', { text: 'Salah Farghaly' }), ' · ',
+    el('a', { href: 'https://www.linkedin.com/in/salah-farghaly-5a0a9b147', target: '_blank', rel: 'noopener', style: 'color:#0e7490;text-decoration:none;font-weight:600', text: 'LinkedIn' })));
   dev.append(el('div', { text: '2026 · All rights reserved' }));
   own.append(dev);
   own.append(el('div', { class: 'tiny', style: 'margin-top:8px', text: 'Version 1.0' }));
@@ -1255,9 +1267,26 @@ async function fillModels() {
   } catch {}
 }
 
+/* ---------- home screen wiring ---------- */
+const HOME_CTX = {
+  go: name => setView(name),
+  openIn: (type, key) => {
+    if (type === 'drug') {
+      setView('drugs');
+      const i = $('#drug-q'); if (i) { i.value = key; doDrugs(key); }
+    } else if (type === 'icd') {
+      setView('icd');
+      const i = $('#icd-q'); if (i) { i.value = key; doIcd(key); }
+    } else if (type === 'test') {
+      setView('search');
+      const i = $('#test-q'); if (i) { i.value = key; renderTests($('#test-out'), key, 'All'); }
+    }
+  },
+};
+
 /* ---------- boot ---------- */
 for (const kind of Object.keys(OCR)) buildOcr(kind);
-setView('read');
+setView('home');
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   /* When a new service worker takes over, reload once so an already-installed app shows the
      new build on its FIRST visit after an update, not its second. The guard is per cache

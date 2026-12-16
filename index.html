@@ -51,10 +51,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <button class="menu-item" type="button" data-go="read"><span class="mi">📄</span><span><b>Read a document</b><em>Prescription, lab report or imaging report — the app works out which</em></span></button>
-    <button class="menu-item" type="button" data-go="search"><span class="mi">🔎</span><span><b>Search tests &amp; codes</b><em>Imaging studies, lab tests, ICD-10</em></span></button>
-    <button class="menu-item" type="button" data-go="doses"><span class="mi">💉</span><span><b>Dose check</b><em>Paediatric and renal, with the working shown</em></span></button>
+    <button class="menu-item" type="button" data-go="home"><span class="mi">🏠</span><span><b>Home</b><em>Every section in one place, with one search box</em></span></button>
+    <button class="menu-item" type="button" data-go="read"><span class="mi">📄</span><span><b>Read a prescription</b><em>Handwritten or printed — the app works out which</em></span></button>
+    <button class="menu-item" type="button" data-go="labs"><span class="mi">🧪</span><span><b>Read a lab report</b><em>Photograph the results page</em></span></button>
+    <button class="menu-item" type="button" data-go="img"><span class="mi">🩻</span><span><b>Read an imaging report</b><em>CT, MRI, ultrasound and X-ray reports</em></span></button>
+    <button class="menu-item" type="button" data-go="search"><span class="mi">🔎</span><span><b>Tests &amp; imaging</b><em>ICD-10-PCS names and LOINC lab tests</em></span></button>
+    <button class="menu-item" type="button" data-go="icd"><span class="mi">🔖</span><span><b>ICD-10 codes</b><em>Arabic, Egyptian Arabic, English or a code</em></span></button>
     <button class="menu-item" type="button" data-go="body"><span class="mi">🧍</span><span><b>Body map</b><em>Tap a region, see that region's ICD-10-CM codes</em></span></button>
+    <button class="menu-item" type="button" data-go="doses"><span class="mi">💉</span><span><b>Dose check</b><em>Paediatric and renal, with the working shown</em></span></button>
     <button class="menu-item" type="button" data-go="ranges"><span class="mi">📊</span><span><b>Lab reference ranges</b><em>Arabic ranges with the unit, the age band and the source on every row</em></span></button>
     <button class="menu-item" type="button" data-go="drugs"><span class="mi">💊</span><span><b>Egyptian drug guide</b><em>27,617 products, approximate prices</em></span></button>
     <div class="menu-sep"></div>
@@ -71,6 +75,7 @@
 
 
 <main id="main">
+  <section class="view" id="view-home" data-title="Home"></section>
   <section class="view" id="view-rx" data-title="Prescription"></section>
   <section class="view" id="view-labs" data-title="Labs"></section>
   <section class="view" id="view-img" data-title="Imaging"></section>
@@ -85,12 +90,13 @@
 
 <footer id="app-foot" dir="ltr" style="text-align:center;color:#6b7c85;font-size:11.5px;line-height:1.75;padding:22px 16px calc(84px + env(safe-area-inset-bottom));letter-spacing:.1px">
   <div>Trial version · use synthetic or redacted documents only</div>
-  <div>Developed by Salah Farghaly</div>
+  <div>Developer: <strong style="color:#41535c">Salah Farghaly</strong> · <a href="https://www.linkedin.com/in/salah-farghaly-5a0a9b147" target="_blank" rel="noopener" style="color:#0e7490;text-decoration:none;font-weight:600">LinkedIn</a></div>
   <div>2026 · All rights reserved</div>
 </footer>
 
 <nav class="tabbar" aria-label="Navigation">
-  <button class="tab is-active" data-view="read" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span>Read</span></button>
+  <button class="tab is-active" data-view="home" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.6 12 3.4l8.5 7.2"/><path d="M5.5 9.6V19a1.6 1.6 0 0 0 1.6 1.6h3.1v-5.4h3.6v5.4h3.1A1.6 1.6 0 0 0 18.5 19V9.6"/></svg></span><span>Home</span></button>
+  <button class="tab" data-view="read" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span>Read</span></button>
   <button class="tab" data-view="search" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span>Search</span></button>
   <button class="tab" data-view="doses" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-4M9 15l6-6M14 4l6 6-4 4-6-6 4-4Z"/><path d="M7 17l-3 3"/></svg></span><span>Doses</span></button>
   <button class="tab" data-view="ranges" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9M12 19V5M19 19v-7"/></svg></span><span>Ranges</span></button>
