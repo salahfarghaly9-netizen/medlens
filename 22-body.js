@@ -33,57 +33,35 @@ const el = (tag, attrs, ...kids) => {
   return n;
 };
 
-// The figure is drawn once in a 220 x 470 box: limbs as outlined tubes, the torso and head as
-// filled paths, and light contour lines. It is a schematic body, not a medical illustration.
-const LIMBS = '<path d="M74 108 C63 120 57 146 55 176 C53 204 54 230 57 250"/>'
-  + '<path d="M146 108 C157 120 163 146 165 176 C167 204 166 230 163 250"/>'
-  + '<path d="M94 248 C92 286 92 326 94 364 C95 394 96 414 97 428"/>'
-  + '<path d="M126 248 C128 286 128 326 126 364 C125 394 124 414 123 428"/>';
-
-const BODY = '<g fill="none" stroke-linecap="round" stroke="#b6ccd8" stroke-width="25">'
-  + '<path d="M74 108 C63 120 57 146 55 176 C53 204 54 230 57 250"/>'
-  + '<path d="M146 108 C157 120 163 146 165 176 C167 204 166 230 163 250"/>'
-  + '<path d="M94 248 C92 286 92 326 94 364 C95 394 96 414 97 428"/>'
-  + '<path d="M126 248 C128 286 128 326 126 364 C125 394 124 414 123 428"/></g>'
-  + '<g fill="none" stroke-linecap="round" stroke="#e3edf2" stroke-width="22.6">'
-  + '<path d="M74 108 C63 120 57 146 55 176 C53 204 54 230 57 250"/>'
-  + '<path d="M146 108 C157 120 163 146 165 176 C167 204 166 230 163 250"/>'
-  + '<path d="M94 248 C92 286 92 326 94 364 C95 394 96 414 97 428"/>'
-  + '<path d="M126 248 C128 286 128 326 126 364 C125 394 124 414 123 428"/></g>'
-  + '<g fill="#e3edf2" stroke="#b6ccd8" stroke-width="1.6" stroke-linejoin="round">'
-  + '<path d="M110 92 C98 92 86 96 78 101 C69 106 66 117 65 131 C64 153 68 175 72 195 C75 209 76 222 76 234 C76 242 78 248 82 252 C86 256 92 258 96 258 C100 258 104 254 108 250 L112 250 C116 254 120 258 124 258 C128 258 134 256 138 252 C142 248 144 242 144 234 C144 222 145 209 148 195 C152 175 156 153 155 131 C154 117 151 106 142 101 C134 96 122 92 110 92 Z"/>'
-  + '<rect x="101" y="68" width="18" height="28" rx="9"/>'
-  + '<path d="M110 14 C96 14 85 27 85 45 C85 61 92 73 102 79 C106 81 114 81 118 79 C128 73 135 61 135 45 C135 27 124 14 110 14 Z"/>'
-  + '<ellipse cx="84" cy="48" rx="4" ry="8"/><ellipse cx="136" cy="48" rx="4" ry="8"/>'
-  + '<ellipse cx="57" cy="260" rx="9" ry="11"/><ellipse cx="163" cy="260" rx="9" ry="11"/>'
-  + '<ellipse cx="92" cy="438" rx="13" ry="8"/><ellipse cx="128" cy="438" rx="13" ry="8"/></g>'
-  + '<g fill="none" stroke="#b6ccd8" stroke-width="1.2" stroke-linecap="round" opacity=".9">'
-  + '<path d="M92 112 q18 -6 36 0"/><path d="M86 126 q10 6 18 3"/><path d="M134 126 q-10 6 -18 3"/>'
-  + '<path d="M84 142 q12 8 24 4"/><path d="M136 142 q-12 8 -24 4"/><path d="M86 158 q11 8 22 4"/>'
-  + '<path d="M134 158 q-11 8 -22 4"/><path d="M88 176 q10 7 20 3"/><path d="M132 176 q-10 7 -20 3"/>'
-  + '<path d="M110 128 v54"/><path d="M82 232 q12 8 26 4"/><path d="M138 232 q-12 8 -26 4"/>'
-  + '<ellipse cx="92" cy="352" rx="6" ry="5"/><ellipse cx="128" cy="352" rx="6" ry="5"/>'
-  + '<path d="M88 414 q7 5 13 0"/><path d="M119 414 q7 5 13 0"/>'
-  + '<path d="M59 188 q7 5 0 9"/><path d="M161 188 q-7 5 0 9"/></g>'
-  + '<circle cx="110" cy="218" r="2.3" fill="#b6ccd8"/>';
+// The figure is drawn once in a 260 x 520 box: tapered limbs, a torso with chest and abdominal
+// contours, and a neck that fills into the shoulders. It is a schematic body, not a medical
+// illustration.
+const BODY = '<g fill="#e3edf2" stroke="#a9c3d2" stroke-width="2" stroke-linejoin="round">' + '<path d="M86,116 C74,130 68,172 64,216 C60,258 58,300 58,326 C53,334 53,351 61,355 C70,359 77,351 77,339 C79,324 79,298 81,262 C85,214 91,166 97,126 Z"/><path d="M174,116 C186,130 192,172 196,216 C200,258 202,300 202,326 C207,334 207,351 199,355 C190,359 183,351 183,339 C181,324 181,298 179,262 C175,214 169,166 163,126 Z"/>'
+  + '<path d="M94,300 C90,340 88,382 90,420 C91,448 92,466 94,478 C88,486 88,498 97,500 C108,502 117,496 117,486 C117,470 117,448 119,420 C121,382 122,340 124,300 Z"/><path d="M166,300 C170,340 172,382 170,420 C169,448 168,466 166,478 C172,486 172,498 163,500 C152,502 143,496 143,486 C143,470 143,448 141,420 C139,382 138,340 136,300 Z"/>'
+  + '<path d="M130,104 C112,104 96,108 86,114 C78,119 74,130 73,144 C72,170 78,196 84,222 C88,240 90,258 90,272 C90,286 92,296 96,302 C100,308 106,310 110,306 C114,302 118,298 122,296 L138,296 C142,298 146,302 150,306 C154,310 160,308 164,302 C168,296 170,286 170,272 C170,258 172,240 176,222 C182,196 188,170 187,144 C186,130 182,119 174,114 C164,108 148,104 130,104 Z"/>'
+  + '<path d="M130,16 C114,16 103,31 103,52 C103,69 110,84 120,91 C125,94 135,94 140,91 C150,84 157,69 157,52 C157,31 146,16 130,16 Z"/></g>'
+  + '<path d="M117,82 L117,104 C117,112 121,117 128,117 L132,117 C139,117 143,112 143,104 L143,82 Z" fill="#e3edf2" stroke="none"/>'
+  + '<g fill="none" stroke="#a9c3d2" stroke-width="1.5" stroke-linecap="round" opacity=".85">'
+  + '<path d="M104 124 q26 -8 52 0"/><path d="M98 140 q12 8 24 4"/><path d="M162 140 q-12 8 -24 4"/><path d="M96 158 q13 9 26 5"/><path d="M164 158 q-13 9 -26 5"/><path d="M98 178 q12 8 24 5"/><path d="M162 178 q-12 8 -24 5"/><path d="M102 198 q10 7 20 4"/><path d="M158 198 q-10 7 -20 4"/><path d="M130 142 v78"/><path d="M96 252 q16 10 30 4"/><path d="M164 252 q-16 10 -30 4"/><path d="M106 350 q12 6 22 0"/></g>'
+  + '<circle cx="130" cy="238" r="2.6" fill="#a9c3d2"/>';
 
 const ZONES = [
-  ['head', '<circle cx="110" cy="46" r="31"/>'],
-  ['eye', '<circle cx="118" cy="44" r="5.5"/>'],
-  ['ear', '<ellipse cx="84" cy="48" rx="6" ry="10"/>'],
-  ['nose', '<path d="M110 48 l-7 13 h14 z"/>'],
-  ['throat', '<rect x="100" y="66" width="20" height="30" rx="8"/>'],
-  ['chest', '<rect x="76" y="100" width="68" height="46" rx="16"/>'],
-  ['heart', '<circle cx="104" cy="126" r="12"/>'],
-  ['breast', '<ellipse cx="93" cy="134" rx="11" ry="8"/><ellipse cx="127" cy="134" rx="11" ry="8"/>'],
-  ['upper_abdomen', '<rect x="78" y="146" width="64" height="34" rx="12"/>'],
-  ['liver', '<path d="M80 146 h32 a6 6 0 0 1 6 6 v18 h-38 z"/>'],
-  ['lower_abdomen', '<rect x="80" y="182" width="60" height="28" rx="11"/>'],
-  ['urinary', '<path d="M96 186 q14 -8 28 0 q5 16 -14 28 q-19 -12 -14 -28 z"/>'],
-  ['pelvis', '<rect x="78" y="212" width="64" height="26" rx="12"/>'],
-  ['upper_limb', '<rect x="49" y="112" width="24" height="140" rx="12"/><rect x="147" y="112" width="24" height="140" rx="12"/>'],
-  ['lower_limb', '<rect x="81" y="252" width="26" height="178" rx="13"/><rect x="113" y="252" width="26" height="178" rx="13"/>'],
-  ['back', '<rect x="106" y="100" width="9" height="150" rx="4.5"/>']
+  ['head', '<circle cx="130" cy="52" r="35"/>'],
+  ['eye', '<circle cx="138" cy="50" r="6"/>'],
+  ['ear', '<ellipse cx="100" cy="56" rx="6" ry="11"/>'],
+  ['nose', '<path d="M130 54 l-8 15 h16 z"/>'],
+  ['throat', '<rect x="115" y="78" width="30" height="34" rx="10"/>'],
+  ['chest', '<rect x="86" y="118" width="88" height="54" rx="18"/>'],
+  ['heart', '<circle cx="122" cy="148" r="13"/>'],
+  ['breast', '<ellipse cx="108" cy="158" rx="12" ry="9"/><ellipse cx="152" cy="158" rx="12" ry="9"/>'],
+  ['upper_abdomen', '<rect x="88" y="174" width="84" height="40" rx="14"/>'],
+  ['liver', '<path d="M92 174 h38 a8 8 0 0 1 8 8 v22 h-46 z"/>'],
+  ['lower_abdomen', '<rect x="92" y="216" width="76" height="32" rx="12"/>'],
+  ['urinary', '<path d="M112 220 q18 -10 36 0 q6 18 -18 32 q-24 -14 -18 -32 z"/>'],
+  ['pelvis', '<rect x="90" y="250" width="80" height="30" rx="14"/>'],
+  ['upper_limb', '<rect x="55" y="130" width="28" height="180" rx="14"/><rect x="177" y="130" width="28" height="180" rx="14"/>'],
+  ['lower_limb', '<rect x="96" y="312" width="30" height="180" rx="15"/><rect x="134" y="312" width="30" height="180" rx="15"/>'],
+  ['back', '<rect x="125" y="118" width="10" height="180" rx="5"/>']
 ];
 
 export function initBodyView(host) {

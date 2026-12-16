@@ -348,10 +348,10 @@ body.menu-open{overflow:hidden}
 .rg-note{margin-top:16px}
 
 /* ---------- body map ---------- */
-.bm-wrap{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start;margin-top:4px}
+.bm-wrap{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start;margin-top:4px}
 @media (max-width:720px){.bm-wrap{grid-template-columns:1fr}}
-.bm-figure{background:#fff;border:1px solid #e2ebef;border-radius:16px;padding:10px;display:flex;justify-content:center}
-.bm-svg{width:100%;max-width:208px;height:auto;display:block}
+.bm-figure{background:#fff;border:1px solid #e2ebef;border-radius:16px;padding:14px;display:block}
+.bm-svg{width:100%;height:auto;display:block;margin:0 auto}
 .bm-zone{fill:#0e7490;fill-opacity:0;stroke:none;cursor:pointer;pointer-events:all;transition:fill-opacity .12s}
 .bm-zone:hover,.bm-zone:focus{fill-opacity:.45;outline:none}
 .bm-zone.is-on{fill-opacity:.85}
