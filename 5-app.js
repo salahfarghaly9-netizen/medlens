@@ -107,7 +107,7 @@ function buildOcr(kind) {
   const host = $('#view-' + kind);
   const cfg = OCR[kind];
   host.innerHTML = '';
-  host.append(el('div', { class: 'callout bad', role: 'note', id: 'safety-' + kind, style: 'margin:0 0 12px', text: 'Real patient documents must not be uploaded. Use synthetic or redacted documents only.' }));
+
   const card = el('div', { class: 'card' });
   card.append(el('div', { class: 'card-title' },
     el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS[kind]}</span> ${esc(cfg.title)}` }),
@@ -133,6 +133,7 @@ function buildOcr(kind) {
   up.append(camInput, galInput);
   const btnOrder = TOUCH ? [btnGal, btnCam] : [btnCam, btnGal];
   card.append(up, el('div', { class: 'btn-row' }, ...btnOrder));
+  card.append(el('div', { class: 'tiny', style: 'margin-top:8px;text-align:center', text: 'Trial version: a limited number of server reads per day, so a read may not go through when the limit is reached. The on-device read has no limit.' }));
   host.append(card);
 
   const out = el('div', { id: 'out-' + kind });
@@ -650,11 +651,11 @@ async function initDrugs() {
     card.append(el('div', { class: 'tiny', style: 'margin-top:6px;text-align:center', text: 'The camera stays on this device. Nothing is uploaded.' }));
   }
   card.append(el('div', { class: 'tiny', id: 'drug-meta', style: 'margin-top:8px', text: 'Loading prices…' }));
-  const src = el('div', { class: 'callout info tiny', id: 'drug-source', style: 'margin:10px 0 0' });
-  card.append(src);
   host.append(card);
   const out = el('div', { id: 'drug-out' });
   host.append(out);
+  const src = el('div', { class: 'tiny', id: 'drug-source', style: 'margin:16px 2px 0;color:#6b7c85;line-height:1.6' });
+  host.append(src);
 
   try {
     const n = await loadDrugs();
