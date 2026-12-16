@@ -49,16 +49,35 @@ export const drugMeta = () => drugsMeta || {};
 let groupIdx = null, groupList = null;
 const topClass = d => ((d.cls || '').split('\u203a')[0] || '').trim() || 'Unclassified';
 
+/* The dataset's class field is not a taxonomy: it mixes one plain word with dotted fragments
+   and abbreviations ("Nsald.acetic Acid Deriviatives"). This cleans the LABEL ONLY, for the
+   browse grid. The products and their class strings are untouched, and every product stays
+   reachable through search. */
+const ABBR = {
+  nsaid: 'NSAID', nsaids: 'NSAID', ppi: 'PPI', ppis: 'PPI', ace: 'ACE inhibitor', arb: 'ARB',
+  ssri: 'SSRI', snri: 'SNRI', tca: 'TCA', h2: 'H2 blocker', dmard: 'DMARD',
+};
+export function cleanClassLabel(raw) {
+  const first = String(raw || '').split(/[.\u203a]/)[0].trim();
+  if (!first) return '';
+  const key = first.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (ABBR[key]) return ABBR[key];
+  const s = first.replace(/\bnsald\b/ig, 'NSAID').replace(/\bnsaids\b/ig, 'NSAID').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  return s.replace(/\b([a-z])/g, (m, c) => c.toUpperCase());
+}
+
 export function drugGroups() {
   if (!drugs) return [];
   if (groupList) return groupList;
   groupIdx = new Map();
   for (let i = 0; i < drugs.length; i++) {
-    const k = topClass(drugs[i]);
+    const k = cleanClassLabel(topClass(drugs[i])) || 'Unclassified';
     if (!groupIdx.has(k)) groupIdx.set(k, []);
     groupIdx.get(k).push(i);
   }
   groupList = [...groupIdx.entries()].map(([name, ids]) => ({ name, n: ids.length }))
+    .filter(g => g.name !== 'Unclassified')
     .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   return groupList;
 }

@@ -8,6 +8,7 @@ import { loadDrugs, searchDrugs, drugCount, loadICD, searchICD, icdCount } from 
 import { loadTests, searchTests, testCount, isLab } from './16-tests.js';
 import { icon } from './25-icons.js';
 import { lang } from './24-i18n.js';
+import { loadBody, bodyMeta } from './22-body.js';
 
 const RECENT_KEY = 'medlens:recent.v1';
 const FAV_KEY = 'medlens:favs.v1';
@@ -110,7 +111,7 @@ export const SECTIONS = [
   },
 ];
 
-const counts = { drug: 0, icd: 0, test: 0 };
+const counts = { drug: 0, icd: 0, test: 0, body: 0, bodyRegions: 0 };
 let started = false;
 
 /* ---------- the home screen ---------- */
@@ -161,7 +162,7 @@ export function renderHome(host, ctx) {
     card.append(el('div', { class: 'hm-group' }, el('h3', { text: g.group })));
     const grid = el('div', { class: 'hm-grid' });
     for (const s of g.items) {
-      const b = el('button', { class: 'hm-card', type: 'button' });
+      const b = el('button', { class: 'hm-card', type: 'button', 'data-go': s.go });
       b.append(el('span', { class: 'hm-ic', html: icon(s.ico) }));
       const txt = el('span', { style: 'min-width:0' });
       txt.append(el('div', { class: 'hm-t', text: s.title }));
@@ -194,8 +195,14 @@ export function renderHome(host, ctx) {
     if (counts.icd) bits.push(counts.icd.toLocaleString('en-US') + (ar ? ' كود' : ' codes'));
     if (counts.test) bits.push(counts.test.toLocaleString('en-US') + (ar ? ' تحليل' : ' tests'));
     hint.textContent = bits.length ? bits.join(' · ') : (ar ? 'أدوية · أكواد · تحاليل' : 'Drugs · ICD-10 · tests');
+    /* the body card carries its own real figures, taken from 22-body.json */
+    const bodyCard = host.querySelector('.hm-card[data-go="body"]');
+    if (bodyCard && counts.body) {
+      const sub = bodyCard.querySelector('.hm-s');
+      if (sub) sub.textContent = counts.bodyRegions + ' regions · ' + counts.body + ' codes — tap a region';
+    }
     for (const b of host.querySelectorAll('.hm-card')) {
-      const s = SECTIONS.flatMap(x => x.items).find(x => x.title === b.querySelector('.hm-t')?.textContent);
+      const s = SECTIONS.flatMap(x => x.items).find(x => x.go === b.dataset.go);
       const n = s ? countFor(s.go) : '';
       const badge = b.querySelector('.hm-n');
       if (n && !badge) b.append(el('span', { class: 'hm-n', text: n }));
@@ -234,7 +241,8 @@ export function renderHome(host, ctx) {
 
 function countFor(go) {
   if (go === 'drugs') return counts.drug ? counts.drug.toLocaleString('en-US') : '';
-  if (go === 'icd' || go === 'body') return counts.icd ? counts.icd.toLocaleString('en-US') : '';
+  if (go === 'icd') return counts.icd ? counts.icd.toLocaleString('en-US') : '';
+  if (go === 'body') return counts.body ? counts.body.toLocaleString('en-US') : '';
   if (go === 'search') return counts.test ? counts.test.toLocaleString('en-US') : '';
   return '';
 }
@@ -252,6 +260,7 @@ function ensureData(paintCounts, runSearch) {
   loadICD().then(n => { counts.icd = n; done(); }).catch(() => {});
   loadTests().then(n => { counts.test = n; done(); }).catch(() => {});
   loadDrugs().then(n => { counts.drug = n; done(); }).catch(() => {});
+  loadBody().then(() => { const m = bodyMeta(); counts.body = m.codeCount || 0; counts.bodyRegions = m.regionCount || 0; done(); }).catch(() => {});
 }
 
 function resultRow(type, r, ctx) {
