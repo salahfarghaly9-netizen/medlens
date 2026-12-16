@@ -5,7 +5,7 @@ import { PROMPTS } from './8-prompts.js';
 import { loadICD, loadDrugs, searchICD, searchDrugs, icdCount, drugCount, drugMeta } from './10-search.js';
 import { renderRx, renderLabs, renderImg } from './9-render.js';
 import { ingredientsOf, lookupIngredient, dailymedUrl, fmtLabelDate, LABEL_SOURCE } from './15-label.js';
-import { loadTests, searchTests, testMeta, testCount, TEST_FILTERS } from './16-tests.js';
+import { loadTests, searchTests, testMeta, testCount, TEST_FILTERS, countBySource } from './16-tests.js';
 import { visualLines, wordsFromOcr } from './17-labs.js';
 
 const OCR = {
@@ -743,10 +743,10 @@ async function initTests() {
   host.innerHTML = '';
   const card = el('div', { class: 'card' });
   card.append(el('div', { class: 'card-title' },
-    el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.tests}</span> Imaging studies` }),
+    el('h2', { class: 'with-ico', html: `<span class="hi">${ICONS.tests}</span> Imaging &amp; lab tests` }),
     el('span', { class: 'hint', id: 'test-count', text: 'Loading\u2026' })));
   const bar = el('div', { class: 'searchbar' });
-  const input = el('input', { type: 'search', id: 'test-q', placeholder: 'MRI brain, CT abdomen, ultrasound\u2026', autocomplete: 'off' });
+  const input = el('input', { type: 'search', id: 'test-q', placeholder: 'MRI brain, haemoglobin, creatinine, ultrasound\u2026', autocomplete: 'off' });
   bar.append(el('span', { class: 'si', text: '\ud83d\udd0d' }), input);
   card.append(bar);
   const chips = el('div', { class: 'chips', id: 'test-chips' });
@@ -773,10 +773,13 @@ async function initTests() {
   try {
     const n = await loadTests();
     const meta = testMeta();
-    $('#test-count').textContent = n.toLocaleString('en-US') + ' studies';
-    src.append(document.createTextNode('Names are the official ' + (meta.source || 'ICD-10-PCS') + ' procedure descriptions (' + (meta.version || '') + '), ' + (meta.license || '') + '. '));
-    src.append(el('a', { href: meta.source_url || 'https://www.cms.gov/medicare/coding-billing/icd-10-codes', target: '_blank', rel: 'noopener', text: 'cms.gov' }));
-    src.append(document.createTextNode('. English only for now: the Arabic names and the LOINC codes are coming, and the list is built to take them. No preparation instructions, no advice, and no description of what a study shows \u2014 those are not in this source and I will not invent them.'));
+    const c = countBySource();
+    $('#test-count').textContent = n.toLocaleString('en-US') + ' \u00b7 ' + c.imaging.toLocaleString('en-US') + ' imaging \u00b7 ' + c.lab.toLocaleString('en-US') + ' lab';
+    src.append(document.createTextNode('Imaging names are the official ICD-10-PCS procedure descriptions (US CMS, public domain, FY 2027 file). Lab names are the official LOINC long common names (release 2.83), with the Arabic name only where the official Arabic (Jordan) variant has one \u2014 no machine translation is used, because the LOINC licence does not allow it. Nothing here is preparation or advice, and nothing describes what a result means. '));
+    src.append(el('a', { href: 'https://loinc.org', target: '_blank', rel: 'noopener', text: 'loinc.org' }));
+    src.append(document.createTextNode(' \u00b7 '));
+    src.append(el('a', { href: 'https://www.cms.gov/medicare/coding-billing/icd-10-codes', target: '_blank', rel: 'noopener', text: 'cms.gov' }));
+    src.append(document.createTextNode('. ' + (meta.notice || '')));
   } catch {
     $('#test-count').textContent = 'Failed to load';
   }
@@ -805,7 +808,7 @@ function renderTests(out, query, filter) {
     if (r.ar) main.append(el('div', { class: 'tiny', dir: 'auto', text: r.ar }));
     item.append(main);
     const side = el('div', { style: 'display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto' });
-    const slug = String(r.mod || 'other').toLowerCase().replace(/[^a-z]/g, '');
+    const slug = /^LOINC/.test(r.source || '') ? 'other' : String(r.mod || 'other').toLowerCase().replace(/[^a-z]/g, '');
     side.append(el('span', { class: 'tag tag-' + (slug || 'other'), text: r.mod }));
     side.append(el('span', { class: 'code-line', text: r.code }));
     item.append(side);

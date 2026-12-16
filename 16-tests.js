@@ -1,7 +1,8 @@
-// MedLens — imaging study catalogue.
-// Names are the official ICD-10-PCS procedure-code descriptions (US CMS, public domain).
-// Every row also carries name_ar and loinc_code, empty for now, so the LOINC pass can fill
-// them in without changing the shape of the list or the search.
+// MedLens — imaging and laboratory catalogue, one searchable list.
+// Imaging names are the official ICD-10-PCS procedure descriptions (US CMS, public domain).
+// Lab names are the official LOINC long common names (LOINC 2.83), with the Arabic name only
+// where the official Arabic (Jordan) variant file carries a translation. Nothing is translated
+// here: LOINC forbids machine translation of its content.
 // There is no clinical description, no preparation instruction and no advice in this file,
 // because there is no source for those here and inventing them is not acceptable.
 
@@ -34,22 +35,42 @@ export function searchTests(query, filter = 'All', limit = 60) {
   const out = [];
   for (let i = 0; i < tests.length; i++) {
     const t = tests[i];
-    if (filter && filter !== 'All' && t.mod !== filter) continue;
+    if (filter && filter !== 'All') {
+      if (filter === 'Labs') { if (!isLab(t)) continue; }
+      else if (filter === 'Other') { if (isLab(t) || t.mod !== 'Other') continue; }
+      else if (t.mod !== filter) continue;
+    }
     if (!tokens.length) { out.push({ ...t, score: 0 }); if (out.length >= limit) break; continue; }
     let score = 0, all = true;
     for (const tok of tokens) {
       if (!idx[i].includes(tok)) { all = false; break; }
       score += 1;
       if (t.body && t.body.toLowerCase().startsWith(tok)) score += 3;
+      if (t.en.toLowerCase().startsWith(tok)) score += 5;
+      if (t.ar && t.ar.toLowerCase().startsWith(tok)) score += 5;
       if (t.mod.toLowerCase() === tok) score += 2;
     }
     if (!all) continue;
     // prefer the plain study over its contrast variants when both match
     if (t.contrast === 'None') score += 2;
+    // the common lab orders come before the rare variants of the same test
+    if (t.contrast === 'Order') score += 4;
+    // a measured result is what someone searching a test name usually wants, not a presence/absence variant
+    if (/\[(mass|units|moles|arbitrary)\/volume\]/i.test(t.en)) score += 3;
+    if (/\[presence\]/i.test(t.en)) score -= 3;
+    // an exact code match should win outright
+    if (t.code.toLowerCase() === raw) score += 20;
     out.push({ ...t, score });
   }
-  out.sort((a, b) => b.score - a.score || a.body.localeCompare(b.body) || a.en.length - b.en.length);
+  out.sort((a, b) => b.score - a.score || a.en.length - b.en.length || a.body.localeCompare(b.body));
   return out.slice(0, limit);
 }
 
-export const TEST_FILTERS = ['All', 'MRI', 'CT', 'Ultrasound', 'X-ray', 'Fluoroscopy', 'Other'];
+export const TEST_FILTERS = ['All', 'Labs', 'MRI', 'CT', 'Ultrasound', 'X-ray', 'Fluoroscopy', 'Other'];
+
+export const isLab = t => String(t.source || '').indexOf('LOINC') === 0;
+export const countBySource = () => {
+  const out = { all: tests ? tests.length : 0, lab: 0, imaging: 0 };
+  if (tests) for (const t of tests) { if (isLab(t)) out.lab++; else out.imaging++; }
+  return out;
+};
