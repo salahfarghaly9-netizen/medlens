@@ -907,6 +907,7 @@ async function initDrugs() {
     src.append(document.createTextNode('Drug names, active ingredients and prices from the open eg-drugs dataset (CC BY 4.0) — '));
     src.append(el('a', { href: 'https://github.com/mahmoudfalous/eg-drugs', target: '_blank', rel: 'noopener', text: 'github.com/mahmoudfalous/eg-drugs' }));
     src.append(document.createTextNode('. Egyptian drug prices are set by EDA decree and recalculated every six months, so a price here can be out of date. Barcode is the safest way to match a pack.'));
+    doDrugs(input.value);
   } catch {
     $('#drug-count').textContent = 'Failed to load';
     $('#drug-meta').textContent = 'The drug file did not load. Check the connection and reopen the tab.';

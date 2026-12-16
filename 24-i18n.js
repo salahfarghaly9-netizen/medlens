@@ -26,6 +26,7 @@ export const currentSize = () => size;
 const AR = {
   // shell
   'Read · Search · Drugs': 'قراءة · بحث · مراجع',
+  'Read · Search · Reference': 'قراءة · بحث · مراجع',
   'Menu': 'القائمة',
   'Home': 'الرئيسية',
   'Read': 'قراءة',
@@ -61,6 +62,14 @@ const AR = {
   'Egyptian drug guide': 'دليل الأدوية المصري',
   '27,617 products, approximate prices': '٢٧٦١٧ صنف، أسعار تقريبية',
   'Settings': 'الإعدادات',
+  'Language, display, key, data': 'اللغة والعرض والمفتاح والبيانات',
+  'Data & offline': 'البيانات وأوفلاين',
+  'Browse by group': 'اتصفح بالمجموعة',
+  'All groups': 'كل المجموعات',
+  'Show more': 'اعرض المزيد',
+  'Dose & interactions': 'الجرعة والتفاعلات',
+  'Barcode ': 'باركود ',
+  'was ': 'كان ',
   'Model, key, sources and licences': 'الموديل والمفتاح والمصادر والتراخيص',
   'Install the app': 'ثبّت التطبيق',
   'Add it to your home screen': 'ضيفه على شاشة موبايلك',
@@ -127,7 +136,18 @@ const AR = {
     'مساعد للقراءة والبحث. مش بديل عن المستند الأصلي ولا عن القرار الطبي. راجع كل رقم وكل اسم قبل ما تعتمد عليه.',
   'Reads prescriptions, lab results and imaging reports, with ICD-10 search and the Egyptian drug guide.':
     'بيقرا الروشتات ونتايج التحاليل وتقارير الأشعة، مع بحث أكواد ICD-10 ودليل الأدوية المصري.',
-  'Developer: ': 'المطور: ',
+  'Developer:': 'المطور:',
+  'Tap a region, see that region\'s ICD-10-CM codes': 'دوس على منطقة تشوف أكوادها',
+  'Trial version · use synthetic or redacted documents only': 'نسخة تجريبية · استخدم مستندات تجريبية أو محجوبة البيانات بس',
+  'Drug names, active ingredients and prices from the open eg-drugs dataset (CC BY 4.0) — ':
+    'أسماء الأدوية والمواد الفعالة والأسعار من مجموعة eg-drugs المفتوحة (CC BY 4.0) — ',
+  '. Egyptian drug prices are set by EDA decree and recalculated every six months, so a price here can be out of date. Barcode is the safest way to match a pack.':
+    '. أسعار الأدوية في مصر بتتحدد بقرار من هيئة الدواء وبتتحسب كل ست شهور، فأي سعر هنا ممكن يكون قديم. الباركود أضمن طريقة لمطابقة العلبة.',
+  'Imaging names are the official ICD-10-PCS procedure descriptions (US CMS, public domain, FY 2027 file). Lab names are the official LOINC long common names (release 2.83), with the Arabic name only where the official Arabic (Jordan) variant has one — no machine translation is used, because the LOINC licence does not allow it. Nothing here is preparation or advice, and nothing describes what a result means. ':
+    'أسماء الأشعة هي الأوصاف الرسمية لإجراءات ICD-10-PCS (من CMS الأمريكية، ملك عام، ملف ٢٠٢٧). أسماء التحاليل هي الأسماء الرسمية الطويلة في LOINC (إصدار ٢٫٨٣)، والاسم العربي بس لو النسخة العربية الرسمية (الأردن) فيها ترجمة — مفيش ترجمة آلية، لأن رخصة LOINC ما بتسمحش. مفيش هنا تحضير ولا نصيحة، ومفيش حاجة بتفسر معنى النتيجة. ',
+  'Prices are approximate retail prices in EGP · dataset updated ': 'أسعار تقريبية بالجنيه المصري · آخر تحديث للداتا ',
+  ' · check the pack before quoting a price': ' · راجع العلبة قبل ما تحدد سعر',
+
   '2026 · All rights reserved': '٢٠٢٦ · كل الحقوق محفوظة',
   'Version 1.0': 'الإصدار ١٫٠',
   'Install': 'تثبيت',

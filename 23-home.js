@@ -7,6 +7,7 @@ import { el, esc, toast } from './6-core.js';
 import { loadDrugs, searchDrugs, drugCount, loadICD, searchICD, icdCount } from './10-search.js';
 import { loadTests, searchTests, testCount, isLab } from './16-tests.js';
 import { icon } from './25-icons.js';
+import { lang } from './24-i18n.js';
 
 const RECENT_KEY = 'medlens:recent.v1';
 const FAV_KEY = 'medlens:favs.v1';
@@ -142,9 +143,11 @@ export function renderHome(host, ctx) {
     card.append(el('div', { class: 'card-title' }, el('h2', { style: 'font-size:15px', text: 'Recent' }), el('span', { class: 'hint', text: 'Last ' + recents.length })));
     for (const r of recents) {
       const row = el('div', { class: 'row-item', style: 'cursor:pointer' });
-      const main = el('div', { class: 'row-main', 'data-no-i18n': '1' });
-      main.append(el('div', { class: 't', text: r.label }));
-      if (r.sub) main.append(el('div', { class: 's', text: r.sub }));
+      const isSection = r.type === 'section';
+      const sec = isSection ? SECTIONS.flatMap(g => g.items).find(s => s.go === r.key) : null;
+      const main = el('div', isSection ? { class: 'row-main' } : { class: 'row-main', 'data-no-i18n': '1' });
+      main.append(el('div', { class: 't', text: sec ? sec.title : r.label }));
+      if (sec ? sec.sub : r.sub) main.append(el('div', { class: 's', text: sec ? sec.sub : r.sub }));
       row.append(main);
       row.append(el('span', { class: 'hm-badge ' + r.type, text: badgeOf(r.type) }));
       row.addEventListener('click', () => openRecent(r, ctx));
@@ -185,11 +188,12 @@ export function renderHome(host, ctx) {
   const paintCounts = () => {
     const hint = document.getElementById('home-hint');
     if (!hint) return;
+    const ar = lang() === 'ar';
     const bits = [];
-    if (counts.drug) bits.push(counts.drug.toLocaleString('en-US') + ' drugs');
-    if (counts.icd) bits.push(counts.icd.toLocaleString('en-US') + ' codes');
-    if (counts.test) bits.push(counts.test.toLocaleString('en-US') + ' tests');
-    hint.textContent = bits.length ? bits.join(' · ') : 'Drugs · ICD-10 · tests';
+    if (counts.drug) bits.push(counts.drug.toLocaleString('en-US') + (ar ? ' دوا' : ' drugs'));
+    if (counts.icd) bits.push(counts.icd.toLocaleString('en-US') + (ar ? ' كود' : ' codes'));
+    if (counts.test) bits.push(counts.test.toLocaleString('en-US') + (ar ? ' تحليل' : ' tests'));
+    hint.textContent = bits.length ? bits.join(' · ') : (ar ? 'أدوية · أكواد · تحاليل' : 'Drugs · ICD-10 · tests');
     for (const b of host.querySelectorAll('.hm-card')) {
       const s = SECTIONS.flatMap(x => x.items).find(x => x.title === b.querySelector('.hm-t')?.textContent);
       const n = s ? countFor(s.go) : '';
