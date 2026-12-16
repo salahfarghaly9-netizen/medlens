@@ -2,7 +2,7 @@
 import { $, $$, el, esc, toast, store, copyText, fileToImage, fmtDate } from './6-core.js';
 import { key, model, testKey, listModels, vision, routeName, DEFAULT_MODEL } from './7-gemini.js';
 import { PROMPTS } from './8-prompts.js';
-import { loadICD, loadDrugs, searchICD, searchDrugs, icdCount, drugCount, drugMeta } from './10-search.js';
+import { loadICD, loadDrugs, searchICD, searchDrugs, icdCount, drugCount, drugMeta, drugGroups, groupDrugs } from './10-search.js';
 import { renderRx, renderLabs, renderImg } from './9-render.js';
 import { ingredientsOf, lookupIngredient, dailymedUrl, fmtLabelDate, LABEL_SOURCE } from './15-label.js';
 import { loadTests, searchTests, testMeta, testCount, TEST_FILTERS, countBySource } from './16-tests.js';
@@ -915,22 +915,128 @@ async function initDrugs() {
   input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => doDrugs(input.value), 140); });
 }
 
+/* Drug list: browse by therapeutic group when the box is empty, and render results in
+   chunks so a 27,617-row catalogue never blocks the first paint. Every product stays in the
+   list — nothing is dropped, it is just drawn as you scroll. */
+const DRUG_CHUNK = 20;
+let drugGroupOpen = null;
+
+function drugRow(r) {
+  const item = el('div', { class: 'row-item' });
+  const main = el('div', { class: 'row-main', 'data-no-i18n': '1' });
+  main.append(el('div', { class: 't en', text: r.en }));
+  if (r.ar) main.append(el('div', { class: 's', dir: 'auto', style: 'text-align:left;unicode-bidi:isolate', text: r.ar }));
+  if (r.ing) main.append(el('div', { class: 'tiny', text: r.ing }));
+  const clsTop = (r.cls || '').split('.')[0];
+  if (clsTop || r.mf) {
+    const line = el('div', { class: 'tiny', style: 'margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap' });
+    if (clsTop) line.append(el('span', { class: 'tag tag-class', text: clsTop }));
+    if (r.mf) line.append(el('span', { text: r.mf }));
+    main.append(line);
+  }
+  if (r.barcode) main.append(el('div', { class: 'code-line', style: 'margin-top:4px', text: 'Barcode ' + r.barcode }));
+  item.append(main);
+  const side = el('div', { style: 'display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto' });
+  if (r.price != null) {
+    side.append(el('span', { class: 'tag tag-price', text: '≈ EGP ' + r.price }));
+    side.append(el('span', { class: 'tiny', style: 'opacity:.65;white-space:nowrap', text: 'approx.' }));
+    if (r.old != null && r.old !== r.price) side.append(el('span', { class: 'tiny', style: 'opacity:.5;white-space:nowrap', text: 'was ' + r.old }));
+  } else {
+    side.append(el('span', { class: 'badge soft', text: 'price n/a' }));
+  }
+  item.append(side);
+  item.append(favStar({ type: 'drug', key: r.en, label: r.en, sub: r.ar || r.ing || '' }));
+  const refBtn = el('button', { class: 'btn btn-ghost', type: 'button', style: 'margin-top:6px;padding:5px 10px;font-size:12px', text: 'Dose & interactions' });
+  refBtn.addEventListener('click', () => { addRecent({ type: 'drug', key: r.en, label: r.en, sub: r.ar || r.ing || '' }); showDrugRef(r); });
+  main.append(refBtn);
+  return item;
+}
+
+/* Draw `rows` into `list` in chunks; a sentinel button loads the next chunk, and scrolling
+   near the bottom does the same, so the reader never waits for 27,617 rows. */
+function chunkedRows(list, rows, total, label) {
+  let shown = 0;
+  const foot = el('div', { class: 'list-foot' });
+  const more = el('button', { class: 'btn btn-ghost btn-block', type: 'button' });
+  const count = el('div', { class: 'tiny', style: 'text-align:center;margin-top:8px' });
+  const paintCount = () => { count.textContent = shown.toLocaleString('en-US') + ' / ' + total.toLocaleString('en-US') + ' ' + label; };
+  const step = () => {
+    const slice = rows.slice(shown, shown + DRUG_CHUNK);
+    for (const r of slice) list.append(drugRow(r));
+    shown += slice.length;
+    paintCount();
+    if (shown >= rows.length) { more.remove(); if (io) io.disconnect(); }
+  };
+  let io = null;
+  more.textContent = 'Show more';
+  more.addEventListener('click', step);
+  foot.append(more, count);
+  list.append(foot);
+  if ('IntersectionObserver' in window) {
+    io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && shown < rows.length) step(); }, { rootMargin: '400px' });
+    io.observe(foot);
+  }
+  step();
+  return foot;
+}
+
+function drugGroupsView(out) {
+  const groups = drugGroups();
+  const card = el('div', { class: 'card' });
+  card.append(el('div', { class: 'card-title' },
+    el('h2', { style: 'font-size:15px', text: 'Browse by group' }),
+    el('span', { class: 'hint', text: groups.length.toLocaleString('en-US') + ' groups' })));
+  const grid = el('div', { class: 'grp-grid' });
+  for (const g of groups) {
+    const b = el('button', { class: 'grp-chip', type: 'button', 'data-no-i18n': '1' });
+    b.append(el('span', { class: 'grp-n', text: g.name }));
+    b.append(el('span', { class: 'grp-c', text: g.n.toLocaleString('en-US') }));
+    b.addEventListener('click', () => {
+      drugGroupOpen = g.name;
+      const i = $('#drug-q');
+      if (i) i.value = '';
+      doDrugs('');
+    });
+    grid.append(b);
+  }
+  card.append(grid);
+  out.append(card);
+}
+
 function doDrugs(q) {
   const out = $('#drug-out');
   if (!out) return;
   const query = String(q || '').trim();
   if (query.length < 2) {
     out.innerHTML = '';
+    const fc = favsCard('drug', (t, k) => { const i = $('#drug-q'); if (i) { i.value = k; doDrugs(k); } }, 'Pinned drugs');
+    if (fc) out.append(fc);
+    if (!query && drugGroupOpen && drugCount()) {
+      /* one group open: its products, in chunks */
+      const total = groupDrugs(drugGroupOpen, 0, 0).total;
+      const card = el('div', { class: 'card' });
+      const head = el('div', { class: 'card-title' });
+      head.append(el('h2', { class: 'with-ico', 'data-no-i18n': '1', text: drugGroupOpen }), el('span', { class: 'hint', text: total.toLocaleString('en-US') + ' products' }));
+      const back = el('button', { class: 'btn btn-ghost', type: 'button', style: 'padding:6px 12px;font-size:12.5px', text: 'All groups' });
+      back.addEventListener('click', () => { drugGroupOpen = null; doDrugs(''); });
+      head.append(back);
+      card.append(head);
+      const list = el('div');
+      card.append(list);
+      out.append(card);
+      const rows = groupDrugs(drugGroupOpen, 0, total).rows;
+      chunkedRows(list, rows, total, 'products');
+      return;
+    }
+    if (!query && drugCount()) { drugGroupsView(out); return; }
     if (!query) {
-      const fc = favsCard('drug', (t, k) => { const i = $('#drug-q'); if (i) { i.value = k; doDrugs(k); } }, 'Pinned drugs');
-      if (fc) out.append(fc);
       const hint = el('div', { class: 'card' });
       hint.append(el('div', { class: 'empty', text: 'Type at least two letters. Try “panadol”, “بانادول”, “paracetamol”, or a barcode.' }));
       out.append(hint);
     }
     return;
   }
-  const rows = searchDrugs(query, 40);
+  const rows = searchDrugs(query, 600);
   out.innerHTML = '';
   const card = el('div', { class: 'card' });
   if (!rows.length) {
@@ -938,41 +1044,13 @@ function doDrugs(q) {
     out.append(card);
     return;
   }
-  card.append(el('div', { class: 'tiny', style: 'margin:0 0 8px', text: rows.length === 40 ? 'First 40 matches — keep typing to narrow it down' : rows.length + (rows.length === 1 ? ' match' : ' matches') }));
-  for (const r of rows) {
-    const item = el('div', { class: 'row-item' });
-    const main = el('div', { class: 'row-main', 'data-no-i18n': '1' });
-    main.append(el('div', { class: 't en', text: r.en }));
-    if (r.ar) main.append(el('div', { class: 's', dir: 'auto', style: 'text-align:left;unicode-bidi:isolate', text: r.ar }));
-    if (r.ing) main.append(el('div', { class: 'tiny', text: r.ing }));
-    const clsTop = (r.cls || '').split('.')[0];
-    if (clsTop || r.mf) {
-      const line = el('div', { class: 'tiny', style: 'margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap' });
-      if (clsTop) line.append(el('span', { class: 'tag tag-class', text: clsTop }));
-      if (r.mf) line.append(el('span', { text: r.mf }));
-      main.append(line);
-    }
-    if (r.barcode) main.append(el('div', { class: 'code-line', style: 'margin-top:4px', text: 'Barcode ' + r.barcode }));
-    item.append(main);
-    const side = el('div', { style: 'display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto' });
-    if (r.price != null) {
-      side.append(el('span', { class: 'tag tag-price', text: '≈ EGP ' + r.price }));
-      side.append(el('span', { class: 'tiny', style: 'opacity:.65;white-space:nowrap', text: 'approx.' }));
-      if (r.old != null && r.old !== r.price) side.append(el('span', { class: 'tiny', style: 'opacity:.5;white-space:nowrap', text: 'was ' + r.old }));
-    } else {
-      side.append(el('span', { class: 'badge soft', text: 'price n/a' }));
-    }
-    item.append(side);
-    item.append(favStar({ type: 'drug', key: r.en, label: r.en, sub: r.ar || r.ing || '' }));
-    const refBtn = el('button', { class: 'btn btn-ghost', type: 'button', style: 'margin-top:6px;padding:5px 10px;font-size:12px', text: 'Dose & interactions' });
-    refBtn.addEventListener('click', () => { addRecent({ type: 'drug', key: r.en, label: r.en, sub: r.ar || r.ing || '' }); showDrugRef(r); });
-    main.append(refBtn);
-    card.append(item);
-  }
+  card.append(el('div', { class: 'tiny', style: 'margin:0 0 8px', text: rows.length === 600 ? 'First 600 matches — keep typing to narrow it down' : rows.length + (rows.length === 1 ? ' match' : ' matches') }));
+  const list = el('div');
+  card.append(list);
   out.append(card);
+  chunkedRows(list, rows, rows.length, 'shown');
 }
 
-/* ---------- Dose and interaction reference (US FDA labels) ---------- */
 function showDrugRef(r) {
   const out = $('#drug-out');
   if (!out) return;

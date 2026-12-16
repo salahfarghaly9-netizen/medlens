@@ -44,6 +44,33 @@ export function loadDrugs() {
 
 export const drugMeta = () => drugsMeta || {};
 
+/* Therapeutic groups, built once from the class string the dataset already carries
+   ("Penicillins › … › antibiotic"). Nothing is reclassified here. */
+let groupIdx = null, groupList = null;
+const topClass = d => ((d.cls || '').split('\u203a')[0] || '').trim() || 'Unclassified';
+
+export function drugGroups() {
+  if (!drugs) return [];
+  if (groupList) return groupList;
+  groupIdx = new Map();
+  for (let i = 0; i < drugs.length; i++) {
+    const k = topClass(drugs[i]);
+    if (!groupIdx.has(k)) groupIdx.set(k, []);
+    groupIdx.get(k).push(i);
+  }
+  groupList = [...groupIdx.entries()].map(([name, ids]) => ({ name, n: ids.length }))
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  return groupList;
+}
+
+export function groupDrugs(name, offset = 0, limit = 20) {
+  if (!drugs) return { total: 0, rows: [] };
+  drugGroups();
+  const ids = groupIdx.get(name) || [];
+  const slice = limit > 0 ? ids.slice(offset, offset + limit) : [];
+  return { total: ids.length, rows: slice.map(i => ({ ...drugs[i] })) };
+}
+
 export const icdCount = () => (icdList ? icdList.length : 0);
 export const drugCount = () => (drugs ? drugs.length : 0);
 
