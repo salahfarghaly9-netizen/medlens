@@ -130,6 +130,32 @@ function detectKindFromText(txt) {
 
 const KIND_LABEL = { rx: 'Prescription', labs: 'Lab report', img: 'Imaging report', text: 'Text only' };
 
+/* The fast model answers in about a minute; the slow one takes two. So the fast one goes first
+   and the slow one is only asked when the first answer is thin. */
+const SECOND_PASS_MODEL = 'gemini-4-hydrogen';
+
+function thinRead(kind, j) {
+  if (!j) return true;
+  if (kind === 'rx') {
+    const items = Array.isArray(j.items) ? j.items : [];
+    if (!items.length) return true;
+    return items.some(it => !String(it.written_name || '').trim() || /unclear|partial/i.test(String(it.confidence || '')));
+  }
+  if (kind === 'labs') {
+    const rows = Array.isArray(j.results) ? j.results : [];
+    if (rows.length < 2) return true;
+    return rows.some(r => !String(r.value || '').trim());
+  }
+  return !String(j.findings || j.impression || '').trim();
+}
+
+function readScore(kind, j) {
+  if (!j) return 0;
+  if (kind === 'rx') return (Array.isArray(j.items) ? j.items : []).filter(it => String(it.written_name || '').trim()).length;
+  if (kind === 'labs') return (Array.isArray(j.results) ? j.results : []).filter(r => String(r.value || '').trim()).length;
+  return String(j.findings || '').length + String(j.impression || '').length;
+}
+
 /* ---------- OCR views ---------- */
 function buildOcr(kind) {
   const host = $('#view-' + kind);
@@ -258,10 +284,25 @@ async function run(kind, btn) {
     const hash = await imageHash(payload.imageBase64);
     const saved = hash ? readCacheGet(hash) : null;
     let res;
+    const prompt = kind === 'rx' ? PROMPTS.auto : PROMPTS[kind];
+    let rescued = false;
     if (saved && saved.json) {
       res = { json: saved.json, raw: saved.raw || '', route: 'cache', sent: payload };
     } else {
-      res = await vision({ imageBase64: payload.imageBase64, mimeType: payload.mimeType, prompt: kind === 'rx' ? PROMPTS.auto : PROMPTS[kind] });
+      res = await vision({ imageBase64: payload.imageBase64, mimeType: payload.mimeType, prompt });
+      const got0 = kind === 'rx' ? detectKind(res.json) : kind;
+      if (thinRead(got0, res.json)) {
+        /* the fast answer was thin: ask the slow model once, and keep it only if it is better */
+        try {
+          secEl.textContent = 'second pass…';
+          const slow = await vision({ imageBase64: payload.imageBase64, mimeType: payload.mimeType, prompt, modelId: SECOND_PASS_MODEL });
+          const got1 = kind === 'rx' ? detectKind(slow.json) : kind;
+          if (readScore(got1, slow.json) > readScore(got0, res.json)) {
+            res = slow;
+            rescued = true;
+          }
+        } catch (e) { /* the first answer stands */ }
+      }
       if (hash && res && res.json) readCachePut(hash, res.json, res.raw);
     }
     res.sent = payload;
@@ -278,7 +319,10 @@ async function run(kind, btn) {
       out.append(el('pre', { class: 'raw', style: 'white-space:pre-wrap;font-size:12.5px;background:#f8fafc;padding:10px;border-radius:10px', text: res.raw }));
     } else {
       OCR[got].render(out, res.json);
-      out.insertBefore(el('div', { class: 'detect-chip' }, el('span', { class: 'dot' }), 'Read as ' + KIND_LABEL[got] + (res.route === 'cache' ? ' · saved on this device, not sent again' : '')), out.firstChild);
+      const chip = 'Read as ' + KIND_LABEL[got]
+        + (rescued ? ' · second pass with Gemini 4 Hydrogen' : '')
+        + (res.route === 'cache' ? ' · saved on this device, not sent again' : '');
+      out.insertBefore(el('div', { class: 'detect-chip' }, el('span', { class: 'dot' }), chip), out.firstChild);
     }
     addRouteDetails(out, res);
     toast('Read complete');
