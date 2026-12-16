@@ -10,7 +10,7 @@ import { canScan, scanBarcode } from './19-barcode.js';
 import { visualLines, wordsFromOcr } from './17-labs.js';
 
 const OCR = {
-  rx:   { title: 'Prescription', icon: '📝', hint: 'Photograph the whole prescription in good light', render: renderRx, placeholder: 'e.g. Augmentin 1g — one tablet every 12 hours' },
+  rx:   { title: 'Document', icon: '📄', hint: 'Prescription, lab report or imaging report — the app works out which', render: renderRx, placeholder: 'e.g. Augmentin 1g — one tablet every 12 hours' },
   labs: { title: 'Labs', icon: '🧪', hint: 'Photograph the full results page', render: renderLabs, placeholder: '' },
   img:  { title: 'Imaging', icon: '🩻', hint: 'Photograph the printed report', render: renderImg, placeholder: '' },
 };
@@ -30,17 +30,77 @@ const ICONS = {
 
 
 /* ---------- tabs ---------- */
-function setView(name) {
-  $$('.view').forEach(v => v.classList.toggle('is-active', v.id === 'view-' + name));
-  $$('.tab').forEach(t => t.classList.toggle('is-active', t.dataset.view === name));
+/* Three tabs now: Read, Search, Drugs. Read owns all document reading; Search owns the test
+   catalogue and ICD-10 behind a segmented switch; Drugs is unchanged. */
+const TAB_VIEW = { read: 'rx', search: 'tests', drugs: 'drugs' };
+const SEARCH_PANES = ['tests', 'icd'];
+
+function showView(id) {
+  $$('.view').forEach(v => v.classList.toggle('is-active', v.id === 'view-' + id));
+  const sw = $('#search-switch');
+  if (sw) sw.hidden = SEARCH_PANES.indexOf(id) === -1;
+  $$('.seg-btn').forEach(b => b.classList.toggle('is-active', b.dataset.pane === id));
   window.scrollTo({ top: 0, behavior: 'instant' });
-  if (name === 'icd') initIcd();
-  if (name === 'drugs') initDrugs();
-  if (name === 'tests') initTests();
-  if (name === 'settings') renderSettings();
+  if (id === 'icd') initIcd();
+  if (id === 'drugs') initDrugs();
+  if (id === 'tests') initTests();
+  if (id === 'settings') renderSettings();
 }
-$$('.tab').forEach(t => t.addEventListener('click', () => { setView(t.dataset.view); if (OCR[t.dataset.view]) store.set('last_ocr', t.dataset.view); }));
-$('#btn-settings').addEventListener('click', () => setView('settings'));
+
+function setView(name) {
+  const target = TAB_VIEW[name] || name;
+  showView(target);
+  $$('.tab').forEach(t => t.classList.toggle('is-active', t.dataset.view === name));
+  if (OCR[name]) store.set('last_ocr', name);
+}
+
+$$('.tab').forEach(t => t.addEventListener('click', () => setView(t.dataset.view)));
+$$('.seg-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.pane)));
+
+/* ---------- menu ---------- */
+const menuPanel = $('#menu-panel');
+function openMenu(open) {
+  if (!menuPanel) return;
+  menuPanel.hidden = !open;
+  $('#btn-menu')?.setAttribute('aria-expanded', open ? 'true' : 'false');
+  document.body.classList.toggle('menu-open', !!open);
+}
+$('#btn-menu')?.addEventListener('click', () => openMenu(menuPanel.hidden));
+$('#menu-close')?.addEventListener('click', () => openMenu(false));
+menuPanel?.addEventListener('click', e => { if (e.target === menuPanel) openMenu(false); });
+$$('.menu-item').forEach(b => b.addEventListener('click', () => {
+  const go = b.dataset.go;
+  const focus = b.dataset.focus;
+  openMenu(false);
+  if (go) setView(go);
+  if (focus) setTimeout(() => { const t = document.getElementById(focus); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120);
+}));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') openMenu(false); });
+
+/* ---------- what did the model just read? ---------- */
+function detectKind(j) {
+  if (!j) return 'rx';
+  if (Array.isArray(j.items) && j.items.length) return 'rx';
+  if (Array.isArray(j.results) && j.results.length) return 'labs';
+  if (j.findings || j.impression) return 'img';
+  const t = String(j.doc_type || '').toLowerCase();
+  if (t.indexOf('lab') === 0) return 'labs';
+  if (t.indexOf('imag') === 0 || t.indexOf('radio') === 0) return 'img';
+  if (t.indexOf('presc') === 0) return 'rx';
+  return 'rx';
+}
+
+function detectKindFromText(txt) {
+  const s = String(txt || '').toLowerCase();
+  const lab = /\b(haemoglobin|hemoglobin|creatinine|platelet|wbc|rbc|hba1c|urea|sodium|potassium|reference range|ref\.? range|mg\/dl|mmol\/l|g\/dl|iu\/l|u\/l|cells\/)/.test(s);
+  const img = /\b(impression|findings|radiograph|x-ray|ultrasound|ct scan|mri|chest|opacity|consolidation|effusion|mediastinum)/.test(s);
+  if (lab && !img) return 'labs';
+  if (img && !lab) return 'img';
+  if (lab && img) return /\b(impression|findings)\b/.test(s) ? 'img' : 'labs';
+  return 'rx';
+}
+
+const KIND_LABEL = { rx: 'Prescription', labs: 'Lab report', img: 'Imaging report' };
 
 /* ---------- OCR views ---------- */
 function buildOcr(kind) {
@@ -102,16 +162,13 @@ async function pick(kind, file, opts = {}) {
   x.addEventListener('click', () => { state[kind].image = null; pick(kind, null); out.innerHTML = ''; });
   box.append(x);
   pv.append(box);
-  const go = el('button', { class: 'btn btn-primary btn-block', type: 'button', style: 'margin-top:12px' }, 'Read ' + OCR[kind].title);
+  const go = el('button', { class: 'btn btn-primary btn-block', type: 'button', style: 'margin-top:12px' }, kind === 'rx' ? 'Read the document' : 'Read ' + OCR[kind].title);
   go.addEventListener('click', () => run(kind, go));
   pv.append(go);
-  let local = null;
-  if (kind !== 'rx') {
-    local = el('button', { class: 'btn btn-ghost btn-block', type: 'button', style: 'margin-top:8px' }, 'Local read — printed text');
-    local.addEventListener('click', () => runLocal(kind, local));
-    pv.append(local);
-    pv.append(el('div', { class: 'tiny', style: 'margin-top:6px;text-align:center', text: 'Runs on this device for printed text only — no network, nothing leaves the device.' }));
-  }
+  const local = el('button', { class: 'btn btn-ghost btn-block', type: 'button', style: 'margin-top:8px' }, 'Local read — printed text');
+  local.addEventListener('click', () => runLocal(kind, local));
+  pv.append(local);
+  pv.append(el('div', { class: 'tiny', style: 'margin-top:6px;text-align:center', text: 'Runs on this device for printed text only — no network, nothing leaves the device.' }));
   out.append(pv);
   /* الصورة جت من برّه (لصق أو سحب أو مشاركة): نبدأ القراية على طول */
   if (opts.auto) {
@@ -169,18 +226,22 @@ async function run(kind, btn) {
   out.querySelector('.preview')?.append(loader);
   try {
     const payload = await shrinkForUpload(img);
-    const res = await vision({ imageBase64: payload.imageBase64, mimeType: payload.mimeType, prompt: PROMPTS[kind] });
+    const res = await vision({ imageBase64: payload.imageBase64, mimeType: payload.mimeType, prompt: kind === 'rx' ? PROMPTS.auto : PROMPTS[kind] });
     res.sent = payload;
     clearInterval(tick);
     loader.remove();
     state[kind].data = res.json;
     store.set('last_' + kind, { data: res.json, at: Date.now() });
     const known = ['items', 'results', 'findings', 'impression', 'raw_text'].some(k => k in res.json);
+    const got = kind === 'rx' ? detectKind(res.json) : kind;
+    state[got] = state[got] || {};
+    state[got].data = res.json;
     if (!known) {
       out.append(el('div', { class: 'callout warn', text: 'The reply came back in an unexpected shape — raw read:' }));
       out.append(el('pre', { class: 'raw', style: 'white-space:pre-wrap;font-size:12.5px;background:#f8fafc;padding:10px;border-radius:10px', text: res.raw }));
     } else {
-      OCR[kind].render(out, res.json);
+      OCR[got].render(out, res.json);
+      out.insertBefore(el('div', { class: 'detect-chip' }, el('span', { class: 'dot' }), 'Read as ' + KIND_LABEL[got]), out.firstChild);
     }
     addRouteDetails(out, res);
     toast('Read complete');
@@ -447,8 +508,10 @@ async function runLocal(kind, btn) {
       out.append(el('div', { class: 'callout warn', text: 'No clear text in the image. Try a sharper photo — for handwriting use the server read.' }));
       return;
     }
-    let parsed;
-    if (kind === 'labs') {
+    let parsed, outKind = kind;
+    if (kind === 'rx') outKind = detectKindFromText(text);
+    if (kind === 'labs' || outKind === 'labs') {
+      outKind = 'labs';
       parsed = parseLabText(text);
       /* The engine reads a printed table column by column, so the plain text has the names in
          one block and the numbers in another. Rebuilding the lines from the word positions puts
@@ -473,13 +536,21 @@ async function runLocal(kind, btn) {
         r.value = String(r.value || '').replace(',', '.');
       }
     } else {
+      outKind = 'img';
       parsed = { document_type: 'imaging_report', modality: '', body_part: '', patient: {}, date: '', center: '', technique: '', findings: text, impression: '', recommendation: '', raw_text: text };
+    }
+    if (outKind === 'labs' && (parsed.results || []).length < 2) {
+      /* the table did not parse: show the plain text rather than an empty lab table */
+      outKind = 'img';
+      parsed = { document_type: 'unknown', modality: '', body_part: '', patient: {}, date: '', center: '', technique: '', findings: text, impression: '', recommendation: '', raw_text: text };
     }
     loader.remove();
     parsed._engine = 'tesseract';
-    state[kind].data = parsed;
-    store.set('last_' + kind, { data: parsed, at: Date.now() });
-    OCR[kind].render(out, parsed);
+    state[outKind] = state[outKind] || {};
+    state[outKind].data = parsed;
+    store.set('last_' + outKind, { data: parsed, at: Date.now() });
+    OCR[outKind].render(out, parsed);
+    out.insertBefore(el('div', { class: 'detect-chip' }, el('span', { class: 'dot' }), 'Read as ' + KIND_LABEL[outKind] + ' · on this device'), out.firstChild);
     out.insertBefore(el('div', { class: 'callout info', text: 'Read with the Tesseract engine locally on this device — printed text only. Numbers and ranges got a second pass tuned for digits, and a range that did not read as two ascending numbers is dropped. High/low flags are not computed here; check the original report.' }), out.firstChild);
     toast('Local read complete');
   } catch (e) {
@@ -953,7 +1024,7 @@ async function fillModels() {
 
 /* ---------- boot ---------- */
 for (const kind of Object.keys(OCR)) buildOcr(kind);
-setView('rx');
+setView('read');
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   /* When a new service worker takes over, reload once so an already-installed app shows the
      new build on its FIRST visit after an update, not its second. The guard is per cache

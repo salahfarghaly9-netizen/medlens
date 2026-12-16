@@ -81,4 +81,66 @@ Return JSON with exactly these keys:
   "raw_text": ""
 }`;
 
-export const PROMPTS = { rx: PRESCRIPTION_PROMPT, labs: LABS_PROMPT, img: IMAGING_PROMPT };
+
+/* One prompt for the single Read tab: the model decides what the document is, then fills only
+   that document's fields. The shapes match the three renderers exactly, so nothing downstream
+   has to change when the type is detected instead of chosen. */
+export const AUTO_PROMPT = `You read photographed medical documents from Egyptian clinics. They are in Arabic, English, or a mix of both. First decide what the document is, then extract it.
+
+Return ONLY valid JSON, no markdown, no commentary.
+
+Step 1: set "doc_type" to exactly one of:
+- "prescription" — a doctor's prescription with medicine names
+- "labs" — a laboratory results report, usually a table of test names, values, units and reference ranges
+- "imaging" — a radiology report (X-ray, CT, MRI, ultrasound) with findings and impression
+
+Step 2: fill ONLY the fields that belong to that document type. Leave every other field out.
+
+If doc_type is "prescription":
+{
+  "doc_type": "prescription",
+  "patient": {"name": "", "age": "", "sex": ""},
+  "doctor": {"name": "", "clinic": ""},
+  "date": "",
+  "items": [
+    {"written_name": "", "dose": "", "frequency": "", "duration": "", "route": "", "form": "", "strength": "", "instructions": "", "notes": "", "confidence": "clear|partial|unclear"}
+  ],
+  "raw_text": ""
+}
+
+If doc_type is "labs":
+{
+  "doc_type": "labs",
+  "patient": {"name": "", "age": "", "sex": ""},
+  "date": "",
+  "center": "",
+  "results": [
+    {"test": "", "value": "", "unit": "", "ref_range": "", "flag": ""}
+  ],
+  "raw_text": ""
+}
+
+If doc_type is "imaging":
+{
+  "doc_type": "imaging",
+  "patient": {"name": "", "age": "", "sex": ""},
+  "date": "",
+  "center": "",
+  "modality": "",
+  "body_part": "",
+  "technique": "",
+  "findings": "",
+  "impression": "",
+  "recommendation": "",
+  "raw_text": ""
+}
+
+Rules:
+- Transcribe what is written. Do not infer, correct, translate, or add medical knowledge.
+- Never invent a value. If something is unreadable or absent, use "" and put the field name in "notes" for prescriptions.
+- Keep Arabic exactly as written, including Egyptian dialect, and keep numbers in Western digits.
+- For prescriptions, one object per medicine line, in the order written. "confidence" is your own read of that line: clear, partial, or unclear.
+- For labs, one object per result row, with the reference range exactly as printed.
+- raw_text is the full text you can see, as a plain transcript.`;
+
+export const PROMPTS = { rx: PRESCRIPTION_PROMPT, labs: LABS_PROMPT, img: IMAGING_PROMPT, auto: AUTO_PROMPT };

@@ -276,3 +276,24 @@ main{padding:16px 14px 10px}
 .scan-box video{width:100%;border-radius:12px;background:#000;aspect-ratio:3/4;object-fit:cover}
 .scan-frame{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:74%;height:120px;border:2px solid #7fe3f0;border-radius:12px;box-shadow:0 0 0 2000px rgba(0,0,0,.18)}
 .scan-tip{color:#dff4fa;font-size:14.5px;text-align:center;line-height:1.5}
+
+/* ---------- menu + segmented control + detected chip ---------- */
+.menu-panel{position:fixed;inset:0;z-index:130;background:rgba(8,26,36,.42);display:flex;align-items:flex-start;justify-content:flex-end;padding:64px 12px 12px;backdrop-filter:blur(2px)}
+.menu-panel[hidden]{display:none}
+.menu-card{width:100%;max-width:380px;background:#fff;border-radius:16px;box-shadow:0 18px 48px rgba(8,32,44,.28);padding:8px;animation:menuIn .18s ease-out}
+@keyframes menuIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.menu-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 10px 10px;border-bottom:1px solid #e6eef3}
+.menu-head strong{font-size:15px;color:#0e3a4a}
+.menu-item{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:11px 10px;border-radius:11px;cursor:pointer;font:inherit;color:#12313d}
+.menu-item:hover,.menu-item:focus-visible{background:#eef5f9;outline:none}
+.menu-item .mi{font-size:17px;line-height:1.2}
+.menu-item b{display:block;font-size:14.5px;font-weight:600}
+.menu-item em{display:block;font-style:normal;font-size:12.5px;color:#5b6b7c;line-height:1.45;margin-top:2px}
+.menu-sep{height:1px;background:#e6eef3;margin:6px 10px}
+.seg{display:flex;gap:6px;background:#e7eff4;border-radius:12px;padding:4px;max-width:520px;margin:0 auto 12px}
+.seg[hidden]{display:none}
+.seg-btn{flex:1;border:0;background:none;border-radius:9px;padding:9px 12px;font:inherit;font-size:14px;font-weight:600;color:#41536a;cursor:pointer}
+.seg-btn.is-active{background:#fff;color:#0e7490;box-shadow:0 1px 3px rgba(10,40,55,.14)}
+.detect-chip{display:inline-flex;align-items:center;gap:7px;background:#e7f4f8;color:#0e5f6e;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;margin:0 0 10px}
+.detect-chip .dot{width:7px;height:7px;border-radius:50%;background:#0e9aa7}
+body.menu-open{overflow:hidden}

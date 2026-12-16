@@ -28,15 +28,40 @@
     </div>
     <div class="brand-text">
       <h1><span dir="ltr" style="unicode-bidi:isolate">MedLens<span style="font-size:.5em;vertical-align:super;font-weight:600">™</span></span></h1>
-      <p>Prescriptions · Labs · Imaging · ICD-10 · Drugs · Tests</p>
+      <p>Read · Search · Drugs</p>
     </div>
   </div>
-  <button class="icon-btn" id="btn-settings" type="button" aria-label="Settings">
+  <button class="icon-btn" id="btn-menu" type="button" aria-label="Menu" aria-expanded="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>
+      <path d="M4 7h16M4 12h16M4 17h16"/>
     </svg>
   </button>
 </header>
+<div class="menu-panel" id="menu-panel" hidden>
+  <div class="menu-card" role="dialog" aria-label="Menu">
+    <div class="menu-head">
+      <div>
+        <strong>MedLens™</strong>
+        <div class="tiny">Read a document, search a test or a drug</div>
+      </div>
+      <button class="icon-btn" id="menu-close" type="button" aria-label="Close menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <button class="menu-item" type="button" data-go="read"><span class="mi">📄</span><span><b>Read a document</b><em>Prescription, lab report or imaging report — the app works out which</em></span></button>
+    <button class="menu-item" type="button" data-go="search"><span class="mi">🔎</span><span><b>Search tests &amp; codes</b><em>Imaging studies, lab tests, ICD-10</em></span></button>
+    <button class="menu-item" type="button" data-go="drugs"><span class="mi">💊</span><span><b>Egyptian drug guide</b><em>27,617 products, approximate prices</em></span></button>
+    <div class="menu-sep"></div>
+    <button class="menu-item" type="button" data-go="settings"><span class="mi">⚙️</span><span><b>Settings</b><em>Model, key, sources and licences</em></span></button>
+    <button class="menu-item" type="button" data-go="settings" data-focus="install"><span class="mi">📲</span><span><b>Install the app</b><em>Add it to the home screen</em></span></button>
+    <button class="menu-item" type="button" data-go="settings" data-focus="about"><span class="mi">ℹ️</span><span><b>About &amp; privacy</b><em>What is sent where, and what is kept</em></span></button>
+  </div>
+</div>
+<div class="seg" id="search-switch" hidden>
+  <button class="seg-btn is-active" type="button" data-pane="tests">Tests &amp; imaging</button>
+  <button class="seg-btn" type="button" data-pane="icd">ICD-10</button>
+</div>
+
 
 <main id="main">
   <section class="view" id="view-rx" data-title="Prescription"></section>
@@ -54,12 +79,9 @@
 </footer>
 
 <nav class="tabbar" aria-label="Navigation">
-  <button class="tab is-active" data-view="rx" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span>Prescription</span></button>
-  <button class="tab" data-view="labs" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5l4 9a3 3 0 0 1-2.7 4.3H7.7A3 3 0 0 1 5 17l4-9V3Z"/><path d="M6.5 15h11"/></svg></span><span>Labs</span></button>
-  <button class="tab" data-view="img" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h2l1.5-3 2 6L14 12h3"/></svg></span><span>Imaging</span></button>
-  <button class="tab" data-view="icd" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span>ICD-10</span></button>
+  <button class="tab is-active" data-view="read" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span>Read</span></button>
+  <button class="tab" data-view="search" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span>Search</span></button>
   <button class="tab" data-view="drugs" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M9 9l6 6"/></svg></span><span>Drugs</span></button>
-  <button class="tab" data-view="tests" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.2"/></svg></span><span>Tests</span></button>
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
