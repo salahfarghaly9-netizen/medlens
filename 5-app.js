@@ -803,7 +803,8 @@ function renderTests(out, query, filter) {
     const item = el('div', { class: 'row-item' });
     const main = el('div', { class: 'row-main' });
     main.append(el('div', { class: 't en', text: r.en }));
-    const bits = [r.mod, r.body, r.contrast !== 'None' ? r.contrast : ''].filter(Boolean).join(' \u00b7 ');
+    const lab = /^LOINC/.test(r.source || '');
+    const bits = [r.mod, r.body, (!lab && r.contrast !== 'None') ? r.contrast : ''].filter(Boolean).join(' \u00b7 ');
     if (bits) main.append(el('div', { class: 's', text: bits }));
     if (r.ar) main.append(el('div', { class: 'tiny', dir: 'auto', text: r.ar }));
     item.append(main);
